@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { startMatch } from '../game/match'
-import type { WallState, WallStateStack } from '../game/match'
+import { startMatch, drawTile } from '../game/match'
+import type { WallState, WallStateStack, Match } from '../game/match'
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
@@ -96,8 +96,13 @@ function WallDisplay({ wall }: { wall: WallState }) {
 // ── Game board ────────────────────────────────────────────────────────────────
 
 export function GameBoard() {
-  const [match] = useState(startMatch)
+  const [match, setMatch] = useState<Match>(startMatch)
   const [eastHand, southHand, westHand, northHand] = match.hands
+  const canDraw = eastHand.length === 13
+
+  function handleDraw() {
+    setMatch((current) => drawTile(current).match)
+  }
 
   return (
     <div data-testid="game-board" className="game-board">
@@ -133,6 +138,12 @@ export function GameBoard() {
           <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
         ))}
       </div>
+
+      {canDraw && (
+        <button data-testid="btn-draw" className="btn-draw" onClick={handleDraw}>
+          Draw
+        </button>
+      )}
     </div>
   )
 }

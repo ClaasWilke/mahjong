@@ -14,6 +14,7 @@ export type WallState = [WallStateStack[], WallStateStack[], WallStateStack[], W
 export interface Match {
   hands: [Tile[], Tile[], Tile[], Tile[]] // 0=East (dealer), 1=South, 2=West, 3=North
   wall: WallState
+  nextDrawIndex: number // linear index (0–135) of the next tile to draw from the wall
 }
 
 export function remainingWallTiles(wall: WallState): Tile[] {
@@ -37,6 +38,40 @@ function buildWallState(wall: Wall, startIndex: number, dealtCount: number): Wal
       }
     })
   ) as WallState
+}
+
+export function drawTile(match: Match): { match: Match; drawnTile: Tile } {
+  const { nextDrawIndex, wall } = match
+  const sideIdx = Math.floor(nextDrawIndex / 34)
+  const stackIdx = Math.floor((nextDrawIndex % 34) / 2)
+  const isTop = nextDrawIndex % 2 === 0
+
+  const stack = wall[sideIdx][stackIdx]
+  const drawnTile = isTop ? stack.top : stack.bottom
+  if (!drawnTile) throw new Error(`No tile at draw index ${nextDrawIndex}`)
+
+  const newStack: WallStateStack = isTop
+    ? { top: null, bottom: stack.bottom }
+    : { top: stack.top, bottom: null }
+
+  const newWall: WallState = wall.map((side, s) =>
+    s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
+  ) as WallState
+
+  return {
+    match: {
+      ...match,
+      hands: [
+        sortHand([...match.hands[0], drawnTile]),
+        match.hands[1],
+        match.hands[2],
+        match.hands[3],
+      ],
+      wall: newWall,
+      nextDrawIndex: (nextDrawIndex + 1) % 136,
+    },
+    drawnTile,
+  }
 }
 
 export function startMatch(): Match {
@@ -66,5 +101,9 @@ export function startMatch(): Match {
   hands[0].push(tiles[idx++])
   hands[0] = sortHand(hands[0])
 
-  return { hands, wall: buildWallState(wall, startIndex, idx) }
+  return {
+    hands,
+    wall: buildWallState(wall, startIndex, idx),
+    nextDrawIndex: (startIndex + idx) % 136,
+  }
 }

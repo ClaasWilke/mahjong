@@ -167,3 +167,19 @@ body {
   gap: 2px;
   padding-top: 4px;
 }
+
+/* ── Action buttons ───────────────────────────────────────────────────────── */
+
+.btn-draw {
+  padding: 8px 24px;
+  font-size: 1rem;
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-draw:hover {
+  background: #388e3c;
+}
