@@ -10,7 +10,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ### Epic 1 — Tile Set & Wall Setup
 
 - [x] 1. Create the standard 136-tile set (bamboo 1–9, circles 1–9, characters 1–9, 4 winds, 3 dragons — each ×4)
-- [ ] 2. Shuffle tiles and arrange them as the rectangular wall
+- [x] 2. Shuffle tiles and arrange them as the rectangular wall
 - [ ] 3. Roll dice to determine the starting position for dealing
 
 ### Epic 2 — Dealing & Hand Management
