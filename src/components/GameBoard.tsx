@@ -74,7 +74,12 @@ function WallDisplay({ wall }: { wall: WallState }) {
 
       <div className="wall-inner">
         {/* left strip — South wall faces East */}
-        <WallStrip side={southSide} orientation="e" direction="column" position="left" />
+        <WallStrip
+          side={[...southSide].reverse()}
+          orientation="e"
+          direction="column"
+          position="left"
+        />
 
         <div className="wall-center" />
 
@@ -83,7 +88,7 @@ function WallDisplay({ wall }: { wall: WallState }) {
       </div>
 
       {/* bottom strip — East wall faces North (upright) */}
-      <WallStrip side={eastSide} orientation="n" direction="row" position="bottom" />
+      <WallStrip side={[...eastSide].reverse()} orientation="n" direction="row" position="bottom" />
     </div>
   )
 }
