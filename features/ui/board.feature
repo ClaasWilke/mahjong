@@ -23,3 +23,14 @@ Feature: Game Board
     Given I open the game
     Then I see the wall on the board
     And the wall shows 83 face-down tiles
+
+  # Story 6: Display the wall as a four-sided rectangle with empty slots
+
+  Scenario: Wall is structured as four sides of 17 stacks
+    Given I open the game
+    Then the wall has 4 sides
+    And each side has 17 stack positions
+
+  Scenario: Dealt tiles are shown as empty slots in the wall
+    Given I open the game
+    Then the wall has empty stack positions where tiles were dealt

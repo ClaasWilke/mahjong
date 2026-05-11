@@ -1,19 +1,90 @@
 import { useState } from 'react'
 import { startMatch } from '../game/match'
+import type { WallState, WallStateStack } from '../game/match'
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
 
+// ── Tile image ────────────────────────────────────────────────────────────────
+
 interface TileImgProps {
-  tile?: Tile
+  tile: Tile
   faceUp: boolean
   orientation: Orientation
 }
 
 function TileImg({ tile, faceUp, orientation }: TileImgProps) {
-  const src = faceUp && tile ? tileImageSrc(tile, orientation) : backImageSrc(orientation)
+  const src = faceUp ? tileImageSrc(tile, orientation) : backImageSrc(orientation)
   return <img data-testid="tile" data-face-up={faceUp ? 'true' : 'false'} src={src} alt="" />
 }
+
+// ── Wall strip (one side of the rectangular wall) ─────────────────────────────
+
+interface WallStripProps {
+  side: WallStateStack[]
+  orientation: Orientation
+  direction: 'row' | 'column'
+}
+
+function WallStrip({ side, orientation, direction }: WallStripProps) {
+  return (
+    <div data-testid="wall-side" className={`wall-side wall-side--${direction}`}>
+      {side.map((stack, i) => (
+        <div key={i} data-testid="wall-stack" className="wall-stack">
+          {/* top slot */}
+          {stack.top !== null ? (
+            <img data-testid="tile" data-face-up="false" src={backImageSrc(orientation)} alt="" />
+          ) : (
+            <img
+              src={backImageSrc(orientation)}
+              alt=""
+              aria-hidden="true"
+              className="wall-slot-empty"
+            />
+          )}
+          {/* bottom slot */}
+          {stack.bottom !== null ? (
+            <img data-testid="tile" data-face-up="false" src={backImageSrc(orientation)} alt="" />
+          ) : (
+            <img
+              src={backImageSrc(orientation)}
+              alt=""
+              aria-hidden="true"
+              className="wall-slot-empty"
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// ── Wall rectangle ────────────────────────────────────────────────────────────
+
+function WallDisplay({ wall }: { wall: WallState }) {
+  const [eastSide, southSide, westSide, northSide] = wall
+  return (
+    <div data-testid="wall" className="wall-rectangle">
+      {/* top strip — West wall faces South (upside-down orientation) */}
+      <WallStrip side={westSide} orientation="s" direction="row" />
+
+      <div className="wall-inner">
+        {/* left strip — South wall faces East */}
+        <WallStrip side={southSide} orientation="e" direction="column" />
+
+        <div className="wall-center" />
+
+        {/* right strip — North wall faces West */}
+        <WallStrip side={northSide} orientation="w" direction="column" />
+      </div>
+
+      {/* bottom strip — East wall faces North (upright) */}
+      <WallStrip side={eastSide} orientation="n" direction="row" />
+    </div>
+  )
+}
+
+// ── Game board ────────────────────────────────────────────────────────────────
 
 export function GameBoard() {
   const [match] = useState(startMatch)
@@ -21,14 +92,14 @@ export function GameBoard() {
 
   return (
     <div data-testid="game-board" className="game-board">
-      {/* Top: West NPC (across from dealer) */}
+      {/* Top: West NPC */}
       <div data-testid="player-npc" className="player-npc player-top">
         {westHand.map((tile, i) => (
           <TileImg key={i} tile={tile} faceUp={false} orientation="s" />
         ))}
       </div>
 
-      <div className="middle-row">
+      <div className="board-middle">
         {/* Left: South NPC */}
         <div data-testid="player-npc" className="player-npc player-side">
           {southHand.map((tile, i) => (
@@ -36,12 +107,8 @@ export function GameBoard() {
           ))}
         </div>
 
-        {/* Centre: wall */}
-        <div data-testid="wall" className="wall">
-          {match.remainingWall.map((_, i) => (
-            <img key={i} data-testid="tile" data-face-up="false" src={backImageSrc('n')} alt="" />
-          ))}
-        </div>
+        {/* Centre: rectangular wall */}
+        <WallDisplay wall={match.wall} />
 
         {/* Right: North NPC */}
         <div data-testid="player-npc" className="player-npc player-side">

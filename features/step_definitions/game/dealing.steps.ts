@@ -1,6 +1,6 @@
 import { Given, Then } from '@cucumber/cucumber'
 import assert from 'node:assert'
-import { startMatch } from '../../../src/game/match'
+import { startMatch, remainingWallTiles } from '../../../src/game/match'
 import type { Match } from '../../../src/game/match'
 
 interface DealingWorld {
@@ -43,5 +43,5 @@ Then('no tile appears in more than one hand', function (this: DealingWorld) {
 })
 
 Then('{int} tiles remain in the wall', function (this: DealingWorld, count: number) {
-  assert.strictEqual(this.match.remainingWall.length, count)
+  assert.strictEqual(remainingWallTiles(this.match.wall).length, count)
 })

@@ -62,3 +62,24 @@ Then('the wall shows {int} face-down tiles', async function (this: E2EWorld, cou
   const tiles = this.page.locator('[data-testid="wall"] [data-testid="tile"][data-face-up="false"]')
   assert.strictEqual(await tiles.count(), count)
 })
+
+Then('the wall has {int} sides', async function (this: E2EWorld, count: number) {
+  const sides = this.page.locator('[data-testid="wall-side"]')
+  assert.strictEqual(await sides.count(), count)
+})
+
+Then('each side has {int} stack positions', async function (this: E2EWorld, count: number) {
+  const sides = this.page.locator('[data-testid="wall-side"]')
+  const sideCount = await sides.count()
+  for (let i = 0; i < sideCount; i++) {
+    const stacks = sides.nth(i).locator('[data-testid="wall-stack"]')
+    assert.strictEqual(await stacks.count(), count, `Wall side ${i} has wrong stack count`)
+  }
+})
+
+Then('the wall has empty stack positions where tiles were dealt', async function (this: E2EWorld) {
+  const emptyStacks = await this.page
+    .locator('[data-testid="wall-stack"]:not(:has([data-testid="tile"]))')
+    .count()
+  assert.ok(emptyStacks > 0, `Expected empty wall stacks but found ${emptyStacks}`)
+})

@@ -11,32 +11,32 @@ body {
   font-family: sans-serif;
 }
 
-/* ── Board layout ─────────────────────────────── */
+/* ── Board ────────────────────────────────────────────────────────────────── */
 
 .game-board {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 100vh;
   padding: 8px;
   background: #1a4a1a;
 }
 
-.middle-row {
+.board-middle {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex: 1;
   width: 100%;
 }
 
-/* ── NPC hands ────────────────────────────────── */
+/* ── NPC hands ────────────────────────────────────────────────────────────── */
 
 .player-npc {
   display: flex;
-  gap: 2px;
+  gap: 1px;
 }
 
 .player-top {
@@ -44,28 +44,89 @@ body {
   justify-content: center;
 }
 
-/* Side NPCs stack their (pre-rotated) tiles vertically */
 .player-side {
   flex-direction: column;
   align-self: center;
 }
 
-/* ── Wall ─────────────────────────────────────── */
+/* ── Wall rectangle ───────────────────────────────────────────────────────── */
 
-.wall {
+.wall-rectangle {
   flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 12px;
+  flex-direction: column;
+  gap: 1px;
   background: #143d14;
-  border-radius: 8px;
-  min-height: 120px;
+  border-radius: 6px;
+  padding: 4px;
 }
 
-/* ── Human hand ───────────────────────────────── */
+.wall-inner {
+  display: flex;
+  flex-direction: row;
+  gap: 1px;
+  align-items: stretch;
+}
+
+.wall-center {
+  flex: 1;
+  background: #0a2a0a;
+  border-radius: 4px;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+/* Wall side strips */
+.wall-side {
+  display: flex;
+  gap: 0;
+}
+
+.wall-side--row {
+  flex-direction: row;
+  justify-content: center;
+}
+
+.wall-side--column {
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Each stack: tiles arranged perpendicular to the strip direction */
+.wall-stack {
+  display: flex;
+  gap: 0;
+  position: relative;
+}
+
+/* Horizontal strip — stacks overlap each other sideways */
+.wall-side--row .wall-stack {
+  flex-direction: column;
+  margin-right: -5px;
+}
+
+/* …and the two tiles in each stack overlap top-over-bottom */
+.wall-side--row .wall-stack img {
+  margin-bottom: -5px;
+}
+
+/* Vertical strip — stacks overlap each other top-over-bottom */
+.wall-side--column .wall-stack {
+  flex-direction: row;
+  margin-bottom: -5px;
+}
+
+/* …and the two tiles in each stack overlap sideways */
+.wall-side--column .wall-stack img {
+  margin-right: -5px;
+}
+
+/* Empty slot: invisible image keeps exact tile dimensions */
+.wall-slot-empty {
+  visibility: hidden;
+}
+
+/* ── Human hand ───────────────────────────────────────────────────────────── */
 
 .player-human {
   display: flex;

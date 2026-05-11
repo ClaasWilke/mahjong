@@ -17,7 +17,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 - [x] 4. Deal 13 tiles to each player at match start (dealer receives 14)
 - [x] 5. Display human player's tiles face-up at the bottom; all other players' tiles face-down on their sides
-- [ ] 6. Display the wall as a four-sided rectangle (2 tiles × 17 stacks per side) with empty slots where tiles have been dealt
+- [x] 6. Display the wall as a four-sided rectangle (2 tiles × 17 stacks per side) with empty slots where tiles have been dealt
 - [ ] 7. Auto-sort the human player's hand by suit and value
 
 ### Epic 3 — Core Turn Loop
