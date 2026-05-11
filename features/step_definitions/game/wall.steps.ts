@@ -1,12 +1,15 @@
-import { Given, Then } from '@cucumber/cucumber'
+import { Given, Then, When } from '@cucumber/cucumber'
 import assert from 'node:assert'
 import { createTileSet } from '../../../src/game/tile'
 import type { Tile } from '../../../src/game/tile'
-import { createWall, allWallTiles } from '../../../src/game/wall'
+import { createWall, allWallTiles, rollDice, dealingPosition } from '../../../src/game/wall'
 import type { Wall } from '../../../src/game/wall'
+
+const SIDE_INDICES: Record<string, number> = { East: 0, South: 1, West: 2, North: 3 }
 
 interface WallWorld {
   wall: Wall
+  diceTotal: number
 }
 
 function tileKey(t: Tile): string {
@@ -46,4 +49,42 @@ Then('each stack contains {int} tiles', function (this: WallWorld, count: number
       assert.strictEqual(tilesInStack, count)
     }
   }
+})
+
+When('two dice are rolled', function (this: WallWorld) {
+  this.diceTotal = rollDice()
+})
+
+Then(
+  'the total is at least {int} and at most {int}',
+  function (this: WallWorld, min: number, max: number) {
+    assert.ok(
+      this.diceTotal >= min && this.diceTotal <= max,
+      `Dice total ${this.diceTotal} not in [${min}, ${max}]`
+    )
+  }
+)
+
+When('the dice total is {int}', function (this: WallWorld, total: number) {
+  this.diceTotal = total
+})
+
+Then(
+  'dealing starts at the {word} side, stack {int}',
+  function (this: WallWorld, sideName: string, stack: number) {
+    const pos = dealingPosition(this.diceTotal)
+    assert.strictEqual(
+      pos.sideIndex,
+      SIDE_INDICES[sideName],
+      `Expected side ${sideName} (${SIDE_INDICES[sideName]}), got ${pos.sideIndex}`
+    )
+    assert.strictEqual(pos.stackIndex, stack, `Expected stack ${stack}, got ${pos.stackIndex}`)
+  }
+)
+
+Then('the dealing position points to a tile in the wall', function (this: WallWorld) {
+  const pos = dealingPosition(this.diceTotal)
+  const stack = this.wall.sides[pos.sideIndex][pos.stackIndex]
+  assert.ok(stack !== undefined, `No stack at side ${pos.sideIndex}, stack ${pos.stackIndex}`)
+  assert.ok(stack.bottom !== undefined && stack.top !== undefined, 'Stack is missing tiles')
 })

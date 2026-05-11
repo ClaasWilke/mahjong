@@ -32,3 +32,19 @@ export function createWall(tiles: Tile[]): Wall {
 export function allWallTiles(wall: Wall): Tile[] {
   return wall.sides.flatMap((side) => side.flatMap((stack) => [stack.bottom, stack.top]))
 }
+
+export interface DealingPosition {
+  sideIndex: number
+  stackIndex: number
+}
+
+export function rollDice(): number {
+  return Math.floor(Math.random() * 6) + 1 + Math.floor(Math.random() * 6) + 1
+}
+
+export function dealingPosition(diceTotal: number): DealingPosition {
+  return {
+    sideIndex: (diceTotal - 1) % 4,
+    stackIndex: 17 - diceTotal,
+  }
+}
