@@ -12,13 +12,14 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 1. Create the standard 136-tile set (bamboo 1–9, circles 1–9, characters 1–9, 4 winds, 3 dragons — each ×4)
 - [x] 2. Shuffle tiles and arrange them as the rectangular wall
 - [x] 3. Roll dice to determine the starting position for dealing
-/btw
+     /btw
+
 ### Epic 2 — Dealing & Hand Management
 
 - [x] 4. Deal 13 tiles to each player at match start (dealer receives 14)
 - [x] 5. Display human player's tiles face-up at the bottom; all other players' tiles face-down on their sides
 - [x] 6. Display the wall as a four-sided rectangle (2 tiles × 17 stacks per side) with empty slots where tiles have been dealt
-- [ ] 7. Auto-sort the human player's hand by suit and value
+- [x] 7. Auto-sort the human player's hand by suit and value
 
 ### Epic 3 — Core Turn Loop
 

@@ -2,6 +2,7 @@ import { createTileSet } from './tile'
 import type { Tile } from './tile'
 import { createWall, dealingPosition, rollDice } from './wall'
 import type { Wall, DealingPosition } from './wall'
+import { sortHand } from './hand'
 
 export interface WallStateStack {
   top: Tile | null
@@ -63,6 +64,7 @@ export function startMatch(): Match {
     hands[p].push(tiles[idx++])
   }
   hands[0].push(tiles[idx++])
+  hands[0] = sortHand(hands[0])
 
   return { hands, wall: buildWallState(wall, startIndex, idx) }
 }
