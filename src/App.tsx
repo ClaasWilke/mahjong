@@ -1,9 +1,8 @@
+import './index.css'
+import { GameBoard } from './components/GameBoard'
+
 function App() {
-  return (
-    <div>
-      <h1>Mahjongg</h1>
-    </div>
-  )
+  return <GameBoard />
 }
 
 export default App

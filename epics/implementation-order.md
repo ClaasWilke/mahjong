@@ -16,7 +16,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ### Epic 2 — Dealing & Hand Management
 
 - [x] 4. Deal 13 tiles to each player at match start (dealer receives 14)
-- [ ] 5. Display human player's tiles face-up at the bottom; all other players' tiles face-down on their sides
+- [x] 5. Display human player's tiles face-up at the bottom; all other players' tiles face-down on their sides
 - [ ] 6. Auto-sort the human player's hand by suit and value
 
 ### Epic 3 — Core Turn Loop
