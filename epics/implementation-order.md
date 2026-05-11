@@ -17,23 +17,24 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 - [x] 4. Deal 13 tiles to each player at match start (dealer receives 14)
 - [x] 5. Display human player's tiles face-up at the bottom; all other players' tiles face-down on their sides
-- [ ] 6. Auto-sort the human player's hand by suit and value
+- [ ] 6. Display the wall as a four-sided rectangle (2 tiles × 17 stacks per side) with empty slots where tiles have been dealt
+- [ ] 7. Auto-sort the human player's hand by suit and value
 
 ### Epic 3 — Core Turn Loop
 
-- [ ] 7. Human player draws a tile from the wall on their turn
-- [ ] 8. Human player selects and discards one tile from their hand
-- [ ] 9. Display each player's discard pile
-- [ ] 10. NPCs take their turns automatically (draw and discard)
-- [ ] 11. Display remaining tile count in the wall
-- [ ] 12. End the match in a draw when the wall is exhausted
+- [ ] 8. Human player draws a tile from the wall on their turn
+- [ ] 9. Human player selects and discards one tile from their hand
+- [ ] 10. Display each player's discard pile
+- [ ] 11. NPCs take their turns automatically (draw and discard)
+- [ ] 12. Display remaining tile count in the wall
+- [ ] 13. End the match in a draw when the wall is exhausted
 
 ### Epic 4 — Winning
 
-- [ ] 13. Detect a winning hand: 4 sets (sequences or triplets) + 1 pair
-- [ ] 14. Human player can declare Mahjong on a self-draw win
-- [ ] 15. Display the winning hand and end the match
-- [ ] 16. NPCs automatically declare Mahjong when they draw a winning tile
+- [ ] 14. Detect a winning hand: 4 sets (sequences or triplets) + 1 pair
+- [ ] 15. Human player can declare Mahjong on a self-draw win
+- [ ] 16. Display the winning hand and end the match
+- [ ] 17. NPCs automatically declare Mahjong when they draw a winning tile
 
 ---
 
@@ -41,23 +42,23 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 ### Epic 5 — Claiming Discards
 
-- [ ] 17. Human player claims a discard to complete a Pung (triplet)
-- [ ] 18. Human player claims the left-hand neighbor's discard to complete a Chow (sequence)
-- [ ] 19. Human player declares Mahjong on another player's discard
-- [ ] 20. Implement claim priority: Mahjong > Pung/Kong > Chow
-- [ ] 21. NPCs claim discards when it benefits their hand
+- [ ] 18. Human player claims a discard to complete a Pung (triplet)
+- [ ] 19. Human player claims the left-hand neighbor's discard to complete a Chow (sequence)
+- [ ] 20. Human player declares Mahjong on another player's discard
+- [ ] 21. Implement claim priority: Mahjong > Pung/Kong > Chow
+- [ ] 22. NPCs claim discards when it benefits their hand
 
 ### Epic 6 — Kong (Quad)
 
-- [ ] 22. Human player declares a Kong on a discard; draw replacement tile from the wall end
-- [ ] 23. Human player declares a Concealed Kong from four in-hand tiles; draw replacement tile
-- [ ] 24. Human player upgrades a declared Pung to a Promoted Kong on drawing the fourth tile
+- [ ] 23. Human player declares a Kong on a discard; draw replacement tile from the wall end
+- [ ] 24. Human player declares a Concealed Kong from four in-hand tiles; draw replacement tile
+- [ ] 25. Human player upgrades a declared Pung to a Promoted Kong on drawing the fourth tile
 
 ### Epic 7 — Basic Scoring
 
-- [ ] 25. Calculate and display a basic score at match end
-- [ ] 26. Losers pay the winner based on the score
-- [ ] 27. Maintain a running total score across all matches in a session
+- [ ] 26. Calculate and display a basic score at match end
+- [ ] 27. Losers pay the winner based on the score
+- [ ] 28. Maintain a running total score across all matches in a session
 
 ---
 
@@ -65,9 +66,9 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 ### Epic 8 — Full Game Session
 
-- [ ] 28. Implement Wind Rounds (East → South → West → North); each player deals once per wind
-- [ ] 29. Dealer retains deal on a win (dealer's privilege)
-- [ ] 30. Display final total scores after all rounds to determine the game winner
+- [ ] 29. Implement Wind Rounds (East → South → West → North); each player deals once per wind
+- [ ] 30. Dealer retains deal on a win (dealer's privilege)
+- [ ] 31. Display final total scores after all rounds to determine the game winner
 
 ---
 
@@ -75,12 +76,12 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 ### Epic 9 — NPC Intelligence
 
-- [ ] 31. NPCs prefer discarding isolated tiles over breaking partial sets
-- [ ] 32. NPCs evaluate whether claiming a discard is worth it based on hand progress
-- [ ] 33. _(stretch)_ NPC difficulty levels: random / defensive / offensive
+- [ ] 32. NPCs prefer discarding isolated tiles over breaking partial sets
+- [ ] 33. NPCs evaluate whether claiming a discard is worth it based on hand progress
+- [ ] 34. _(stretch)_ NPC difficulty levels: random / defensive / offensive
 
 ### Epic 10 — Advanced Scoring & Special Hands
 
-- [ ] 34. Score special hands (all-concealed, all-pungs, dragon sets, wind sets, etc.)
-- [ ] 35. Show a detailed score breakdown after each match
-- [ ] 36. _(optional)_ Add 16 bonus tiles (flowers/seasons) to the tile set and scoring
+- [ ] 35. Score special hands (all-concealed, all-pungs, dragon sets, wind sets, etc.)
+- [ ] 36. Show a detailed score breakdown after each match
+- [ ] 37. _(optional)_ Add 16 bonus tiles (flowers/seasons) to the tile set and scoring
