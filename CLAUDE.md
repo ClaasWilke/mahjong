@@ -27,6 +27,17 @@ npx playwright install chromium   # one-time: downloads the browser for E2E test
 | `npm run build` | Type-check and build for production into `dist/` |
 | `npm run preview` | Serve the production build locally for manual inspection |
 
+## Code Quality
+
+Prettier runs automatically after every file edit via a Claude Code PostToolUse hook — no manual step needed. ESLint and Prettier can also be run manually:
+
+| Command | Description |
+|---|---|
+| `npm run lint` | Run ESLint across the project |
+| `npm run format` | Run Prettier across the project |
+
+Prettier config: no semicolons, single quotes, trailing commas (ES5), 100-char print width.
+
 ## Testing
 
 | Command | Description |
@@ -45,6 +56,8 @@ Test reports are written to `reports/` (not committed to version control).
 src/
   game/               # Pure game logic: tile model, rules engine, scoring, NPC AI
   components/         # React UI components
+public/
+  bricks/             # Tile images (172 GIFs); naming documented in public/bricks/README.md
 features/
   game/               # Layer 1: Gherkin feature files for game logic
   ui/                 # Layer 2: Gherkin feature files for UI interactions

@@ -8,7 +8,9 @@
     "preview": "vite preview",
     "test": "cucumber-js --config cucumber.yaml",
     "test:e2e": "cucumber-js --config cucumber-e2e.yaml",
-    "test:all": "npm run test && npm run test:e2e"
+    "test:all": "npm run test && npm run test:e2e",
+    "lint": "eslint .",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -16,13 +18,21 @@
   },
   "devDependencies": {
     "@cucumber/cucumber": "^10.9.0",
+    "@eslint/js": "^9.39.4",
     "@types/node": "^20.14.2",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "eslint": "^9.39.4",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
     "playwright": "^1.44.1",
+    "prettier": "^3.8.3",
     "tsx": "^4.15.6",
     "typescript": "^5.4.5",
+    "typescript-eslint": "^8.59.2",
     "vite": "^5.3.1"
   }
 }
