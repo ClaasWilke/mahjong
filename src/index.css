@@ -121,6 +121,39 @@ body {
   margin-right: -5px;
 }
 
+/* Per-side position corrections */
+.wall-side--top {
+  transform: translateY(35px);
+}
+.wall-side--bottom {
+  transform: translateY(-5px);
+}
+.wall-side--left {
+  transform: translate(35px, -5px);
+}
+.wall-side--right {
+  transform: translate(-5px, -5px);
+}
+
+/* Upper tile in each stack: elevated and shifted for 3-D illusion */
+.wall-stack img:first-child {
+  position: relative;
+  z-index: 1;
+  transform: translate(-5px, -5px);
+}
+
+/* Lower tile in horizontal strips: tuck upward behind the upper tile */
+.wall-side--row .wall-stack img:last-child {
+  position: relative;
+  transform: translateY(-40px);
+}
+
+/* Lower tile in vertical strips: tuck leftward behind the upper tile */
+.wall-side--column .wall-stack img:last-child {
+  position: relative;
+  transform: translateX(-40px);
+}
+
 /* Empty slot: invisible image keeps exact tile dimensions */
 .wall-slot-empty {
   visibility: hidden;

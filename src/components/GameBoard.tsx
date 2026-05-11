@@ -24,11 +24,15 @@ interface WallStripProps {
   side: WallStateStack[]
   orientation: Orientation
   direction: 'row' | 'column'
+  position: 'top' | 'bottom' | 'left' | 'right'
 }
 
-function WallStrip({ side, orientation, direction }: WallStripProps) {
+function WallStrip({ side, orientation, direction, position }: WallStripProps) {
   return (
-    <div data-testid="wall-side" className={`wall-side wall-side--${direction}`}>
+    <div
+      data-testid="wall-side"
+      className={`wall-side wall-side--${direction} wall-side--${position}`}
+    >
       {side.map((stack, i) => (
         <div key={i} data-testid="wall-stack" className="wall-stack">
           {/* top slot */}
@@ -66,20 +70,20 @@ function WallDisplay({ wall }: { wall: WallState }) {
   return (
     <div data-testid="wall" className="wall-rectangle">
       {/* top strip — West wall faces South (upside-down orientation) */}
-      <WallStrip side={westSide} orientation="s" direction="row" />
+      <WallStrip side={westSide} orientation="s" direction="row" position="top" />
 
       <div className="wall-inner">
         {/* left strip — South wall faces East */}
-        <WallStrip side={southSide} orientation="e" direction="column" />
+        <WallStrip side={southSide} orientation="e" direction="column" position="left" />
 
         <div className="wall-center" />
 
         {/* right strip — North wall faces West */}
-        <WallStrip side={northSide} orientation="w" direction="column" />
+        <WallStrip side={northSide} orientation="w" direction="column" position="right" />
       </div>
 
       {/* bottom strip — East wall faces North (upright) */}
-      <WallStrip side={eastSide} orientation="n" direction="row" />
+      <WallStrip side={eastSide} orientation="n" direction="row" position="bottom" />
     </div>
   )
 }
