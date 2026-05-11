@@ -110,6 +110,44 @@ export function startMatch(): Match {
   }
 }
 
+export function npcTurn(match: Match, playerIndex: number): Match {
+  const { nextDrawIndex, wall } = match
+  const sideIdx = Math.floor(nextDrawIndex / 34)
+  const stackIdx = Math.floor((nextDrawIndex % 34) / 2)
+  const isTop = nextDrawIndex % 2 === 0
+
+  const stack = wall[sideIdx][stackIdx]
+  const drawnTile = isTop ? stack.top : stack.bottom
+  if (!drawnTile) throw new Error(`No tile at draw index ${nextDrawIndex}`)
+
+  const newStack: WallStateStack = isTop
+    ? { top: null, bottom: stack.bottom }
+    : { top: stack.top, bottom: null }
+
+  const newWall: WallState = wall.map((side, s) =>
+    s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
+  ) as WallState
+
+  const hand = [...match.hands[playerIndex], drawnTile]
+  const discardIdx = Math.floor(Math.random() * hand.length)
+  const discardedTile = hand[discardIdx]
+  const finalHand = hand.filter((_, i) => i !== discardIdx)
+
+  const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+  newHands[playerIndex] = finalHand
+
+  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], discardedTile]
+
+  return {
+    ...match,
+    hands: newHands,
+    wall: newWall,
+    nextDrawIndex: (nextDrawIndex + 1) % 136,
+    discardPiles: newDiscardPiles,
+  }
+}
+
 export function discardTile(match: Match, index: number): Match {
   const tile = match.hands[0][index]
   const newHand = match.hands[0].filter((_, i) => i !== index)

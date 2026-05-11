@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { startMatch, drawTile, discardTile } from '../game/match'
+import { startMatch, drawTile, discardTile, npcTurn } from '../game/match'
 import type { WallState, WallStateStack, Match } from '../game/match'
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
@@ -162,7 +162,13 @@ export function GameBoard() {
 
   function handleDiscard() {
     if (selectedIndex === null) return
-    setMatch((current) => discardTile(current, selectedIndex))
+    setMatch((current) => {
+      let m = discardTile(current, selectedIndex)
+      m = npcTurn(m, 1) // South
+      m = npcTurn(m, 2) // West
+      m = npcTurn(m, 3) // North
+      return m
+    })
     setSelectedIndex(null)
   }
 
