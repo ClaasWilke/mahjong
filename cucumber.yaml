@@ -1,0 +1,11 @@
+default:
+  paths:
+    - "features/game/**/*.feature"
+  requireModule:
+    - "tsx/cjs"
+  require:
+    - "features/step_definitions/game/**/*.ts"
+  format:
+    - "progress-bar"
+    - "html:reports/test-report.html"
+  publishQuiet: true

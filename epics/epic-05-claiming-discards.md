@@ -1,0 +1,11 @@
+# Epic 5 — Claiming Discards
+
+Players can react to other players' discards.
+
+## User Stories
+
+- As a player, I want to claim another player's discard to complete a **Pung** (triplet) by declaring it before the next draw.
+- As a player, I want to claim the left-hand neighbor's discard to complete a **Chow** (sequence) by declaring it.
+- As a player, I want to declare **Mahjong** on another player's discard if it completes my winning hand.
+- As a player, I want the game to handle priority correctly: Mahjong > Pung/Kong > Chow when multiple players want the same discard.
+- As a player, I want NPCs to claim discards when it benefits them.

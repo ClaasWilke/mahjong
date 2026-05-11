@@ -1,0 +1,13 @@
+default:
+  paths:
+    - "features/ui/**/*.feature"
+  requireModule:
+    - "tsx/cjs"
+  require:
+    - "features/support/e2e-world.ts"
+    - "features/support/e2e-hooks.ts"
+    - "features/step_definitions/ui/**/*.ts"
+  format:
+    - "progress-bar"
+    - "html:reports/e2e-report.html"
+  publishQuiet: true

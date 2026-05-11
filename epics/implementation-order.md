@@ -1,0 +1,76 @@
+# Implementation Order
+
+Stories are listed in the order they should be implemented. Each builds on the previous ones.
+The first four epics form the MVP: a fully playable (but claim-less) single match.
+
+---
+
+## Phase 1 — MVP: Playable Single Match
+
+### Epic 1 — Tile Set & Wall Setup
+1. Create the standard 136-tile set (bamboo 1–9, circles 1–9, characters 1–9, 4 winds, 3 dragons — each ×4)
+2. Shuffle tiles and arrange them as the rectangular wall
+3. Roll dice to determine the starting position for dealing
+
+### Epic 2 — Dealing & Hand Management
+4. Deal 13 tiles to each player at match start (dealer receives 14)
+5. Display human player's tiles face-up at the bottom; all other players' tiles face-down on their sides
+6. Auto-sort the human player's hand by suit and value
+
+### Epic 3 — Core Turn Loop
+7. Human player draws a tile from the wall on their turn
+8. Human player selects and discards one tile from their hand
+9. Display each player's discard pile
+10. NPCs take their turns automatically (draw and discard)
+11. Display remaining tile count in the wall
+12. End the match in a draw when the wall is exhausted
+
+### Epic 4 — Winning
+13. Detect a winning hand: 4 sets (sequences or triplets) + 1 pair
+14. Human player can declare Mahjong on a self-draw win
+15. Display the winning hand and end the match
+16. NPCs automatically declare Mahjong when they draw a winning tile
+
+---
+
+## Phase 2 — Complete Match Rules
+
+### Epic 5 — Claiming Discards
+17. Human player claims a discard to complete a Pung (triplet)
+18. Human player claims the left-hand neighbor's discard to complete a Chow (sequence)
+19. Human player declares Mahjong on another player's discard
+20. Implement claim priority: Mahjong > Pung/Kong > Chow
+21. NPCs claim discards when it benefits their hand
+
+### Epic 6 — Kong (Quad)
+22. Human player declares a Kong on a discard; draw replacement tile from the wall end
+23. Human player declares a Concealed Kong from four in-hand tiles; draw replacement tile
+24. Human player upgrades a declared Pung to a Promoted Kong on drawing the fourth tile
+
+### Epic 7 — Basic Scoring
+25. Calculate and display a basic score at match end
+26. Losers pay the winner based on the score
+27. Maintain a running total score across all matches in a session
+
+---
+
+## Phase 3 — Full Game Session
+
+### Epic 8 — Full Game Session
+28. Implement Wind Rounds (East → South → West → North); each player deals once per wind
+29. Dealer retains deal on a win (dealer's privilege)
+30. Display final total scores after all rounds to determine the game winner
+
+---
+
+## Phase 4 — Polish & Depth
+
+### Epic 9 — NPC Intelligence
+31. NPCs prefer discarding isolated tiles over breaking partial sets
+32. NPCs evaluate whether claiming a discard is worth it based on hand progress
+33. *(stretch)* NPC difficulty levels: random / defensive / offensive
+
+### Epic 10 — Advanced Scoring & Special Hands
+34. Score special hands (all-concealed, all-pungs, dragon sets, wind sets, etc.)
+35. Show a detailed score breakdown after each match
+36. *(optional)* Add 16 bonus tiles (flowers/seasons) to the tile set and scoring
