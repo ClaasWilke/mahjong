@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { startMatch, drawTile } from '../game/match'
+import { startMatch, drawTile, discardTile } from '../game/match'
 import type { WallState, WallStateStack, Match } from '../game/match'
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
@@ -97,11 +97,23 @@ function WallDisplay({ wall }: { wall: WallState }) {
 
 export function GameBoard() {
   const [match, setMatch] = useState<Match>(startMatch)
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [eastHand, southHand, westHand, northHand] = match.hands
   const canDraw = eastHand.length === 13
+  const canDiscard = selectedIndex !== null && eastHand.length === 14
+
+  function handleTileClick(i: number) {
+    setSelectedIndex(selectedIndex === i ? null : i)
+  }
 
   function handleDraw() {
     setMatch((current) => drawTile(current).match)
+  }
+
+  function handleDiscard() {
+    if (selectedIndex === null) return
+    setMatch((current) => discardTile(current, selectedIndex))
+    setSelectedIndex(null)
   }
 
   return (
@@ -135,15 +147,30 @@ export function GameBoard() {
       {/* Bottom: human player (East, dealer) */}
       <div data-testid="player-human" className="player-human">
         {eastHand.map((tile, i) => (
-          <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
+          <span
+            key={i}
+            data-testid="tile-in-hand"
+            data-selected={selectedIndex === i ? 'true' : 'false'}
+            className={`tile-in-hand${selectedIndex === i ? ' tile-in-hand--selected' : ''}`}
+            onClick={() => handleTileClick(i)}
+          >
+            <TileImg tile={tile} faceUp={true} orientation="n" />
+          </span>
         ))}
       </div>
 
-      {canDraw && (
-        <button data-testid="btn-draw" className="btn-draw" onClick={handleDraw}>
-          Draw
-        </button>
-      )}
+      <div className="action-bar">
+        {canDiscard && (
+          <button data-testid="btn-discard" className="btn-action" onClick={handleDiscard}>
+            Discard
+          </button>
+        )}
+        {canDraw && (
+          <button data-testid="btn-draw" className="btn-action btn-draw" onClick={handleDraw}>
+            Draw
+          </button>
+        )}
+      </div>
     </div>
   )
 }

@@ -15,6 +15,7 @@ export interface Match {
   hands: [Tile[], Tile[], Tile[], Tile[]] // 0=East (dealer), 1=South, 2=West, 3=North
   wall: WallState
   nextDrawIndex: number // linear index (0–135) of the next tile to draw from the wall
+  discardPiles: [Tile[], Tile[], Tile[], Tile[]]
 }
 
 export function remainingWallTiles(wall: WallState): Tile[] {
@@ -105,5 +106,21 @@ export function startMatch(): Match {
     hands,
     wall: buildWallState(wall, startIndex, idx),
     nextDrawIndex: (startIndex + idx) % 136,
+    discardPiles: [[], [], [], []],
+  }
+}
+
+export function discardTile(match: Match, index: number): Match {
+  const tile = match.hands[0][index]
+  const newHand = match.hands[0].filter((_, i) => i !== index)
+  return {
+    ...match,
+    hands: [newHand, match.hands[1], match.hands[2], match.hands[3]],
+    discardPiles: [
+      [...match.discardPiles[0], tile],
+      match.discardPiles[1],
+      match.discardPiles[2],
+      match.discardPiles[3],
+    ],
   }
 }

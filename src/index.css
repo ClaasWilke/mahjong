@@ -168,18 +168,45 @@ body {
   padding-top: 4px;
 }
 
+/* ── Tile selection ───────────────────────────────────────────────────────── */
+
+.tile-in-hand {
+  display: inline-block;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.tile-in-hand--selected {
+  transform: translateY(-8px);
+}
+
 /* ── Action buttons ───────────────────────────────────────────────────────── */
 
-.btn-draw {
+.action-bar {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.btn-action {
   padding: 8px 24px;
   font-size: 1rem;
-  background: #2e7d32;
   color: #fff;
   border: none;
   border-radius: 6px;
   cursor: pointer;
+  background: #c62828;
 }
 
-.btn-draw:hover {
+.btn-action:hover {
+  background: #d32f2f;
+}
+
+.btn-action.btn-draw {
+  background: #2e7d32;
+}
+
+.btn-action.btn-draw:hover {
   background: #388e3c;
 }
