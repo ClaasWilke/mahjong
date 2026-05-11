@@ -66,13 +66,46 @@ body {
   align-items: stretch;
 }
 
-.wall-center {
-  /* 17 tiles, each 25px width. */
+.discard-center {
   width: 425px;
   height: 425px;
   flex-shrink: 0;
   background: #0a2a0a;
   border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  gap: 2px;
+  box-sizing: border-box;
+}
+
+.discard-middle-row {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+  min-height: 0;
+}
+
+.discard-pile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-content: flex-start;
+}
+
+.discard-pile--row {
+  flex-direction: row;
+  min-height: 45px;
+}
+
+.discard-pile--col {
+  flex-direction: column;
+  min-width: 45px;
+}
+
+.discard-gap {
+  flex: 1;
 }
 
 /* Wall side strips */

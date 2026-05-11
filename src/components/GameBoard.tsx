@@ -63,9 +63,59 @@ function WallStrip({ side, orientation, direction, position }: WallStripProps) {
   )
 }
 
+// ── Discard piles (inside wall centre) ───────────────────────────────────────
+
+interface DiscardCenterProps {
+  discardPiles: [Tile[], Tile[], Tile[], Tile[]]
+}
+
+function DiscardCenter({ discardPiles }: DiscardCenterProps) {
+  const [eastPile, southPile, westPile, northPile] = discardPiles
+  return (
+    <div className="discard-center">
+      <div data-testid="discard-pile" data-player="west" className="discard-pile discard-pile--row">
+        {westPile.map((tile, i) => (
+          <TileImg key={i} tile={tile} faceUp={true} orientation="s" />
+        ))}
+      </div>
+      <div className="discard-middle-row">
+        <div
+          data-testid="discard-pile"
+          data-player="south"
+          className="discard-pile discard-pile--col"
+        >
+          {southPile.map((tile, i) => (
+            <TileImg key={i} tile={tile} faceUp={true} orientation="e" />
+          ))}
+        </div>
+        <div className="discard-gap" />
+        <div
+          data-testid="discard-pile"
+          data-player="north"
+          className="discard-pile discard-pile--col"
+        >
+          {northPile.map((tile, i) => (
+            <TileImg key={i} tile={tile} faceUp={true} orientation="w" />
+          ))}
+        </div>
+      </div>
+      <div data-testid="discard-pile" data-player="east" className="discard-pile discard-pile--row">
+        {eastPile.map((tile, i) => (
+          <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // ── Wall rectangle ────────────────────────────────────────────────────────────
 
-function WallDisplay({ wall }: { wall: WallState }) {
+interface WallDisplayProps {
+  wall: WallState
+  discardPiles: [Tile[], Tile[], Tile[], Tile[]]
+}
+
+function WallDisplay({ wall, discardPiles }: WallDisplayProps) {
   const [eastSide, southSide, westSide, northSide] = wall
   return (
     <div data-testid="wall" className="wall-rectangle">
@@ -81,7 +131,7 @@ function WallDisplay({ wall }: { wall: WallState }) {
           position="left"
         />
 
-        <div className="wall-center" />
+        <DiscardCenter discardPiles={discardPiles} />
 
         {/* right strip — North wall faces West */}
         <WallStrip side={northSide} orientation="w" direction="column" position="right" />
@@ -134,7 +184,7 @@ export function GameBoard() {
         </div>
 
         {/* Centre: rectangular wall */}
-        <WallDisplay wall={match.wall} />
+        <WallDisplay wall={match.wall} discardPiles={match.discardPiles} />
 
         {/* Right: North NPC */}
         <div data-testid="player-npc" className="player-npc player-side">
