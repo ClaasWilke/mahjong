@@ -14,6 +14,10 @@ import {
   canClaimMahjong,
   claimMahjong,
   skipClaim,
+  npcCanClaimMahjong,
+  npcClaimMahjong,
+  npcCanClaimPung,
+  npcClaimPung,
 } from '../game/match'
 import type { WallState, WallStateStack, Match } from '../game/match'
 import type { Tile } from '../game/tile'
@@ -194,11 +198,30 @@ function WallDisplay({ wall, discardPiles, tileCount, lastDiscardPlayerIndex }: 
 // ── Game board ────────────────────────────────────────────────────────────────
 
 function advanceNpcTurns(m: Match, queue: number[]): Match {
+  // Check for NPC claims on a freshly discarded human tile (priority: Mahjong > Pung)
+  if (m.lastDiscardPlayerIndex === 0) {
+    for (const npcIdx of [1, 2, 3] as const) {
+      if (npcCanClaimMahjong(m, npcIdx)) return npcClaimMahjong(m, npcIdx)
+    }
+    for (const npcIdx of [1, 2, 3] as const) {
+      if (npcCanClaimPung(m, npcIdx)) {
+        m = npcClaimPung(m, npcIdx)
+        if (m.status !== 'playing') return m
+        if (m.pendingClaim && (canClaimPung(m) || canClaimChow(m) || canClaimMahjong(m))) return m
+        if (m.pendingClaim) m = skipClaim(m)
+        return advanceNpcTurns(
+          m,
+          [1, 2, 3].filter((n) => n > npcIdx)
+        )
+      }
+    }
+  }
+
   for (const npcIdx of queue) {
     if (m.status !== 'playing') break
     m = npcTurn(m, npcIdx)
     if (m.status !== 'playing') break
-    if (m.pendingClaim && (canClaimPung(m) || canClaimChow(m))) break
+    if (m.pendingClaim && (canClaimPung(m) || canClaimChow(m) || canClaimMahjong(m))) break
     if (m.pendingClaim) m = skipClaim(m)
   }
   return m
@@ -458,6 +481,91 @@ export function GameBoard() {
           humanMustDiscard: false,
         }))
       }
+      // NPC Mahjong on human discard: NPC 1 near-winning (bamboo sequences + circles-4
+      // pair + 2×circles-5); human has circles-5 at index 0 with humanMustDiscard=true.
+      const npcMahjongTile = { type: 'suit', suit: 'circles', value: 5 } as Match['hands'][0][0]
+      const npcMahjongNpc1Hand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'suit', suit: 'circles', value: 4 },
+        { type: 'suit', suit: 'circles', value: 4 },
+        { type: 'suit', suit: 'circles', value: 5 },
+        { type: 'suit', suit: 'circles', value: 5 },
+      ] as Match['hands'][0]
+      const npcMahjongHumanHand = [
+        npcMahjongTile,
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'circles', value: 1 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'suit', suit: 'circles', value: 6 },
+        { type: 'suit', suit: 'circles', value: 8 },
+        { type: 'dragon', dragon: 'green' },
+        { type: 'dragon', dragon: 'red' },
+        { type: 'wind', wind: 'east' },
+        { type: 'wind', wind: 'south' },
+        { type: 'wind', wind: 'west' },
+      ] as Match['hands'][0]
+      w.__devSetNpcMahjongOnDiscard = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [npcMahjongHumanHand, npcMahjongNpc1Hand, current.hands[2], current.hands[3]],
+          lastDiscardPlayerIndex: null,
+          pendingClaim: null,
+          humanMustDiscard: true,
+        }))
+      }
+      // NPC Pung on human discard: NPC 1 has 2×circles-7; human has circles-7 at index 0.
+      const npcPungTile = { type: 'suit', suit: 'circles', value: 7 } as Match['hands'][0][0]
+      const npcPungNpc1Hand = [
+        { type: 'suit', suit: 'circles', value: 7 },
+        { type: 'suit', suit: 'circles', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'dragon', dragon: 'green' },
+        { type: 'dragon', dragon: 'red' },
+      ] as Match['hands'][0]
+      const npcPungHumanHand = [
+        npcPungTile,
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'suit', suit: 'circles', value: 1 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'suit', suit: 'circles', value: 5 },
+        { type: 'dragon', dragon: 'green' },
+        { type: 'dragon', dragon: 'red' },
+        { type: 'wind', wind: 'east' },
+        { type: 'wind', wind: 'south' },
+        { type: 'wind', wind: 'west' },
+      ] as Match['hands'][0]
+      w.__devSetNpcPungOnDiscard = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [npcPungHumanHand, npcPungNpc1Hand, current.hands[2], current.hands[3]],
+          lastDiscardPlayerIndex: null,
+          pendingClaim: null,
+          humanMustDiscard: true,
+        }))
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -467,6 +575,8 @@ export function GameBoard() {
         delete w.__devSetPendingMahjongDiscard
         delete w.__devSetPendingPungAndMahjong
         delete w.__devSetPendingPungAndChow
+        delete w.__devSetNpcMahjongOnDiscard
+        delete w.__devSetNpcPungOnDiscard
       }
     }
   }, [])
