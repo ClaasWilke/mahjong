@@ -272,6 +272,9 @@ export function GameBoard() {
   const [eastHand, southHand, westHand, northHand] = match.hands
   const tileCount = remainingWallTiles(match.wall).length
   const isOver = match.status !== 'playing'
+  const isHumanWinner = match.status === 'win' && match.winner === 0
+  const npcWinner =
+    match.status === 'win' && match.winner !== null && match.winner !== 0 ? match.winner : null
   const nDeclaredSets = match.declaredSets[0].length
   const hasPendingMahjong = !isOver && canClaimMahjong(match)
   const hasPendingPung = !hasPendingMahjong && canClaimPung(match)
@@ -664,26 +667,32 @@ export function GameBoard() {
   return (
     <div data-testid="game-board" className="game-board">
       {/* Top: West NPC */}
-      <div className="player-area player-area--top">
+      <div
+        className={`player-area player-area--top${npcWinner === 2 ? ' player-area--won' : ''}`}
+        {...(npcWinner === 2 ? { 'data-testid': 'winning-npc-hand' } : {})}
+      >
         <div data-testid="player-label" data-wind="West" className="player-label">
           NPC2 · West
         </div>
         <div data-testid="player-npc" className="player-npc player-top">
           {westHand.map((tile, i) => (
-            <TileImg key={i} tile={tile} faceUp={false} orientation="s" />
+            <TileImg key={i} tile={tile} faceUp={npcWinner === 2} orientation="s" />
           ))}
         </div>
       </div>
 
       <div className="board-middle">
         {/* Left: South NPC */}
-        <div className="player-area player-area--side">
+        <div
+          className={`player-area player-area--side${npcWinner === 1 ? ' player-area--won' : ''}`}
+          {...(npcWinner === 1 ? { 'data-testid': 'winning-npc-hand' } : {})}
+        >
           <div data-testid="player-label" data-wind="South" className="player-label">
             NPC1 · South
           </div>
           <div data-testid="player-npc" className="player-npc player-side">
             {southHand.map((tile, i) => (
-              <TileImg key={i} tile={tile} faceUp={false} orientation="e" />
+              <TileImg key={i} tile={tile} faceUp={npcWinner === 1} orientation="e" />
             ))}
           </div>
         </div>
@@ -697,20 +706,26 @@ export function GameBoard() {
         />
 
         {/* Right: North NPC */}
-        <div className="player-area player-area--side">
+        <div
+          className={`player-area player-area--side${npcWinner === 3 ? ' player-area--won' : ''}`}
+          {...(npcWinner === 3 ? { 'data-testid': 'winning-npc-hand' } : {})}
+        >
           <div data-testid="player-label" data-wind="North" className="player-label">
             NPC3 · North
           </div>
           <div data-testid="player-npc" className="player-npc player-side">
             {northHand.map((tile, i) => (
-              <TileImg key={i} tile={tile} faceUp={false} orientation="w" />
+              <TileImg key={i} tile={tile} faceUp={npcWinner === 3} orientation="w" />
             ))}
           </div>
         </div>
       </div>
 
       {/* Bottom: human player (East, dealer) */}
-      <div className="player-area player-area--bottom">
+      <div
+        className={`player-area player-area--bottom${isHumanWinner ? ' player-area--won' : ''}`}
+        {...(isHumanWinner ? { 'data-testid': 'winning-hand' } : {})}
+      >
         <div data-testid="player-label" data-wind="East" className="player-label">
           You · East
         </div>
@@ -745,29 +760,15 @@ export function GameBoard() {
         </div>
       </div>
 
-      {match.status === 'win' && match.winner === 0 && (
-        <>
-          <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-            Mahjong! You win!
-          </div>
-          <div data-testid="winning-hand" className="winning-hand">
-            {eastHand.map((tile, i) => (
-              <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
-            ))}
-          </div>
-        </>
+      {isHumanWinner && (
+        <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
+          Mahjong! You win!
+        </div>
       )}
-      {match.status === 'win' && match.winner !== null && match.winner !== 0 && (
-        <>
-          <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-            {['East', 'South', 'West', 'North'][match.winner]} wins!
-          </div>
-          <div data-testid="winning-npc-hand" className="winning-hand">
-            {match.hands[match.winner].map((tile, i) => (
-              <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
-            ))}
-          </div>
-        </>
+      {npcWinner !== null && (
+        <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
+          {['East', 'South', 'West', 'North'][npcWinner]} wins!
+        </div>
       )}
       {match.status === 'draw' && (
         <div data-testid="draw-banner" className="game-over-banner">
