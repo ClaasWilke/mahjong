@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { startMatch, drawTile, discardTile, npcTurn, remainingWallTiles } from '../game/match'
 import type { WallState, WallStateStack, Match } from '../game/match'
 import type { Tile } from '../game/tile'
@@ -156,8 +156,26 @@ export function GameBoard() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [eastHand, southHand, westHand, northHand] = match.hands
   const tileCount = remainingWallTiles(match.wall).length
-  const canDraw = eastHand.length === 13
-  const canDiscard = selectedIndex !== null && eastHand.length === 14
+  const isOver = match.status === 'draw'
+  const canDraw = !isOver && eastHand.length === 13
+  const canDiscard = !isOver && selectedIndex !== null && eastHand.length === 14
+
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      ;(window as Record<string, unknown>).__devExhaustWall = () => {
+        setMatch((current) => ({
+          ...current,
+          status: 'draw',
+          wall: current.wall.map((side) =>
+            side.map(() => ({ top: null, bottom: null }))
+          ) as typeof current.wall,
+        }))
+      }
+      return () => {
+        delete (window as Record<string, unknown>).__devExhaustWall
+      }
+    }
+  }, [])
 
   function handleTileClick(i: number) {
     setSelectedIndex(selectedIndex === i ? null : i)
@@ -222,18 +240,24 @@ export function GameBoard() {
         ))}
       </div>
 
-      <div className="action-bar">
-        {canDiscard && (
-          <button data-testid="btn-discard" className="btn-action" onClick={handleDiscard}>
-            Discard
-          </button>
-        )}
-        {canDraw && (
-          <button data-testid="btn-draw" className="btn-action btn-draw" onClick={handleDraw}>
-            Draw
-          </button>
-        )}
-      </div>
+      {isOver ? (
+        <div data-testid="draw-banner" className="game-over-banner">
+          Draw — wall exhausted
+        </div>
+      ) : (
+        <div className="action-bar">
+          {canDiscard && (
+            <button data-testid="btn-discard" className="btn-action" onClick={handleDiscard}>
+              Discard
+            </button>
+          )}
+          {canDraw && (
+            <button data-testid="btn-draw" className="btn-action btn-draw" onClick={handleDraw}>
+              Draw
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

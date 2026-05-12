@@ -27,7 +27,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 10. Display each player's discard pile
 - [x] 11. NPCs take their turns automatically (draw and discard)
 - [x] 12. Display remaining tile count in the wall
-- [ ] 13. End the match in a draw when the wall is exhausted
+- [x] 13. End the match in a draw when the wall is exhausted
 
 ### Epic 4 — Winning
 

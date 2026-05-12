@@ -16,6 +16,7 @@ export interface Match {
   wall: WallState
   nextDrawIndex: number // linear index (0–135) of the next tile to draw from the wall
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
+  status: 'playing' | 'draw'
 }
 
 export function remainingWallTiles(wall: WallState): Tile[] {
@@ -41,7 +42,11 @@ function buildWallState(wall: Wall, startIndex: number, dealtCount: number): Wal
   ) as WallState
 }
 
-export function drawTile(match: Match): { match: Match; drawnTile: Tile } {
+export function drawTile(match: Match): { match: Match; drawnTile: Tile | null } {
+  if (remainingWallTiles(match.wall).length === 0) {
+    return { match: { ...match, status: 'draw' }, drawnTile: null }
+  }
+
   const { nextDrawIndex, wall } = match
   const sideIdx = Math.floor(nextDrawIndex / 34)
   const stackIdx = Math.floor((nextDrawIndex % 34) / 2)
@@ -107,10 +112,15 @@ export function startMatch(): Match {
     wall: buildWallState(wall, startIndex, idx),
     nextDrawIndex: (startIndex + idx) % 136,
     discardPiles: [[], [], [], []],
+    status: 'playing',
   }
 }
 
 export function npcTurn(match: Match, playerIndex: number): Match {
+  if (remainingWallTiles(match.wall).length === 0) {
+    return { ...match, status: 'draw' }
+  }
+
   const { nextDrawIndex, wall } = match
   const sideIdx = Math.floor(nextDrawIndex / 34)
   const stackIdx = Math.floor((nextDrawIndex % 34) / 2)
@@ -139,12 +149,15 @@ export function npcTurn(match: Match, playerIndex: number): Match {
   const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
   newDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], discardedTile]
 
+  const newStatus = remainingWallTiles(newWall).length === 0 ? 'draw' : match.status
+
   return {
     ...match,
     hands: newHands,
     wall: newWall,
     nextDrawIndex: (nextDrawIndex + 1) % 136,
     discardPiles: newDiscardPiles,
+    status: newStatus,
   }
 }
 
