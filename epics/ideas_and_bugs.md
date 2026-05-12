@@ -2,5 +2,4 @@
 - Show the last action done by the human player or a NPC as a short summary
 - Do not deal all tiles at once, but do it with a little pause between each tile to have some kind of an animation when starting the match/round
 - Highlight the winning hand where the tiles were displayed before (hidden for NPC players) just show and highlight their hand, do not show an extra new panel
-- Bug: After drawing a Mahjongg (by drawing a Pung), the game refuses to finish
 - Display claimed sets of tiles besides each other instead of below each other, introduce an optical separation (just a few px space) between the claimed and the hidden tiles of the human player's hand

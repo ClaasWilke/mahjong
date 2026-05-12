@@ -47,6 +47,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 20. Human player declares Mahjong on another player's discard
 - [ ] 21. Implement claim priority: Mahjong > Pung/Kong > Chow
 - [ ] 22. NPCs claim discards when it benefits their hand
+- [ ] 42. Fix: recognize a winning hand when claiming a Pung or Chow completes the hand
 
 ### Epic 6 — Kong (Quad)
 
