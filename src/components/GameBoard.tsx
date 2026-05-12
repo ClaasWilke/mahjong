@@ -19,7 +19,7 @@ import {
   npcCanClaimPung,
   npcClaimPung,
 } from '../game/match'
-import type { WallState, WallStateStack, Match } from '../game/match'
+import type { WallState, WallStateStack, Match, LastAction } from '../game/match'
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
@@ -193,6 +193,35 @@ function WallDisplay({ wall, discardPiles, tileCount, lastDiscardPlayerIndex }: 
       <WallStrip side={[...eastSide].reverse()} orientation="n" direction="row" position="bottom" />
     </div>
   )
+}
+
+// ── Action summary helpers ────────────────────────────────────────────────────
+
+function tileName(tile: Tile): string {
+  if (tile.type === 'suit') {
+    const suit = { bamboo: 'Bamboo', circles: 'Circle', characters: 'Character' }[tile.suit]
+    return `${suit} ${tile.value}`
+  }
+  if (tile.type === 'wind') return `${tile.wind.charAt(0).toUpperCase()}${tile.wind.slice(1)} Wind`
+  return `${tile.dragon.charAt(0).toUpperCase()}${tile.dragon.slice(1)} Dragon`
+}
+
+const PLAYER_NAMES = ['You', 'NPC1', 'NPC2', 'NPC3']
+
+function formatAction(action: LastAction): string {
+  const name = PLAYER_NAMES[action.playerIndex]
+  switch (action.kind) {
+    case 'draw':
+      return `${name} drew a tile`
+    case 'discard':
+      return `${name} discarded ${tileName(action.tile)}`
+    case 'pung':
+      return `${name} claimed a Pung`
+    case 'chow':
+      return `${name} claimed a Chow`
+    case 'mahjong':
+      return `${name} declared Mahjong!`
+  }
 }
 
 // ── Game board ────────────────────────────────────────────────────────────────
@@ -789,6 +818,11 @@ export function GameBoard() {
               Draw
             </button>
           )}
+        </div>
+      )}
+      {match.lastAction && (
+        <div data-testid="action-summary" className="action-summary">
+          {formatAction(match.lastAction)}
         </div>
       )}
     </div>

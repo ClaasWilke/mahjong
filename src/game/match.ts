@@ -22,6 +22,13 @@ export interface PendingClaim {
   remainingNpcTurns: number[]
 }
 
+export type LastAction =
+  | { kind: 'draw'; playerIndex: number }
+  | { kind: 'discard'; playerIndex: number; tile: Tile }
+  | { kind: 'pung'; playerIndex: number }
+  | { kind: 'chow'; playerIndex: number }
+  | { kind: 'mahjong'; playerIndex: number }
+
 export interface Match {
   hands: [Tile[], Tile[], Tile[], Tile[]] // 0=East (dealer), 1=South, 2=West, 3=North
   wall: WallState
@@ -33,6 +40,7 @@ export interface Match {
   pendingClaim: PendingClaim | null
   humanMustDiscard: boolean
   lastDiscardPlayerIndex: number | null
+  lastAction: LastAction | null
 }
 
 function tilesMatch(a: Tile, b: Tile): boolean {
@@ -77,6 +85,7 @@ export function claimPung(match: Match): Match {
     pendingClaim: null,
     humanMustDiscard: true,
     lastDiscardPlayerIndex: null,
+    lastAction: { kind: 'pung', playerIndex: 0 },
   }
 }
 
@@ -147,6 +156,7 @@ export function claimChow(match: Match): Match {
     pendingClaim: null,
     humanMustDiscard: true,
     lastDiscardPlayerIndex: null,
+    lastAction: { kind: 'chow', playerIndex: 0 },
   }
 }
 
@@ -206,6 +216,7 @@ export function drawTile(match: Match): { match: Match; drawnTile: Tile | null }
       ],
       wall: newWall,
       nextDrawIndex: (nextDrawIndex + 1) % 136,
+      lastAction: { kind: 'draw', playerIndex: 0 },
     },
     drawnTile,
   }
@@ -249,6 +260,7 @@ export function startMatch(): Match {
     pendingClaim: null,
     humanMustDiscard: false,
     lastDiscardPlayerIndex: null,
+    lastAction: null,
   }
 }
 
@@ -288,6 +300,7 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       status: 'win',
       winner: playerIndex,
       pendingClaim: null,
+      lastAction: { kind: 'mahjong', playerIndex },
     }
   }
 
@@ -320,6 +333,7 @@ export function npcTurn(match: Match, playerIndex: number): Match {
           }
         : null,
     lastDiscardPlayerIndex: playerIndex,
+    lastAction: { kind: 'discard', playerIndex, tile: discardedTile },
   }
 }
 
@@ -343,6 +357,7 @@ export function claimMahjong(match: Match): Match {
     status: 'win',
     winner: 0,
     lastDiscardPlayerIndex: null,
+    lastAction: { kind: 'mahjong', playerIndex: 0 },
   }
 }
 
@@ -352,7 +367,7 @@ export function canDeclareWin(match: Match): boolean {
 
 export function declareMahjong(match: Match): Match {
   if (!canDeclareWin(match)) return match
-  return { ...match, status: 'win', winner: 0 }
+  return { ...match, status: 'win', winner: 0, lastAction: { kind: 'mahjong', playerIndex: 0 } }
 }
 
 export function npcCanClaimMahjong(match: Match, playerIndex: number): boolean {
@@ -385,6 +400,7 @@ export function npcClaimMahjong(match: Match, playerIndex: number): Match {
     winner: playerIndex,
     pendingClaim: null,
     lastDiscardPlayerIndex: null,
+    lastAction: { kind: 'mahjong', playerIndex },
   }
 }
 
@@ -441,6 +457,7 @@ export function npcClaimPung(match: Match, playerIndex: number): Match {
       remainingNpcTurns: [1, 2, 3].filter((n) => n > playerIndex),
     },
     lastDiscardPlayerIndex: playerIndex,
+    lastAction: { kind: 'discard', playerIndex, tile: discardedTile },
   }
 }
 
@@ -458,5 +475,6 @@ export function discardTile(match: Match, index: number): Match {
     ],
     humanMustDiscard: false,
     lastDiscardPlayerIndex: 0,
+    lastAction: { kind: 'discard', playerIndex: 0, tile },
   }
 }

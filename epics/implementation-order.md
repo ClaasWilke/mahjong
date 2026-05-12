@@ -96,4 +96,4 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 41. Highlight the player whose turn is next
 - [ ] 44. Layout: display declared sets side-by-side with a gap separating them from the remaining hand tiles
 - [ ] 45. Animate the deal: reveal tiles one at a time with a short pause between each
-- [ ] 46. Display a one-line summary of the most recent action (draw, discard, claim, win) so the player always knows what just happened
+- [x] 46. Display a one-line summary of the most recent action (draw, discard, claim, win) so the player always knows what just happened
