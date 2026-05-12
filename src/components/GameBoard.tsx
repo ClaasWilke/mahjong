@@ -275,6 +275,7 @@ export function GameBoard() {
   const isHumanWinner = match.status === 'win' && match.winner === 0
   const npcWinner =
     match.status === 'win' && match.winner !== null && match.winner !== 0 ? match.winner : null
+  const activeTurnIndex = isOver ? null : (match.pendingClaim?.npcPlayerIndex ?? 0)
   const nDeclaredSets = match.declaredSets[0].length
   const hasPendingMahjong = !isOver && canClaimMahjong(match)
   const hasPendingPung = !hasPendingMahjong && canClaimPung(match)
@@ -669,6 +670,7 @@ export function GameBoard() {
       {/* Top: West NPC */}
       <div
         className={`player-area player-area--top${npcWinner === 2 ? ' player-area--won' : ''}`}
+        data-active={activeTurnIndex === 2 ? 'true' : 'false'}
         {...(npcWinner === 2 ? { 'data-testid': 'winning-npc-hand' } : {})}
       >
         <div data-testid="player-label" data-wind="West" className="player-label">
@@ -685,6 +687,7 @@ export function GameBoard() {
         {/* Left: South NPC */}
         <div
           className={`player-area player-area--side${npcWinner === 1 ? ' player-area--won' : ''}`}
+          data-active={activeTurnIndex === 1 ? 'true' : 'false'}
           {...(npcWinner === 1 ? { 'data-testid': 'winning-npc-hand' } : {})}
         >
           <div data-testid="player-label" data-wind="South" className="player-label">
@@ -708,6 +711,7 @@ export function GameBoard() {
         {/* Right: North NPC */}
         <div
           className={`player-area player-area--side${npcWinner === 3 ? ' player-area--won' : ''}`}
+          data-active={activeTurnIndex === 3 ? 'true' : 'false'}
           {...(npcWinner === 3 ? { 'data-testid': 'winning-npc-hand' } : {})}
         >
           <div data-testid="player-label" data-wind="North" className="player-label">
@@ -724,6 +728,7 @@ export function GameBoard() {
       {/* Bottom: human player (East, dealer) */}
       <div
         className={`player-area player-area--bottom${isHumanWinner ? ' player-area--won' : ''}`}
+        data-active={activeTurnIndex === 0 ? 'true' : 'false'}
         {...(isHumanWinner ? { 'data-testid': 'winning-hand' } : {})}
       >
         <div data-testid="player-label" data-wind="East" className="player-label">
