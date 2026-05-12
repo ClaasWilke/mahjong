@@ -77,6 +77,21 @@ export function claimPung(match: Match): Match {
     DeclaredSet[],
   ]
   newDeclaredSets[0] = [...match.declaredSets[0], { tiles: [tile, tile, tile] }]
+  const allTilesAfterPung = [...newHand, ...newDeclaredSets[0].flatMap((s) => s.tiles)]
+  if (allTilesAfterPung.length === 14 && isWinningHand(allTilesAfterPung)) {
+    return {
+      ...match,
+      hands: [newHand, match.hands[1], match.hands[2], match.hands[3]],
+      discardPiles: newDiscardPiles,
+      declaredSets: newDeclaredSets,
+      pendingClaim: null,
+      humanMustDiscard: false,
+      status: 'win',
+      winner: 0,
+      lastDiscardPlayerIndex: null,
+      lastAction: { kind: 'mahjong', playerIndex: 0 },
+    }
+  }
   return {
     ...match,
     hands: [newHand, match.hands[1], match.hands[2], match.hands[3]],
@@ -148,6 +163,21 @@ export function claimChow(match: Match): Match {
     DeclaredSet[],
   ]
   newDeclaredSets[0] = [...match.declaredSets[0], { tiles: sequence }]
+  const allTilesAfterChow = [...hand, ...newDeclaredSets[0].flatMap((s) => s.tiles)]
+  if (allTilesAfterChow.length === 14 && isWinningHand(allTilesAfterChow)) {
+    return {
+      ...match,
+      hands: [hand, match.hands[1], match.hands[2], match.hands[3]],
+      discardPiles: newDiscardPiles,
+      declaredSets: newDeclaredSets,
+      pendingClaim: null,
+      humanMustDiscard: false,
+      status: 'win',
+      winner: 0,
+      lastDiscardPlayerIndex: null,
+      lastAction: { kind: 'mahjong', playerIndex: 0 },
+    }
+  }
   return {
     ...match,
     hands: [hand, match.hands[1], match.hands[2], match.hands[3]],
@@ -205,15 +235,26 @@ export function drawTile(match: Match): { match: Match; drawnTile: Tile | null }
     s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
   ) as WallState
 
+  const newHand = sortHand([...match.hands[0], drawnTile])
+  const allTilesAfterDraw = [...newHand, ...match.declaredSets[0].flatMap((s) => s.tiles)]
+  if (allTilesAfterDraw.length === 14 && isWinningHand(allTilesAfterDraw)) {
+    return {
+      match: {
+        ...match,
+        hands: [newHand, match.hands[1], match.hands[2], match.hands[3]],
+        wall: newWall,
+        nextDrawIndex: (nextDrawIndex + 1) % 136,
+        status: 'win',
+        winner: 0,
+        lastAction: { kind: 'mahjong', playerIndex: 0 },
+      },
+      drawnTile,
+    }
+  }
   return {
     match: {
       ...match,
-      hands: [
-        sortHand([...match.hands[0], drawnTile]),
-        match.hands[1],
-        match.hands[2],
-        match.hands[3],
-      ],
+      hands: [newHand, match.hands[1], match.hands[2], match.hands[3]],
       wall: newWall,
       nextDrawIndex: (nextDrawIndex + 1) % 136,
       lastAction: { kind: 'draw', playerIndex: 0 },
