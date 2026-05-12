@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { startMatch, drawTile, discardTile, npcTurn } from '../game/match'
+import { startMatch, drawTile, discardTile, npcTurn, remainingWallTiles } from '../game/match'
 import type { WallState, WallStateStack, Match } from '../game/match'
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
@@ -67,9 +67,10 @@ function WallStrip({ side, orientation, direction, position }: WallStripProps) {
 
 interface DiscardCenterProps {
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
+  tileCount: number
 }
 
-function DiscardCenter({ discardPiles }: DiscardCenterProps) {
+function DiscardCenter({ discardPiles, tileCount }: DiscardCenterProps) {
   const [eastPile, southPile, westPile, northPile] = discardPiles
   return (
     <div className="discard-center">
@@ -88,7 +89,11 @@ function DiscardCenter({ discardPiles }: DiscardCenterProps) {
             <TileImg key={i} tile={tile} faceUp={true} orientation="e" />
           ))}
         </div>
-        <div className="discard-gap" />
+        <div className="discard-gap">
+          <span data-testid="tile-count" className="tile-count">
+            {tileCount}
+          </span>
+        </div>
         <div
           data-testid="discard-pile"
           data-player="north"
@@ -113,9 +118,10 @@ function DiscardCenter({ discardPiles }: DiscardCenterProps) {
 interface WallDisplayProps {
   wall: WallState
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
+  tileCount: number
 }
 
-function WallDisplay({ wall, discardPiles }: WallDisplayProps) {
+function WallDisplay({ wall, discardPiles, tileCount }: WallDisplayProps) {
   const [eastSide, southSide, westSide, northSide] = wall
   return (
     <div data-testid="wall" className="wall-rectangle">
@@ -131,7 +137,7 @@ function WallDisplay({ wall, discardPiles }: WallDisplayProps) {
           position="left"
         />
 
-        <DiscardCenter discardPiles={discardPiles} />
+        <DiscardCenter discardPiles={discardPiles} tileCount={tileCount} />
 
         {/* right strip — North wall faces West */}
         <WallStrip side={northSide} orientation="w" direction="column" position="right" />
@@ -149,6 +155,7 @@ export function GameBoard() {
   const [match, setMatch] = useState<Match>(startMatch)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [eastHand, southHand, westHand, northHand] = match.hands
+  const tileCount = remainingWallTiles(match.wall).length
   const canDraw = eastHand.length === 13
   const canDiscard = selectedIndex !== null && eastHand.length === 14
 
@@ -190,7 +197,7 @@ export function GameBoard() {
         </div>
 
         {/* Centre: rectangular wall */}
-        <WallDisplay wall={match.wall} discardPiles={match.discardPiles} />
+        <WallDisplay wall={match.wall} discardPiles={match.discardPiles} tileCount={tileCount} />
 
         {/* Right: North NPC */}
         <div data-testid="player-npc" className="player-npc player-side">
