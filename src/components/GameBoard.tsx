@@ -11,6 +11,8 @@ import {
   claimPung,
   canClaimChow,
   claimChow,
+  canClaimMahjong,
+  claimMahjong,
   skipClaim,
 } from '../game/match'
 import type { WallState, WallStateStack, Match } from '../game/match'
@@ -186,7 +188,8 @@ export function GameBoard() {
   const nDeclaredSets = match.declaredSets[0].length
   const hasPendingPung = canClaimPung(match)
   const hasPendingChow = canClaimChow(match)
-  const canMahjong = !isOver && canDeclareWin(match)
+  const hasPendingMahjong = !isOver && canClaimMahjong(match)
+  const canMahjong = !isOver && (canDeclareWin(match) || hasPendingMahjong)
   const canDraw =
     !isOver &&
     !match.humanMustDiscard &&
@@ -309,12 +312,51 @@ export function GameBoard() {
           humanMustDiscard: false,
         }))
       }
+      const mahjongDiscardTile = {
+        type: 'suit',
+        suit: 'circles',
+        value: 4,
+      } as Match['hands'][0][0]
+      const mahjongDiscardHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'suit', suit: 'circles', value: 1 },
+        { type: 'suit', suit: 'circles', value: 2 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'suit', suit: 'circles', value: 4 },
+      ] as Match['hands'][0]
+      w.__devSetPendingMahjongDiscard = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [mahjongDiscardHand, current.hands[1], current.hands[2], current.hands[3]],
+          discardPiles: [
+            current.discardPiles[0],
+            [...current.discardPiles[1], mahjongDiscardTile],
+            current.discardPiles[2],
+            current.discardPiles[3],
+          ],
+          pendingClaim: {
+            npcPlayerIndex: 1,
+            tile: mahjongDiscardTile,
+            remainingNpcTurns: [],
+          },
+          humanMustDiscard: false,
+        }))
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
         delete w.__devSetNpcWin
         delete w.__devSetPendingPung
         delete w.__devSetPendingChow
+        delete w.__devSetPendingMahjongDiscard
       }
     }
   }, [])
@@ -328,7 +370,11 @@ export function GameBoard() {
   }
 
   function handleMahjong() {
-    setMatch((current) => declareMahjong(current))
+    if (hasPendingMahjong) {
+      setMatch((current) => claimMahjong(current))
+    } else {
+      setMatch((current) => declareMahjong(current))
+    }
   }
 
   function handleDiscard() {
@@ -470,7 +516,7 @@ export function GameBoard() {
               Chow
             </button>
           )}
-          {(hasPendingPung || hasPendingChow) && (
+          {(hasPendingPung || hasPendingChow || hasPendingMahjong) && (
             <button data-testid="btn-skip" className="btn-action" onClick={handleSkipClaim}>
               Skip
             </button>

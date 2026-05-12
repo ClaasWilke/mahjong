@@ -1,6 +1,8 @@
 {
   "permissions": {
     "allow": [
+      "Edit(/Users/Claas.Wilke/Documents/dev/Mahjongg/features/step_definitions/**)",
+      "Write(/Users/Claas.Wilke/Documents/dev/Mahjongg/features/step_definitions/**)",
       "Edit(/Users/Claas.Wilke/Documents/dev/Mahjongg/src/**)",
       "Write(/Users/Claas.Wilke/Documents/dev/Mahjongg/src/**)"
     ]

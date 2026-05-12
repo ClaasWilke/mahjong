@@ -318,6 +318,28 @@ export function npcTurn(match: Match, playerIndex: number): Match {
   }
 }
 
+export function canClaimMahjong(match: Match): boolean {
+  if (!match.pendingClaim) return false
+  const { tile } = match.pendingClaim
+  const allTiles = [...match.hands[0], ...match.declaredSets[0].flatMap((s) => s.tiles), tile]
+  return allTiles.length === 14 && isWinningHand(allTiles)
+}
+
+export function claimMahjong(match: Match): Match {
+  if (!canClaimMahjong(match)) return match
+  const { npcPlayerIndex, tile } = match.pendingClaim!
+  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[npcPlayerIndex] = match.discardPiles[npcPlayerIndex].slice(0, -1)
+  return {
+    ...match,
+    hands: [sortHand([...match.hands[0], tile]), match.hands[1], match.hands[2], match.hands[3]],
+    discardPiles: newDiscardPiles,
+    pendingClaim: null,
+    status: 'win',
+    winner: 0,
+  }
+}
+
 export function canDeclareWin(match: Match): boolean {
   return match.hands[0].length === 14 && isWinningHand(match.hands[0])
 }
