@@ -599,6 +599,19 @@ export function GameBoard() {
           humanMustDiscard: true,
         }))
       }
+      w.__devSetNpcDeclaredPung = (wind: string, tile: Match['hands'][0][0]) => {
+        const windToIndex: Record<string, number> = { South: 1, West: 2, North: 3 }
+        const npcIndex = windToIndex[wind]
+        if (npcIndex === undefined) return
+        setMatch((current) => {
+          const newDeclaredSets = [...current.declaredSets] as Match['declaredSets']
+          newDeclaredSets[npcIndex] = [
+            ...current.declaredSets[npcIndex],
+            { tiles: [tile, tile, tile] },
+          ]
+          return { ...current, declaredSets: newDeclaredSets }
+        })
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -610,6 +623,7 @@ export function GameBoard() {
         delete w.__devSetPendingPungAndChow
         delete w.__devSetNpcMahjongOnDiscard
         delete w.__devSetNpcPungOnDiscard
+        delete w.__devSetNpcDeclaredPung
       }
     }
   }, [])
@@ -676,10 +690,25 @@ export function GameBoard() {
         <div data-testid="player-label" data-wind="West" className="player-label">
           NPC2 · West
         </div>
-        <div data-testid="player-npc" className="player-npc player-top">
-          {westHand.map((tile, i) => (
-            <TileImg key={i} tile={tile} faceUp={npcWinner === 2} orientation="s" />
-          ))}
+        <div className="player-npc-area">
+          <div
+            data-testid="npc-declared-sets"
+            data-wind="West"
+            className="npc-declared-sets npc-declared-sets--row"
+          >
+            {match.declaredSets[2].map((set, i) => (
+              <div key={i} className="npc-declared-set">
+                {set.tiles.map((tile, j) => (
+                  <TileImg key={j} tile={tile} faceUp={true} orientation="s" />
+                ))}
+              </div>
+            ))}
+          </div>
+          <div data-testid="player-npc" className="player-npc player-top">
+            {westHand.map((tile, i) => (
+              <TileImg key={i} tile={tile} faceUp={npcWinner === 2} orientation="s" />
+            ))}
+          </div>
         </div>
       </div>
 
@@ -693,10 +722,25 @@ export function GameBoard() {
           <div data-testid="player-label" data-wind="South" className="player-label">
             NPC1 · South
           </div>
-          <div data-testid="player-npc" className="player-npc player-side">
-            {southHand.map((tile, i) => (
-              <TileImg key={i} tile={tile} faceUp={npcWinner === 1} orientation="e" />
-            ))}
+          <div className="player-npc-area player-npc-area--col">
+            <div
+              data-testid="npc-declared-sets"
+              data-wind="South"
+              className="npc-declared-sets npc-declared-sets--col"
+            >
+              {match.declaredSets[1].map((set, i) => (
+                <div key={i} className="npc-declared-set">
+                  {set.tiles.map((tile, j) => (
+                    <TileImg key={j} tile={tile} faceUp={true} orientation="e" />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div data-testid="player-npc" className="player-npc player-side">
+              {southHand.map((tile, i) => (
+                <TileImg key={i} tile={tile} faceUp={npcWinner === 1} orientation="e" />
+              ))}
+            </div>
           </div>
         </div>
 
@@ -717,10 +761,25 @@ export function GameBoard() {
           <div data-testid="player-label" data-wind="North" className="player-label">
             NPC3 · North
           </div>
-          <div data-testid="player-npc" className="player-npc player-side">
-            {northHand.map((tile, i) => (
-              <TileImg key={i} tile={tile} faceUp={npcWinner === 3} orientation="w" />
-            ))}
+          <div className="player-npc-area player-npc-area--col">
+            <div
+              data-testid="npc-declared-sets"
+              data-wind="North"
+              className="npc-declared-sets npc-declared-sets--col"
+            >
+              {match.declaredSets[3].map((set, i) => (
+                <div key={i} className="npc-declared-set">
+                  {set.tiles.map((tile, j) => (
+                    <TileImg key={j} tile={tile} faceUp={true} orientation="w" />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div data-testid="player-npc" className="player-npc player-side">
+              {northHand.map((tile, i) => (
+                <TileImg key={i} tile={tile} faceUp={npcWinner === 3} orientation="w" />
+              ))}
+            </div>
           </div>
         </div>
       </div>
