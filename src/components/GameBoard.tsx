@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react'
-import { startMatch, drawTile, discardTile, npcTurn, remainingWallTiles } from '../game/match'
+import {
+  startMatch,
+  drawTile,
+  discardTile,
+  npcTurn,
+  remainingWallTiles,
+  canDeclareWin,
+  declareMahjong,
+} from '../game/match'
 import type { WallState, WallStateStack, Match } from '../game/match'
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
@@ -156,13 +164,15 @@ export function GameBoard() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [eastHand, southHand, westHand, northHand] = match.hands
   const tileCount = remainingWallTiles(match.wall).length
-  const isOver = match.status === 'draw'
+  const isOver = match.status !== 'playing'
+  const canMahjong = !isOver && canDeclareWin(match)
   const canDraw = !isOver && eastHand.length === 13
   const canDiscard = !isOver && selectedIndex !== null && eastHand.length === 14
 
   useEffect(() => {
     if (import.meta.env.DEV) {
-      ;(window as Record<string, unknown>).__devExhaustWall = () => {
+      const w = window as unknown as Record<string, unknown>
+      w.__devExhaustWall = () => {
         setMatch((current) => ({
           ...current,
           status: 'draw',
@@ -171,8 +181,31 @@ export function GameBoard() {
           ) as typeof current.wall,
         }))
       }
+      w.__devSetWinningHand = () => {
+        const winningHand = [
+          { type: 'suit', suit: 'bamboo', value: 1 },
+          { type: 'suit', suit: 'bamboo', value: 2 },
+          { type: 'suit', suit: 'bamboo', value: 3 },
+          { type: 'suit', suit: 'bamboo', value: 4 },
+          { type: 'suit', suit: 'bamboo', value: 5 },
+          { type: 'suit', suit: 'bamboo', value: 6 },
+          { type: 'suit', suit: 'bamboo', value: 7 },
+          { type: 'suit', suit: 'bamboo', value: 8 },
+          { type: 'suit', suit: 'bamboo', value: 9 },
+          { type: 'suit', suit: 'circles', value: 1 },
+          { type: 'suit', suit: 'circles', value: 2 },
+          { type: 'suit', suit: 'circles', value: 3 },
+          { type: 'suit', suit: 'circles', value: 4 },
+          { type: 'suit', suit: 'circles', value: 4 },
+        ] as Match['hands'][0]
+        setMatch((current) => ({
+          ...current,
+          hands: [winningHand, current.hands[1], current.hands[2], current.hands[3]],
+        }))
+      }
       return () => {
-        delete (window as Record<string, unknown>).__devExhaustWall
+        delete w.__devExhaustWall
+        delete w.__devSetWinningHand
       }
     }
   }, [])
@@ -183,6 +216,10 @@ export function GameBoard() {
 
   function handleDraw() {
     setMatch((current) => drawTile(current).match)
+  }
+
+  function handleMahjong() {
+    setMatch((current) => declareMahjong(current))
   }
 
   function handleDiscard() {
@@ -240,12 +277,27 @@ export function GameBoard() {
         ))}
       </div>
 
-      {isOver ? (
+      {match.status === 'win' && (
+        <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
+          Mahjong! You win!
+        </div>
+      )}
+      {match.status === 'draw' && (
         <div data-testid="draw-banner" className="game-over-banner">
           Draw — wall exhausted
         </div>
-      ) : (
+      )}
+      {!isOver && (
         <div className="action-bar">
+          {canMahjong && (
+            <button
+              data-testid="btn-mahjong"
+              className="btn-action btn-mahjong"
+              onClick={handleMahjong}
+            >
+              Mahjong!
+            </button>
+          )}
           {canDiscard && (
             <button data-testid="btn-discard" className="btn-action" onClick={handleDiscard}>
               Discard

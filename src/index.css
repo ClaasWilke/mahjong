@@ -236,6 +236,12 @@ body {
   letter-spacing: 0.05em;
 }
 
+.game-over-banner--win {
+  background: #1b5e20;
+  color: #c8e6c9;
+  font-size: 1.5rem;
+}
+
 /* ── Action buttons ───────────────────────────────────────────────────────── */
 
 .action-bar {
@@ -265,4 +271,14 @@ body {
 
 .btn-action.btn-draw:hover {
   background: #388e3c;
+}
+
+.btn-action.btn-mahjong {
+  background: #f9a825;
+  color: #000;
+  font-size: 1.1rem;
+}
+
+.btn-action.btn-mahjong:hover {
+  background: #fbc02d;
 }

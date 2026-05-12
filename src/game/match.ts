@@ -3,6 +3,7 @@ import type { Tile } from './tile'
 import { createWall, dealingPosition, rollDice } from './wall'
 import type { Wall, DealingPosition } from './wall'
 import { sortHand } from './hand'
+import { isWinningHand } from './winning-hand'
 
 export interface WallStateStack {
   top: Tile | null
@@ -16,7 +17,7 @@ export interface Match {
   wall: WallState
   nextDrawIndex: number // linear index (0–135) of the next tile to draw from the wall
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
-  status: 'playing' | 'draw'
+  status: 'playing' | 'draw' | 'win'
 }
 
 export function remainingWallTiles(wall: WallState): Tile[] {
@@ -159,6 +160,15 @@ export function npcTurn(match: Match, playerIndex: number): Match {
     discardPiles: newDiscardPiles,
     status: newStatus,
   }
+}
+
+export function canDeclareWin(match: Match): boolean {
+  return match.hands[0].length === 14 && isWinningHand(match.hands[0])
+}
+
+export function declareMahjong(match: Match): Match {
+  if (!canDeclareWin(match)) return match
+  return { ...match, status: 'win' }
 }
 
 export function discardTile(match: Match, index: number): Match {
