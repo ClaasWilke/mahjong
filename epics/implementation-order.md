@@ -89,6 +89,6 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ### Epic 11 — Visual Feedback
 
 - [x] 38. Highlight the most recently drawn tile in the human player's hand
-- [ ] 39. Highlight the most recently discarded tile in any player's discard pile
+- [x] 39. Highlight the most recently discarded tile in any player's discard pile
 - [ ] 40. Display each player's name and current wind direction next to their board area
 - [ ] 41. Highlight the player whose turn is next

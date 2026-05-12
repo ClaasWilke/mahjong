@@ -83,15 +83,31 @@ function WallStrip({ side, orientation, direction, position }: WallStripProps) {
 interface DiscardCenterProps {
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
   tileCount: number
+  lastDiscardPlayerIndex: number | null
 }
 
-function DiscardCenter({ discardPiles, tileCount }: DiscardCenterProps) {
+function discardedTileProps(
+  playerIndex: number,
+  tileIndex: number,
+  pileLength: number,
+  lastDiscardPlayerIndex: number | null
+) {
+  const isLast = lastDiscardPlayerIndex === playerIndex && tileIndex === pileLength - 1
+  return {
+    'data-last-discarded': isLast ? 'true' : 'false',
+    className: isLast ? 'discarded-tile--last' : undefined,
+  }
+}
+
+function DiscardCenter({ discardPiles, tileCount, lastDiscardPlayerIndex }: DiscardCenterProps) {
   const [eastPile, southPile, westPile, northPile] = discardPiles
   return (
     <div className="discard-center">
       <div data-testid="discard-pile" data-player="west" className="discard-pile discard-pile--row">
         {westPile.map((tile, i) => (
-          <TileImg key={i} tile={tile} faceUp={true} orientation="s" />
+          <span key={i} {...discardedTileProps(2, i, westPile.length, lastDiscardPlayerIndex)}>
+            <TileImg tile={tile} faceUp={true} orientation="s" />
+          </span>
         ))}
       </div>
       <div className="discard-middle-row">
@@ -101,7 +117,9 @@ function DiscardCenter({ discardPiles, tileCount }: DiscardCenterProps) {
           className="discard-pile discard-pile--col"
         >
           {southPile.map((tile, i) => (
-            <TileImg key={i} tile={tile} faceUp={true} orientation="e" />
+            <span key={i} {...discardedTileProps(1, i, southPile.length, lastDiscardPlayerIndex)}>
+              <TileImg tile={tile} faceUp={true} orientation="e" />
+            </span>
           ))}
         </div>
         <div className="discard-gap">
@@ -115,13 +133,17 @@ function DiscardCenter({ discardPiles, tileCount }: DiscardCenterProps) {
           className="discard-pile discard-pile--col"
         >
           {northPile.map((tile, i) => (
-            <TileImg key={i} tile={tile} faceUp={true} orientation="w" />
+            <span key={i} {...discardedTileProps(3, i, northPile.length, lastDiscardPlayerIndex)}>
+              <TileImg tile={tile} faceUp={true} orientation="w" />
+            </span>
           ))}
         </div>
       </div>
       <div data-testid="discard-pile" data-player="east" className="discard-pile discard-pile--row">
         {eastPile.map((tile, i) => (
-          <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
+          <span key={i} {...discardedTileProps(0, i, eastPile.length, lastDiscardPlayerIndex)}>
+            <TileImg tile={tile} faceUp={true} orientation="n" />
+          </span>
         ))}
       </div>
     </div>
@@ -134,9 +156,10 @@ interface WallDisplayProps {
   wall: WallState
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
   tileCount: number
+  lastDiscardPlayerIndex: number | null
 }
 
-function WallDisplay({ wall, discardPiles, tileCount }: WallDisplayProps) {
+function WallDisplay({ wall, discardPiles, tileCount, lastDiscardPlayerIndex }: WallDisplayProps) {
   const [eastSide, southSide, westSide, northSide] = wall
   return (
     <div data-testid="wall" className="wall-rectangle">
@@ -152,7 +175,11 @@ function WallDisplay({ wall, discardPiles, tileCount }: WallDisplayProps) {
           position="left"
         />
 
-        <DiscardCenter discardPiles={discardPiles} tileCount={tileCount} />
+        <DiscardCenter
+          discardPiles={discardPiles}
+          tileCount={tileCount}
+          lastDiscardPlayerIndex={lastDiscardPlayerIndex}
+        />
 
         {/* right strip — North wall faces West */}
         <WallStrip side={northSide} orientation="w" direction="column" position="right" />
@@ -438,7 +465,12 @@ export function GameBoard() {
         </div>
 
         {/* Centre: rectangular wall */}
-        <WallDisplay wall={match.wall} discardPiles={match.discardPiles} tileCount={tileCount} />
+        <WallDisplay
+          wall={match.wall}
+          discardPiles={match.discardPiles}
+          tileCount={tileCount}
+          lastDiscardPlayerIndex={match.lastDiscardPlayerIndex}
+        />
 
         {/* Right: North NPC */}
         <div data-testid="player-npc" className="player-npc player-side">

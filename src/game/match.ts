@@ -32,6 +32,7 @@ export interface Match {
   declaredSets: [DeclaredSet[], DeclaredSet[], DeclaredSet[], DeclaredSet[]]
   pendingClaim: PendingClaim | null
   humanMustDiscard: boolean
+  lastDiscardPlayerIndex: number | null
 }
 
 function tilesMatch(a: Tile, b: Tile): boolean {
@@ -75,6 +76,7 @@ export function claimPung(match: Match): Match {
     declaredSets: newDeclaredSets,
     pendingClaim: null,
     humanMustDiscard: true,
+    lastDiscardPlayerIndex: null,
   }
 }
 
@@ -144,6 +146,7 @@ export function claimChow(match: Match): Match {
     declaredSets: newDeclaredSets,
     pendingClaim: null,
     humanMustDiscard: true,
+    lastDiscardPlayerIndex: null,
   }
 }
 
@@ -245,6 +248,7 @@ export function startMatch(): Match {
     declaredSets: [[], [], [], []],
     pendingClaim: null,
     humanMustDiscard: false,
+    lastDiscardPlayerIndex: null,
   }
 }
 
@@ -315,6 +319,7 @@ export function npcTurn(match: Match, playerIndex: number): Match {
             remainingNpcTurns: [1, 2, 3].filter((n) => n > playerIndex),
           }
         : null,
+    lastDiscardPlayerIndex: playerIndex,
   }
 }
 
@@ -337,6 +342,7 @@ export function claimMahjong(match: Match): Match {
     pendingClaim: null,
     status: 'win',
     winner: 0,
+    lastDiscardPlayerIndex: null,
   }
 }
 
@@ -362,5 +368,6 @@ export function discardTile(match: Match, index: number): Match {
       match.discardPiles[3],
     ],
     humanMustDiscard: false,
+    lastDiscardPlayerIndex: 0,
   }
 }
