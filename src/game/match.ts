@@ -12,6 +12,16 @@ export interface WallStateStack {
 
 export type WallState = [WallStateStack[], WallStateStack[], WallStateStack[], WallStateStack[]]
 
+export interface DeclaredSet {
+  tiles: Tile[]
+}
+
+export interface PendingClaim {
+  npcPlayerIndex: number
+  tile: Tile
+  remainingNpcTurns: number[]
+}
+
 export interface Match {
   hands: [Tile[], Tile[], Tile[], Tile[]] // 0=East (dealer), 1=South, 2=West, 3=North
   wall: WallState
@@ -19,6 +29,57 @@ export interface Match {
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
   status: 'playing' | 'draw' | 'win'
   winner: number | null // player index (0=East/human, 1–3=NPCs), null when no winner
+  declaredSets: [DeclaredSet[], DeclaredSet[], DeclaredSet[], DeclaredSet[]]
+  pendingClaim: PendingClaim | null
+  humanMustDiscard: boolean
+}
+
+function tilesMatch(a: Tile, b: Tile): boolean {
+  if (a.type !== b.type) return false
+  if (a.type === 'suit' && b.type === 'suit') return a.suit === b.suit && a.value === b.value
+  if (a.type === 'wind' && b.type === 'wind') return a.wind === b.wind
+  if (a.type === 'dragon' && b.type === 'dragon') return a.dragon === b.dragon
+  return false
+}
+
+export function canClaimPung(match: Match): boolean {
+  if (!match.pendingClaim) return false
+  const { tile } = match.pendingClaim
+  return match.hands[0].filter((t) => tilesMatch(t, tile)).length >= 2
+}
+
+export function claimPung(match: Match): Match {
+  if (!match.pendingClaim) return match
+  const { npcPlayerIndex, tile } = match.pendingClaim
+  let removed = 0
+  const newHand = match.hands[0].filter((t) => {
+    if (removed < 2 && tilesMatch(t, tile)) {
+      removed++
+      return false
+    }
+    return true
+  })
+  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[npcPlayerIndex] = match.discardPiles[npcPlayerIndex].slice(0, -1)
+  const newDeclaredSets = [...match.declaredSets] as [
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+  ]
+  newDeclaredSets[0] = [...match.declaredSets[0], { tiles: [tile, tile, tile] }]
+  return {
+    ...match,
+    hands: [newHand, match.hands[1], match.hands[2], match.hands[3]],
+    discardPiles: newDiscardPiles,
+    declaredSets: newDeclaredSets,
+    pendingClaim: null,
+    humanMustDiscard: true,
+  }
+}
+
+export function skipClaim(match: Match): Match {
+  return { ...match, pendingClaim: null }
 }
 
 export function remainingWallTiles(wall: WallState): Tile[] {
@@ -116,6 +177,9 @@ export function startMatch(): Match {
     discardPiles: [[], [], [], []],
     status: 'playing',
     winner: null,
+    declaredSets: [[], [], [], []],
+    pendingClaim: null,
+    humanMustDiscard: false,
   }
 }
 
@@ -154,6 +218,7 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       nextDrawIndex: (nextDrawIndex + 1) % 136,
       status: 'win',
       winner: playerIndex,
+      pendingClaim: null,
     }
   }
 
@@ -177,6 +242,14 @@ export function npcTurn(match: Match, playerIndex: number): Match {
     discardPiles: newDiscardPiles,
     status: newStatus,
     winner: null,
+    pendingClaim:
+      newStatus === 'playing'
+        ? {
+            npcPlayerIndex: playerIndex,
+            tile: discardedTile,
+            remainingNpcTurns: [1, 2, 3].filter((n) => n > playerIndex),
+          }
+        : null,
   }
 }
 
@@ -201,5 +274,6 @@ export function discardTile(match: Match, index: number): Match {
       match.discardPiles[2],
       match.discardPiles[3],
     ],
+    humanMustDiscard: false,
   }
 }

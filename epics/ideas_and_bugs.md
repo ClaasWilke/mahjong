@@ -1,0 +1,4 @@
+- Display wind (east, south, west, north) for each player as well as a player's name (for now, placeholders like 'human', 'NPC1', 'NPC2', ... are fine)
+- Bugfix for presentations of discard piles for players at the bottom and the right side of the wall (the most right / lowest row should remain full, when a second row of tiles is started)
+- Show the last action done by the human player or a NPC as a short summary
+- Do not deal all tiles at once, but do it with a little pause between each tile to have some kind of an animation when starting the match/round

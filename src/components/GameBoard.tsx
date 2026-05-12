@@ -7,6 +7,9 @@ import {
   remainingWallTiles,
   canDeclareWin,
   declareMahjong,
+  canClaimPung,
+  claimPung,
+  skipClaim,
 } from '../game/match'
 import type { WallState, WallStateStack, Match } from '../game/match'
 import type { Tile } from '../game/tile'
@@ -159,15 +162,38 @@ function WallDisplay({ wall, discardPiles, tileCount }: WallDisplayProps) {
 
 // ── Game board ────────────────────────────────────────────────────────────────
 
+function advanceNpcTurns(m: Match, queue: number[]): Match {
+  for (const npcIdx of queue) {
+    if (m.status !== 'playing') break
+    m = npcTurn(m, npcIdx)
+    if (m.status !== 'playing') break
+    if (m.pendingClaim && canClaimPung(m)) break
+    if (m.pendingClaim) m = skipClaim(m)
+  }
+  return m
+}
+
 export function GameBoard() {
   const [match, setMatch] = useState<Match>(startMatch)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
+  const [npcQueue, setNpcQueue] = useState<number[]>([])
   const [eastHand, southHand, westHand, northHand] = match.hands
   const tileCount = remainingWallTiles(match.wall).length
   const isOver = match.status !== 'playing'
+  const nDeclaredSets = match.declaredSets[0].length
+  const hasPendingPung = canClaimPung(match)
   const canMahjong = !isOver && canDeclareWin(match)
-  const canDraw = !isOver && eastHand.length === 13
-  const canDiscard = !isOver && selectedIndex !== null && eastHand.length === 14
+  const canDraw =
+    !isOver &&
+    !match.humanMustDiscard &&
+    !match.pendingClaim &&
+    eastHand.length === 13 - 3 * nDeclaredSets
+  const showDiscard =
+    !isOver &&
+    !match.pendingClaim &&
+    (match.humanMustDiscard ||
+      (selectedIndex !== null && eastHand.length === 14 - 3 * nDeclaredSets))
+  const canDiscard = showDiscard && selectedIndex !== null
 
   useEffect(() => {
     if (import.meta.env.DEV) {
@@ -211,10 +237,45 @@ export function GameBoard() {
           hands: [current.hands[0], knownWinningHand, current.hands[2], current.hands[3]],
         }))
       }
+      const pungTile = { type: 'suit', suit: 'circles', value: 4 } as Match['hands'][0][0]
+      const pungHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'circles', value: 4 },
+        { type: 'suit', suit: 'circles', value: 4 },
+        { type: 'dragon', dragon: 'green' },
+        { type: 'dragon', dragon: 'green' },
+        { type: 'dragon', dragon: 'red' },
+      ] as Match['hands'][0]
+      w.__devSetPendingPung = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [pungHand, current.hands[1], current.hands[2], current.hands[3]],
+          discardPiles: [
+            current.discardPiles[0],
+            [...current.discardPiles[1], pungTile],
+            current.discardPiles[2],
+            current.discardPiles[3],
+          ],
+          pendingClaim: {
+            npcPlayerIndex: 1,
+            tile: pungTile,
+            remainingNpcTurns: [2, 3],
+          },
+          humanMustDiscard: false,
+        }))
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
         delete w.__devSetNpcWin
+        delete w.__devSetPendingPung
       }
     }
   }, [])
@@ -233,14 +294,24 @@ export function GameBoard() {
 
   function handleDiscard() {
     if (selectedIndex === null) return
-    setMatch((current) => {
-      let m = discardTile(current, selectedIndex)
-      m = npcTurn(m, 1) // South
-      m = npcTurn(m, 2) // West
-      m = npcTurn(m, 3) // North
-      return m
-    })
+    const queue = npcQueue.length > 0 ? npcQueue : [1, 2, 3]
+    setNpcQueue([])
+    setMatch((current) => advanceNpcTurns(discardTile(current, selectedIndex), queue))
     setSelectedIndex(null)
+  }
+
+  function handleClaimPung() {
+    const remaining = match.pendingClaim?.remainingNpcTurns ?? []
+    setNpcQueue(remaining)
+    setMatch((current) => claimPung(current))
+    setSelectedIndex(null)
+  }
+
+  function handleSkipClaim() {
+    setMatch((current) => {
+      const remaining = current.pendingClaim?.remainingNpcTurns ?? []
+      return advanceNpcTurns(skipClaim(current), remaining)
+    })
   }
 
   return (
@@ -273,6 +344,15 @@ export function GameBoard() {
 
       {/* Bottom: human player (East, dealer) */}
       <div data-testid="player-human" className="player-human">
+        <div data-testid="declared-sets" className="declared-sets">
+          {match.declaredSets[0].map((set, i) => (
+            <div key={i} data-testid="declared-set" className="declared-set">
+              {set.tiles.map((tile, j) => (
+                <TileImg key={j} tile={tile} faceUp={true} orientation="n" />
+              ))}
+            </div>
+          ))}
+        </div>
         {eastHand.map((tile, i) => (
           <span
             key={i}
@@ -326,7 +406,21 @@ export function GameBoard() {
               Mahjong!
             </button>
           )}
-          {canDiscard && (
+          {hasPendingPung && (
+            <button
+              data-testid="btn-pung"
+              className="btn-action btn-pung"
+              onClick={handleClaimPung}
+            >
+              Pung
+            </button>
+          )}
+          {hasPendingPung && (
+            <button data-testid="btn-skip" className="btn-action" onClick={handleSkipClaim}>
+              Skip
+            </button>
+          )}
+          {showDiscard && (
             <button data-testid="btn-discard" className="btn-action" onClick={handleDiscard}>
               Discard
             </button>
