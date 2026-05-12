@@ -10,3 +10,4 @@ Players can react to other players' discards.
 - As a player, I want the game to handle priority correctly: Mahjong > Pung/Kong > Chow when multiple players want the same discard.
 - As a player, I want NPCs to claim discards when it benefits them.
 - As a player, I want the game to recognize a winning hand when claiming a Pung or Chow completes my hand, so that I am declared the winner immediately instead of being forced to discard a tile from a complete hand.
+- As a player, I want to see NPC players' claimed tiles (declared Pungs) displayed face-up next to their hand area, so that I can track what sets other players have collected.

@@ -48,6 +48,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 21. Implement claim priority: Mahjong > Pung/Kong > Chow
 - [x] 22. NPCs claim discards when it benefits their hand
 - [ ] 42. Fix: recognize a winning hand when claiming a Pung or Chow completes the hand
+- [ ] 43. Fix: display NPC declared sets (claimed Pungs) face-up next to their hand
 
 ### Epic 6 — Kong (Quad)
 
@@ -93,3 +94,6 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 39. Highlight the most recently discarded tile in any player's discard pile
 - [ ] 40. Display each player's name and current wind direction next to their board area
 - [ ] 41. Highlight the player whose turn is next
+- [ ] 44. Layout: display declared sets side-by-side with a gap separating them from the remaining hand tiles
+- [ ] 45. Animate the deal: reveal tiles one at a time with a short pause between each
+- [ ] 46. Display a one-line summary of the most recent action (draw, discard, claim, win) so the player always knows what just happened
