@@ -278,9 +278,16 @@ export function GameBoard() {
       </div>
 
       {match.status === 'win' && (
-        <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-          Mahjong! You win!
-        </div>
+        <>
+          <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
+            Mahjong! You win!
+          </div>
+          <div data-testid="winning-hand" className="winning-hand">
+            {eastHand.map((tile, i) => (
+              <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
+            ))}
+          </div>
+        </>
       )}
       {match.status === 'draw' && (
         <div data-testid="draw-banner" className="game-over-banner">

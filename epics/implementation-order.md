@@ -33,7 +33,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 - [x] 14. Detect a winning hand: 4 sets (sequences or triplets) + 1 pair
 - [x] 15. Human player can declare Mahjong on a self-draw win
-- [ ] 16. Display the winning hand and end the match
+- [x] 16. Display the winning hand and end the match
 - [ ] 17. NPCs automatically declare Mahjong when they draw a winning tile
 
 ---

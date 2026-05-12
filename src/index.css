@@ -242,6 +242,18 @@ body {
   font-size: 1.5rem;
 }
 
+.winning-hand {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 12px;
+  background: #1b5e20;
+  border-radius: 8px;
+  margin-top: 4px;
+}
+
 /* ── Action buttons ───────────────────────────────────────────────────────── */
 
 .action-bar {
