@@ -635,18 +635,28 @@ export function GameBoard() {
   return (
     <div data-testid="game-board" className="game-board">
       {/* Top: West NPC */}
-      <div data-testid="player-npc" className="player-npc player-top">
-        {westHand.map((tile, i) => (
-          <TileImg key={i} tile={tile} faceUp={false} orientation="s" />
-        ))}
+      <div className="player-area player-area--top">
+        <div data-testid="player-label" data-wind="West" className="player-label">
+          NPC2 · West
+        </div>
+        <div data-testid="player-npc" className="player-npc player-top">
+          {westHand.map((tile, i) => (
+            <TileImg key={i} tile={tile} faceUp={false} orientation="s" />
+          ))}
+        </div>
       </div>
 
       <div className="board-middle">
         {/* Left: South NPC */}
-        <div data-testid="player-npc" className="player-npc player-side">
-          {southHand.map((tile, i) => (
-            <TileImg key={i} tile={tile} faceUp={false} orientation="e" />
-          ))}
+        <div className="player-area player-area--side">
+          <div data-testid="player-label" data-wind="South" className="player-label">
+            NPC1 · South
+          </div>
+          <div data-testid="player-npc" className="player-npc player-side">
+            {southHand.map((tile, i) => (
+              <TileImg key={i} tile={tile} faceUp={false} orientation="e" />
+            ))}
+          </div>
         </div>
 
         {/* Centre: rectangular wall */}
@@ -658,42 +668,52 @@ export function GameBoard() {
         />
 
         {/* Right: North NPC */}
-        <div data-testid="player-npc" className="player-npc player-side">
-          {northHand.map((tile, i) => (
-            <TileImg key={i} tile={tile} faceUp={false} orientation="w" />
-          ))}
+        <div className="player-area player-area--side">
+          <div data-testid="player-label" data-wind="North" className="player-label">
+            NPC3 · North
+          </div>
+          <div data-testid="player-npc" className="player-npc player-side">
+            {northHand.map((tile, i) => (
+              <TileImg key={i} tile={tile} faceUp={false} orientation="w" />
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Bottom: human player (East, dealer) */}
-      <div data-testid="player-human" className="player-human">
-        <div data-testid="declared-sets" className="declared-sets">
-          {match.declaredSets[0].map((set, i) => (
-            <div key={i} data-testid="declared-set" className="declared-set">
-              {set.tiles.map((tile, j) => (
-                <TileImg key={j} tile={tile} faceUp={true} orientation="n" />
-              ))}
-            </div>
+      <div className="player-area player-area--bottom">
+        <div data-testid="player-label" data-wind="East" className="player-label">
+          You · East
+        </div>
+        <div data-testid="player-human" className="player-human">
+          <div data-testid="declared-sets" className="declared-sets">
+            {match.declaredSets[0].map((set, i) => (
+              <div key={i} data-testid="declared-set" className="declared-set">
+                {set.tiles.map((tile, j) => (
+                  <TileImg key={j} tile={tile} faceUp={true} orientation="n" />
+                ))}
+              </div>
+            ))}
+          </div>
+          {eastHand.map((tile, i) => (
+            <span
+              key={i}
+              data-testid="tile-in-hand"
+              data-selected={selectedIndex === i ? 'true' : 'false'}
+              data-drawn={drawnTileIndex === i ? 'true' : 'false'}
+              className={[
+                'tile-in-hand',
+                selectedIndex === i ? 'tile-in-hand--selected' : '',
+                drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => handleTileClick(i)}
+            >
+              <TileImg tile={tile} faceUp={true} orientation="n" />
+            </span>
           ))}
         </div>
-        {eastHand.map((tile, i) => (
-          <span
-            key={i}
-            data-testid="tile-in-hand"
-            data-selected={selectedIndex === i ? 'true' : 'false'}
-            data-drawn={drawnTileIndex === i ? 'true' : 'false'}
-            className={[
-              'tile-in-hand',
-              selectedIndex === i ? 'tile-in-hand--selected' : '',
-              drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            onClick={() => handleTileClick(i)}
-          >
-            <TileImg tile={tile} faceUp={true} orientation="n" />
-          </span>
-        ))}
       </div>
 
       {match.status === 'win' && match.winner === 0 && (

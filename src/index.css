@@ -31,6 +31,28 @@ body {
   width: 100%;
 }
 
+/* ── Player area wrappers (label + tiles) ─────────────────────────────────── */
+
+.player-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.player-area--side {
+  justify-content: center;
+  justify-self: center;
+}
+
+.player-label {
+  color: #a5d6a7;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
 /* ── NPC hands ────────────────────────────────────────────────────────────── */
 
 .player-npc {
@@ -45,7 +67,6 @@ body {
 
 .player-side {
   flex-direction: column;
-  justify-self: center;
 }
 
 /* ── Wall rectangle ───────────────────────────────────────────────────────── */
