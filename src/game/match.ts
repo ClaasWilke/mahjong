@@ -18,6 +18,7 @@ export interface Match {
   nextDrawIndex: number // linear index (0–135) of the next tile to draw from the wall
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
   status: 'playing' | 'draw' | 'win'
+  winner: number | null // player index (0=East/human, 1–3=NPCs), null when no winner
 }
 
 export function remainingWallTiles(wall: WallState): Tile[] {
@@ -114,6 +115,7 @@ export function startMatch(): Match {
     nextDrawIndex: (startIndex + idx) % 136,
     discardPiles: [[], [], [], []],
     status: 'playing',
+    winner: null,
   }
 }
 
@@ -140,6 +142,21 @@ export function npcTurn(match: Match, playerIndex: number): Match {
   ) as WallState
 
   const hand = [...match.hands[playerIndex], drawnTile]
+
+  // NPC declares Mahjong immediately on a winning draw
+  if (isWinningHand(hand)) {
+    const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+    newHands[playerIndex] = hand
+    return {
+      ...match,
+      hands: newHands,
+      wall: newWall,
+      nextDrawIndex: (nextDrawIndex + 1) % 136,
+      status: 'win',
+      winner: playerIndex,
+    }
+  }
+
   const discardIdx = Math.floor(Math.random() * hand.length)
   const discardedTile = hand[discardIdx]
   const finalHand = hand.filter((_, i) => i !== discardIdx)
@@ -159,6 +176,7 @@ export function npcTurn(match: Match, playerIndex: number): Match {
     nextDrawIndex: (nextDrawIndex + 1) % 136,
     discardPiles: newDiscardPiles,
     status: newStatus,
+    winner: null,
   }
 }
 
@@ -168,7 +186,7 @@ export function canDeclareWin(match: Match): boolean {
 
 export function declareMahjong(match: Match): Match {
   if (!canDeclareWin(match)) return match
-  return { ...match, status: 'win' }
+  return { ...match, status: 'win', winner: 0 }
 }
 
 export function discardTile(match: Match, index: number): Match {

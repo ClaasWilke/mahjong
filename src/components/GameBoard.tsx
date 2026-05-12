@@ -181,31 +181,40 @@ export function GameBoard() {
           ) as typeof current.wall,
         }))
       }
+      const knownWinningHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'suit', suit: 'circles', value: 1 },
+        { type: 'suit', suit: 'circles', value: 2 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'suit', suit: 'circles', value: 4 },
+        { type: 'suit', suit: 'circles', value: 4 },
+      ] as Match['hands'][0]
       w.__devSetWinningHand = () => {
-        const winningHand = [
-          { type: 'suit', suit: 'bamboo', value: 1 },
-          { type: 'suit', suit: 'bamboo', value: 2 },
-          { type: 'suit', suit: 'bamboo', value: 3 },
-          { type: 'suit', suit: 'bamboo', value: 4 },
-          { type: 'suit', suit: 'bamboo', value: 5 },
-          { type: 'suit', suit: 'bamboo', value: 6 },
-          { type: 'suit', suit: 'bamboo', value: 7 },
-          { type: 'suit', suit: 'bamboo', value: 8 },
-          { type: 'suit', suit: 'bamboo', value: 9 },
-          { type: 'suit', suit: 'circles', value: 1 },
-          { type: 'suit', suit: 'circles', value: 2 },
-          { type: 'suit', suit: 'circles', value: 3 },
-          { type: 'suit', suit: 'circles', value: 4 },
-          { type: 'suit', suit: 'circles', value: 4 },
-        ] as Match['hands'][0]
         setMatch((current) => ({
           ...current,
-          hands: [winningHand, current.hands[1], current.hands[2], current.hands[3]],
+          hands: [knownWinningHand, current.hands[1], current.hands[2], current.hands[3]],
+        }))
+      }
+      w.__devSetNpcWin = () => {
+        setMatch((current) => ({
+          ...current,
+          status: 'win',
+          winner: 1,
+          hands: [current.hands[0], knownWinningHand, current.hands[2], current.hands[3]],
         }))
       }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
+        delete w.__devSetNpcWin
       }
     }
   }, [])
@@ -277,13 +286,25 @@ export function GameBoard() {
         ))}
       </div>
 
-      {match.status === 'win' && (
+      {match.status === 'win' && match.winner === 0 && (
         <>
           <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
             Mahjong! You win!
           </div>
           <div data-testid="winning-hand" className="winning-hand">
             {eastHand.map((tile, i) => (
+              <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
+            ))}
+          </div>
+        </>
+      )}
+      {match.status === 'win' && match.winner !== null && match.winner !== 0 && (
+        <>
+          <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
+            {['East', 'South', 'West', 'North'][match.winner]} wins!
+          </div>
+          <div data-testid="winning-npc-hand" className="winning-hand">
+            {match.hands[match.winner].map((tile, i) => (
               <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
             ))}
           </div>
