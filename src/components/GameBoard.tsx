@@ -177,11 +177,19 @@ function advanceNpcTurns(m: Match, queue: number[]): Match {
   return m
 }
 
+function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
+  for (let i = 0; i < newHand.length; i++) {
+    if (i >= oldHand.length || JSON.stringify(newHand[i]) !== JSON.stringify(oldHand[i])) return i
+  }
+  return newHand.length - 1
+}
+
 export function GameBoard() {
   const [match, setMatch] = useState<Match>(startMatch)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   // null = normal discard (run all 3 NPCs); [] = claimed from last NPC (run none); [2,3] = run remaining
   const [npcQueue, setNpcQueue] = useState<number[] | null>(null)
+  const [drawnTileIndex, setDrawnTileIndex] = useState<number | null>(null)
   const [eastHand, southHand, westHand, northHand] = match.hands
   const tileCount = remainingWallTiles(match.wall).length
   const isOver = match.status !== 'playing'
@@ -366,7 +374,12 @@ export function GameBoard() {
   }
 
   function handleDraw() {
-    setMatch((current) => drawTile(current).match)
+    setMatch((current) => {
+      const oldHand = current.hands[0]
+      const { match: next } = drawTile(current)
+      setDrawnTileIndex(findInsertedIndex(oldHand, next.hands[0]))
+      return next
+    })
   }
 
   function handleMahjong() {
@@ -383,6 +396,7 @@ export function GameBoard() {
     setNpcQueue(null)
     setMatch((current) => advanceNpcTurns(discardTile(current, selectedIndex), queue))
     setSelectedIndex(null)
+    setDrawnTileIndex(null)
   }
 
   function handleClaimPung() {
@@ -450,7 +464,14 @@ export function GameBoard() {
             key={i}
             data-testid="tile-in-hand"
             data-selected={selectedIndex === i ? 'true' : 'false'}
-            className={`tile-in-hand${selectedIndex === i ? ' tile-in-hand--selected' : ''}`}
+            data-drawn={drawnTileIndex === i ? 'true' : 'false'}
+            className={[
+              'tile-in-hand',
+              selectedIndex === i ? 'tile-in-hand--selected' : '',
+              drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             onClick={() => handleTileClick(i)}
           >
             <TileImg tile={tile} faceUp={true} orientation="n" />

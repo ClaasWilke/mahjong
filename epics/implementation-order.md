@@ -85,3 +85,10 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 35. Score special hands (all-concealed, all-pungs, dragon sets, wind sets, etc.)
 - [ ] 36. Show a detailed score breakdown after each match
 - [ ] 37. _(optional)_ Add 16 bonus tiles (flowers/seasons) to the tile set and scoring
+
+### Epic 11 — Visual Feedback
+
+- [x] 38. Highlight the most recently drawn tile in the human player's hand
+- [ ] 39. Highlight the most recently discarded tile in any player's discard pile
+- [ ] 40. Display each player's name and current wind direction next to their board area
+- [ ] 41. Highlight the player whose turn is next
