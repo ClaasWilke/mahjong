@@ -221,9 +221,9 @@ export function GameBoard() {
   const tileCount = remainingWallTiles(match.wall).length
   const isOver = match.status !== 'playing'
   const nDeclaredSets = match.declaredSets[0].length
-  const hasPendingPung = canClaimPung(match)
-  const hasPendingChow = canClaimChow(match)
   const hasPendingMahjong = !isOver && canClaimMahjong(match)
+  const hasPendingPung = !hasPendingMahjong && canClaimPung(match)
+  const hasPendingChow = !hasPendingMahjong && !canClaimPung(match) && canClaimChow(match)
   const canMahjong = !isOver && (canDeclareWin(match) || hasPendingMahjong)
   const canDraw =
     !isOver &&
@@ -385,6 +385,79 @@ export function GameBoard() {
           humanMustDiscard: false,
         }))
       }
+      // Pung + Mahjong simultaneously: South discards circles-5, hand has 3 bamboo
+      // sequences + circles-4 pair + 2×circles-5 → triplet claim = winning hand
+      const pungMahjongTile = { type: 'suit', suit: 'circles', value: 5 } as Match['hands'][0][0]
+      const pungMahjongHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'suit', suit: 'circles', value: 4 },
+        { type: 'suit', suit: 'circles', value: 4 },
+        { type: 'suit', suit: 'circles', value: 5 },
+        { type: 'suit', suit: 'circles', value: 5 },
+      ] as Match['hands'][0]
+      w.__devSetPendingPungAndMahjong = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [pungMahjongHand, current.hands[1], current.hands[2], current.hands[3]],
+          discardPiles: [
+            current.discardPiles[0],
+            [...current.discardPiles[1], pungMahjongTile],
+            current.discardPiles[2],
+            current.discardPiles[3],
+          ],
+          pendingClaim: {
+            npcPlayerIndex: 1,
+            tile: pungMahjongTile,
+            remainingNpcTurns: [2, 3],
+          },
+          humanMustDiscard: false,
+        }))
+      }
+      // Pung + Chow simultaneously: North discards bamboo-1; hand has 2×bamboo-1
+      // (Pung) + bamboo-2,3 (Chow → sequence 1,2,3) + 2 bamboo sets + 3 mismatched
+      // honour tiles that cannot form a set — so the full 14 tiles are NOT a winning hand.
+      const pungChowTile = { type: 'suit', suit: 'bamboo', value: 1 } as Match['hands'][0][0]
+      const pungChowHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'dragon', dragon: 'green' },
+        { type: 'dragon', dragon: 'red' },
+        { type: 'wind', wind: 'east' },
+      ] as Match['hands'][0]
+      w.__devSetPendingPungAndChow = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [pungChowHand, current.hands[1], current.hands[2], current.hands[3]],
+          discardPiles: [
+            current.discardPiles[0],
+            current.discardPiles[1],
+            current.discardPiles[2],
+            [...current.discardPiles[3], pungChowTile],
+          ],
+          pendingClaim: {
+            npcPlayerIndex: 3,
+            tile: pungChowTile,
+            remainingNpcTurns: [],
+          },
+          humanMustDiscard: false,
+        }))
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -392,6 +465,8 @@ export function GameBoard() {
         delete w.__devSetPendingPung
         delete w.__devSetPendingChow
         delete w.__devSetPendingMahjongDiscard
+        delete w.__devSetPendingPungAndMahjong
+        delete w.__devSetPendingPungAndChow
       }
     }
   }, [])
