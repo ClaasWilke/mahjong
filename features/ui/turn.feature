@@ -30,11 +30,13 @@ Feature: Human player turn
     Given I open the game
     When I click on tile 1 in the human player's area
     And I click the Discard button
+    And I skip any pending claims
     Then I see the Draw button
 
   Scenario: After drawing, the human player has 14 tiles again
     Given I open the game
     When I click on tile 1 in the human player's area
     And I click the Discard button
+    And I skip any pending claims
     And I click the Draw button
     Then I see 14 face-up tiles in the human player's area

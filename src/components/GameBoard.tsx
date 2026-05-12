@@ -9,6 +9,8 @@ import {
   declareMahjong,
   canClaimPung,
   claimPung,
+  canClaimChow,
+  claimChow,
   skipClaim,
 } from '../game/match'
 import type { WallState, WallStateStack, Match } from '../game/match'
@@ -167,7 +169,7 @@ function advanceNpcTurns(m: Match, queue: number[]): Match {
     if (m.status !== 'playing') break
     m = npcTurn(m, npcIdx)
     if (m.status !== 'playing') break
-    if (m.pendingClaim && canClaimPung(m)) break
+    if (m.pendingClaim && (canClaimPung(m) || canClaimChow(m))) break
     if (m.pendingClaim) m = skipClaim(m)
   }
   return m
@@ -176,12 +178,14 @@ function advanceNpcTurns(m: Match, queue: number[]): Match {
 export function GameBoard() {
   const [match, setMatch] = useState<Match>(startMatch)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
-  const [npcQueue, setNpcQueue] = useState<number[]>([])
+  // null = normal discard (run all 3 NPCs); [] = claimed from last NPC (run none); [2,3] = run remaining
+  const [npcQueue, setNpcQueue] = useState<number[] | null>(null)
   const [eastHand, southHand, westHand, northHand] = match.hands
   const tileCount = remainingWallTiles(match.wall).length
   const isOver = match.status !== 'playing'
   const nDeclaredSets = match.declaredSets[0].length
   const hasPendingPung = canClaimPung(match)
+  const hasPendingChow = canClaimChow(match)
   const canMahjong = !isOver && canDeclareWin(match)
   const canDraw =
     !isOver &&
@@ -266,7 +270,41 @@ export function GameBoard() {
           pendingClaim: {
             npcPlayerIndex: 1,
             tile: pungTile,
-            remainingNpcTurns: [2, 3],
+            remainingNpcTurns: [],
+          },
+          humanMustDiscard: false,
+        }))
+      }
+      const chowTile = { type: 'suit', suit: 'circles', value: 4 } as Match['hands'][0][0]
+      const chowHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'circles', value: 2 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'dragon', dragon: 'green' },
+        { type: 'dragon', dragon: 'green' },
+        { type: 'dragon', dragon: 'red' },
+        { type: 'dragon', dragon: 'red' },
+      ] as Match['hands'][0]
+      w.__devSetPendingChow = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [chowHand, current.hands[1], current.hands[2], current.hands[3]],
+          discardPiles: [
+            current.discardPiles[0],
+            current.discardPiles[1],
+            current.discardPiles[2],
+            [...current.discardPiles[3], chowTile],
+          ],
+          pendingClaim: {
+            npcPlayerIndex: 3,
+            tile: chowTile,
+            remainingNpcTurns: [],
           },
           humanMustDiscard: false,
         }))
@@ -276,6 +314,7 @@ export function GameBoard() {
         delete w.__devSetWinningHand
         delete w.__devSetNpcWin
         delete w.__devSetPendingPung
+        delete w.__devSetPendingChow
       }
     }
   }, [])
@@ -294,8 +333,8 @@ export function GameBoard() {
 
   function handleDiscard() {
     if (selectedIndex === null) return
-    const queue = npcQueue.length > 0 ? npcQueue : [1, 2, 3]
-    setNpcQueue([])
+    const queue = npcQueue !== null ? npcQueue : [1, 2, 3]
+    setNpcQueue(null)
     setMatch((current) => advanceNpcTurns(discardTile(current, selectedIndex), queue))
     setSelectedIndex(null)
   }
@@ -304,6 +343,13 @@ export function GameBoard() {
     const remaining = match.pendingClaim?.remainingNpcTurns ?? []
     setNpcQueue(remaining)
     setMatch((current) => claimPung(current))
+    setSelectedIndex(null)
+  }
+
+  function handleClaimChow() {
+    const remaining = match.pendingClaim?.remainingNpcTurns ?? []
+    setNpcQueue(remaining)
+    setMatch((current) => claimChow(current))
     setSelectedIndex(null)
   }
 
@@ -415,7 +461,16 @@ export function GameBoard() {
               Pung
             </button>
           )}
-          {hasPendingPung && (
+          {hasPendingChow && (
+            <button
+              data-testid="btn-chow"
+              className="btn-action btn-chow"
+              onClick={handleClaimChow}
+            >
+              Chow
+            </button>
+          )}
+          {(hasPendingPung || hasPendingChow) && (
             <button data-testid="btn-skip" className="btn-action" onClick={handleSkipClaim}>
               Skip
             </button>

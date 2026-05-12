@@ -16,5 +16,6 @@ Feature: Remaining tile count
     Given I open the game
     When I click on tile 1 in the human player's area
     And I click the Discard button
+    And I skip any pending claims
     And I click the Draw button
     Then I see the remaining tile count as 79

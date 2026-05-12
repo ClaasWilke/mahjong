@@ -46,3 +46,11 @@ Then('I see the Draw button', async function (this: E2EWorld) {
 When('I click the Draw button', async function (this: E2EWorld) {
   await this.page.locator('[data-testid="btn-draw"]').click()
 })
+
+When('I skip any pending claims', async function (this: E2EWorld) {
+  const skipBtn = this.page.locator('[data-testid="btn-skip"]')
+  while (await skipBtn.isVisible()) {
+    await skipBtn.click()
+    await this.page.waitForTimeout(150)
+  }
+})

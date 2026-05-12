@@ -82,6 +82,71 @@ export function skipClaim(match: Match): Match {
   return { ...match, pendingClaim: null }
 }
 
+export function findChowSequences(match: Match): Tile[][] {
+  if (!match.pendingClaim) return []
+  if (match.pendingClaim.npcPlayerIndex !== 3) return [] // only North (plays just before human)
+  const { tile } = match.pendingClaim
+  if (tile.type !== 'suit') return []
+  const { suit, value } = tile
+  const hand = match.hands[0]
+  const hasSuit = (v: number) =>
+    hand.some((t) => t.type === 'suit' && t.suit === suit && t.value === v)
+  const sequences: Tile[][] = []
+  if (value >= 3 && hasSuit(value - 2) && hasSuit(value - 1))
+    sequences.push([
+      { type: 'suit', suit, value: value - 2 },
+      { type: 'suit', suit, value: value - 1 },
+      tile,
+    ])
+  if (value >= 2 && value <= 8 && hasSuit(value - 1) && hasSuit(value + 1))
+    sequences.push([
+      { type: 'suit', suit, value: value - 1 },
+      tile,
+      { type: 'suit', suit, value: value + 1 },
+    ])
+  if (value <= 7 && hasSuit(value + 1) && hasSuit(value + 2))
+    sequences.push([
+      tile,
+      { type: 'suit', suit, value: value + 1 },
+      { type: 'suit', suit, value: value + 2 },
+    ])
+  return sequences
+}
+
+export function canClaimChow(match: Match): boolean {
+  return findChowSequences(match).length > 0
+}
+
+export function claimChow(match: Match): Match {
+  const sequences = findChowSequences(match)
+  if (sequences.length === 0 || !match.pendingClaim) return match
+  const { npcPlayerIndex, tile } = match.pendingClaim
+  const sequence = sequences[0]
+  const toRemove = sequence.filter((t) => !tilesMatch(t, tile))
+  const hand = [...match.hands[0]]
+  for (const t of toRemove) {
+    const idx = hand.findIndex((h) => tilesMatch(h, t))
+    if (idx !== -1) hand.splice(idx, 1)
+  }
+  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[npcPlayerIndex] = match.discardPiles[npcPlayerIndex].slice(0, -1)
+  const newDeclaredSets = [...match.declaredSets] as [
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+  ]
+  newDeclaredSets[0] = [...match.declaredSets[0], { tiles: sequence }]
+  return {
+    ...match,
+    hands: [hand, match.hands[1], match.hands[2], match.hands[3]],
+    discardPiles: newDiscardPiles,
+    declaredSets: newDeclaredSets,
+    pendingClaim: null,
+    humanMustDiscard: true,
+  }
+}
+
 export function remainingWallTiles(wall: WallState): Tile[] {
   return wall.flatMap((side) =>
     side.flatMap((stack) => [stack.top, stack.bottom].filter((t): t is Tile => t !== null))

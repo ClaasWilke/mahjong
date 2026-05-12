@@ -43,7 +43,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ### Epic 5 — Claiming Discards
 
 - [x] 18. Human player claims a discard to complete a Pung (triplet)
-- [ ] 19. Human player claims the left-hand neighbor's discard to complete a Chow (sequence)
+- [x] 19. Human player claims the left-hand neighbor's discard to complete a Chow (sequence)
 - [ ] 20. Human player declares Mahjong on another player's discard
 - [ ] 21. Implement claim priority: Mahjong > Pung/Kong > Chow
 - [ ] 22. NPCs claim discards when it benefits their hand

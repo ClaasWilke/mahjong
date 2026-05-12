@@ -12,4 +12,5 @@ Feature: NPC turns (UI)
     Given I open the game
     When I click on tile 1 in the human player's area
     And I click the Discard button
+    And I skip any pending claims
     Then I see the Draw button
