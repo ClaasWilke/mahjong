@@ -1,12 +1,21 @@
 {
   "permissions": {
     "allow": [
-      "Edit(/Users/Claas.Wilke/Documents/dev/Mahjongg/features/step_definitions/**)",
-      "Write(/Users/Claas.Wilke/Documents/dev/Mahjongg/features/step_definitions/**)",
-      "Edit(/Users/Claas.Wilke/Documents/dev/Mahjongg/src/**)",
-      "Write(/Users/Claas.Wilke/Documents/dev/Mahjongg/src/**)"
+      "Bash(npx tsc)",
+      "Bash(npm test)",
+      "Bash(npm run test:e2e)",
+      "Edit(features/step_definitions/**)",
+      "Write(features/step_definitions/**)",
+      "Edit(src/**)",
+      "Write(src/**)"
     ]
   },
+  "deny": [
+    "Bash(rm -rf *)",
+    "Bash(curl *)",
+    "Read(./.env)",
+    "Read(./.env.*)"
+  ],
   "hooks": {
     "PostToolUse": [
       {

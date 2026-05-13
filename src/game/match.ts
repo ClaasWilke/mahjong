@@ -14,6 +14,7 @@ export type WallState = [WallStateStack[], WallStateStack[], WallStateStack[], W
 
 export interface DeclaredSet {
   tiles: Tile[]
+  concealed?: boolean
 }
 
 export interface PendingClaim {
@@ -113,6 +114,27 @@ export function claimPung(match: Match): Match {
   }
 }
 
+function drawFromWallEnd(match: Match): {
+  wall: WallState
+  tile: Tile
+  nextReplacementIndex: number
+} {
+  const repIdx = match.nextReplacementIndex
+  const sideIdx = Math.floor(repIdx / 34)
+  const stackIdx = Math.floor((repIdx % 34) / 2)
+  const isTop = repIdx % 2 === 0
+  const stack = match.wall[sideIdx][stackIdx]
+  const tile = isTop ? stack.top : stack.bottom
+  if (!tile) throw new Error(`No replacement tile at wall index ${repIdx}`)
+  const newStack: WallStateStack = isTop
+    ? { top: null, bottom: stack.bottom }
+    : { top: stack.top, bottom: null }
+  const wall = match.wall.map((side, s) =>
+    s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
+  ) as WallState
+  return { wall, tile, nextReplacementIndex: (repIdx - 1 + 136) % 136 }
+}
+
 export function claimKong(match: Match): Match {
   if (!match.pendingClaim) return match
   const { npcPlayerIndex, tile } = match.pendingClaim
@@ -137,34 +159,70 @@ export function claimKong(match: Match): Match {
   ]
   newDeclaredSets[0] = [...match.declaredSets[0], { tiles: [tile, tile, tile, tile] }]
 
-  // Draw replacement tile from wall end
-  const repIdx = match.nextReplacementIndex
-  const sideIdx = Math.floor(repIdx / 34)
-  const stackIdx = Math.floor((repIdx % 34) / 2)
-  const isTop = repIdx % 2 === 0
-  const stack = match.wall[sideIdx][stackIdx]
-  const replacementTile = isTop ? stack.top : stack.bottom
-  if (!replacementTile) throw new Error(`No replacement tile at wall index ${repIdx}`)
-
-  const newStack: WallStateStack = isTop
-    ? { top: null, bottom: stack.bottom }
-    : { top: stack.top, bottom: null }
-  const newWall: WallState = match.wall.map((side, s) =>
-    s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
-  ) as WallState
-
-  const finalHand = sortHand([...newHand, replacementTile])
+  const rep = drawFromWallEnd(match)
+  const finalHand = sortHand([...newHand, rep.tile])
 
   return {
     ...match,
     hands: [finalHand, match.hands[1], match.hands[2], match.hands[3]],
-    wall: newWall,
+    wall: rep.wall,
     discardPiles: newDiscardPiles,
     declaredSets: newDeclaredSets,
     pendingClaim: null,
     humanMustDiscard: true,
-    nextReplacementIndex: (repIdx - 1 + 136) % 136,
+    nextReplacementIndex: rep.nextReplacementIndex,
     lastDiscardPlayerIndex: null,
+    lastAction: { kind: 'kong', playerIndex: 0 },
+  }
+}
+
+export function canDeclareConcealedKong(match: Match): boolean {
+  if (match.pendingClaim) return false
+  if (match.humanMustDiscard) return false
+  const hand = match.hands[0]
+  const nSets = match.declaredSets[0].length
+  if (hand.length !== 14 - 3 * nSets) return false
+  for (const tile of hand) {
+    if (hand.filter((t) => tilesMatch(t, tile)).length >= 4) return true
+  }
+  return false
+}
+
+export function declareConcealedKong(match: Match): Match {
+  if (!canDeclareConcealedKong(match)) return match
+  const hand = match.hands[0]
+  const kongTile = hand.find((tile) => hand.filter((t) => tilesMatch(t, tile)).length >= 4)!
+
+  let removed = 0
+  const newHand = hand.filter((t) => {
+    if (removed < 4 && tilesMatch(t, kongTile)) {
+      removed++
+      return false
+    }
+    return true
+  })
+
+  const newDeclaredSets = [...match.declaredSets] as [
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+  ]
+  newDeclaredSets[0] = [
+    ...match.declaredSets[0],
+    { tiles: [kongTile, kongTile, kongTile, kongTile], concealed: true },
+  ]
+
+  const rep = drawFromWallEnd(match)
+  const finalHand = sortHand([...newHand, rep.tile])
+
+  return {
+    ...match,
+    hands: [finalHand, match.hands[1], match.hands[2], match.hands[3]],
+    wall: rep.wall,
+    declaredSets: newDeclaredSets,
+    humanMustDiscard: true,
+    nextReplacementIndex: rep.nextReplacementIndex,
     lastAction: { kind: 'kong', playerIndex: 0 },
   }
 }

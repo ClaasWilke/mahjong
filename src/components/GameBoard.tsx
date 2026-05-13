@@ -9,6 +9,8 @@ import {
   declareMahjong,
   canClaimKong,
   claimKong,
+  canDeclareConcealedKong,
+  declareConcealedKong,
   canClaimPung,
   claimPung,
   canClaimChow,
@@ -292,6 +294,7 @@ export function GameBoard() {
   const hasPendingMahjong = !isOver && canClaimMahjong(match)
   const hasPendingKong = !hasPendingMahjong && canClaimKong(match)
   const hasPendingPung = !hasPendingMahjong && canClaimPung(match)
+  const hasConcealedKong = !isOver && canDeclareConcealedKong(match)
   const hasPendingChow = !hasPendingMahjong && !canClaimPung(match) && canClaimChow(match)
   const canMahjong = !isOver && (canDeclareWin(match) || hasPendingMahjong)
   const canDraw =
@@ -659,6 +662,30 @@ export function GameBoard() {
           humanMustDiscard: false,
         }))
       }
+      const concealedKongHand = [
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'suit', suit: 'circles', value: 1 },
+        { type: 'suit', suit: 'circles', value: 2 },
+      ] as Match['hands'][0]
+      w.__devSetConcealedKong = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [concealedKongHand, current.hands[1], current.hands[2], current.hands[3]],
+          pendingClaim: null,
+          humanMustDiscard: false,
+        }))
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -672,6 +699,7 @@ export function GameBoard() {
         delete w.__devSetNpcPungOnDiscard
         delete w.__devSetNpcDeclaredPung
         delete w.__devSetPendingKong
+        delete w.__devSetConcealedKong
       }
     }
   }, [])
@@ -710,6 +738,11 @@ export function GameBoard() {
     const remaining = match.pendingClaim?.remainingNpcTurns ?? []
     setNpcQueue(remaining)
     setMatch((current) => claimKong(current))
+    setSelectedIndex(null)
+  }
+
+  function handleDeclareConcealedKong() {
+    setMatch((current) => declareConcealedKong(current))
     setSelectedIndex(null)
   }
 
@@ -853,7 +886,12 @@ export function GameBoard() {
             {match.declaredSets[0].map((set, i) => (
               <div key={i} data-testid="declared-set" className="declared-set">
                 {set.tiles.map((tile, j) => (
-                  <TileImg key={j} tile={tile} faceUp={true} orientation="n" />
+                  <TileImg
+                    key={j}
+                    tile={tile}
+                    faceUp={!set.concealed || j === 0 || j === set.tiles.length - 1}
+                    orientation="n"
+                  />
                 ))}
               </div>
             ))}
@@ -903,6 +941,15 @@ export function GameBoard() {
               onClick={handleMahjong}
             >
               Mahjong!
+            </button>
+          )}
+          {hasConcealedKong && (
+            <button
+              data-testid="btn-concealed-kong"
+              className="btn-action btn-kong"
+              onClick={handleDeclareConcealedKong}
+            >
+              Concealed Kong
             </button>
           )}
           {hasPendingKong && (

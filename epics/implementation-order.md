@@ -53,7 +53,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ### Epic 6 — Kong (Quad)
 
 - [x] 23. Human player declares a Kong on a discard; draw replacement tile from the wall end
-- [ ] 24. Human player declares a Concealed Kong from four in-hand tiles; draw replacement tile
+- [x] 24. Human player declares a Concealed Kong from four in-hand tiles; draw replacement tile
 - [ ] 25. Human player upgrades a declared Pung to a Promoted Kong on drawing the fourth tile
 - [ ] 47. NPCs claim a Kong on a discard; draw replacement tile and discard
 - [ ] 48. NPCs declare a Concealed Kong from four in-hand tiles; draw replacement tile and discard
