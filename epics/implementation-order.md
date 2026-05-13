@@ -24,7 +24,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 - [x] 8. Human player draws a tile from the wall on their turn
 - [x] 9. Human player selects and discards one tile from their hand
-- [ ] 56. Fix: tiles cannot be selected for discarding when discarding is not allowed (e.g. before drawing or on Mahjong)
+- [x] 56. Fix: tiles cannot be selected for discarding when discarding is not allowed (e.g. before drawing or on Mahjong)
 - [x] 10. Display each player's discard pile
 - [x] 11. NPCs take their turns automatically (draw and discard)
 - [ ] 59. Improvement: add a short delay between NPC moves so the human player can follow the action

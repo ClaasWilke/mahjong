@@ -744,6 +744,8 @@ export function GameBoard() {
   }, [])
 
   function handleTileClick(i: number) {
+    if (isOver || match.pendingClaim) return
+    if (!match.humanMustDiscard && eastHand.length !== 14 - 3 * nDeclaredSets) return
     setSelectedIndex(selectedIndex === i ? null : i)
   }
 

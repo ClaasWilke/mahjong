@@ -31,3 +31,8 @@ Provide a short summary:
 - How to start the application and manually verify the current progress:
   - Command to start the dev server
   - What the user should see or be able to do in the browser at this point in the game
+
+### 6. Commit
+- Once the user has manually tested and approved the changes, commit them using an explanatory commit message. The first 
+  column should follow the Sceme `<EepicNo-SstoryNo> Short summary` whereas `epicNo` is the number of the epic the user 
+  story belongs to and `storyNo` is the story number.
