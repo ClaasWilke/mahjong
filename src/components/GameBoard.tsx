@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   startMatch,
   drawTile,
@@ -234,43 +234,7 @@ function formatAction(action: LastAction): string {
 
 // ── Game board ────────────────────────────────────────────────────────────────
 
-function advanceNpcTurns(m: Match, queue: number[]): Match {
-  // Check for NPC claims on a freshly discarded human tile (priority: Mahjong > Pung)
-  if (m.lastDiscardPlayerIndex === 0) {
-    for (const npcIdx of [1, 2, 3] as const) {
-      if (npcCanClaimMahjong(m, npcIdx)) return npcClaimMahjong(m, npcIdx)
-    }
-    for (const npcIdx of [1, 2, 3] as const) {
-      if (npcCanClaimPung(m, npcIdx)) {
-        m = npcClaimPung(m, npcIdx)
-        if (m.status !== 'playing') return m
-        if (
-          m.pendingClaim &&
-          (canClaimKong(m) || canClaimPung(m) || canClaimChow(m) || canClaimMahjong(m))
-        )
-          return m
-        if (m.pendingClaim) m = skipClaim(m)
-        return advanceNpcTurns(
-          m,
-          [1, 2, 3].filter((n) => n > npcIdx)
-        )
-      }
-    }
-  }
-
-  for (const npcIdx of queue) {
-    if (m.status !== 'playing') break
-    m = npcTurn(m, npcIdx)
-    if (m.status !== 'playing') break
-    if (
-      m.pendingClaim &&
-      (canClaimKong(m) || canClaimPung(m) || canClaimChow(m) || canClaimMahjong(m))
-    )
-      break
-    if (m.pendingClaim) m = skipClaim(m)
-  }
-  return m
-}
+const NPC_TURN_DELAY_MS = 300
 
 function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
   for (let i = 0; i < newHand.length; i++) {
@@ -282,9 +246,13 @@ function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
 export function GameBoard() {
   const [match, setMatch] = useState<Match>(startMatch)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
-  // null = normal discard (run all 3 NPCs); [] = claimed from last NPC (run none); [2,3] = run remaining
+  // carry-over queue: NPCs that still need regular turns after the human's next discard
   const [npcQueue, setNpcQueue] = useState<number[] | null>(null)
+  // active async queue: NPCs taking turns right now, one at a time with a delay
+  const [pendingNpcTurns, setPendingNpcTurns] = useState<number[] | null>(null)
   const [drawnTileIndex, setDrawnTileIndex] = useState<number | null>(null)
+  const matchRef = useRef(match)
+  matchRef.current = match
   const [eastHand, southHand, westHand, northHand] = match.hands
   const tileCount = remainingWallTiles(match.wall).length
   const isOver = match.status !== 'playing'
@@ -743,6 +711,44 @@ export function GameBoard() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!pendingNpcTurns || pendingNpcTurns.length === 0) return
+    const [next, ...remaining] = pendingNpcTurns
+    const timer = setTimeout(() => {
+      const current = matchRef.current
+      if (current.status !== 'playing') {
+        setPendingNpcTurns(null)
+        return
+      }
+      let updated = npcTurn(current, next)
+      if (updated.status !== 'playing') {
+        setMatch(updated)
+        setPendingNpcTurns(null)
+        return
+      }
+      if (
+        updated.pendingClaim &&
+        (canClaimKong(updated) ||
+          canClaimPung(updated) ||
+          canClaimChow(updated) ||
+          canClaimMahjong(updated))
+      ) {
+        // Human can claim — store remaining queue so it resumes after the human's decision
+        updated = {
+          ...updated,
+          pendingClaim: { ...updated.pendingClaim, remainingNpcTurns: remaining },
+        }
+        setMatch(updated)
+        setPendingNpcTurns(null)
+        return
+      }
+      if (updated.pendingClaim) updated = skipClaim(updated)
+      setMatch(updated)
+      setPendingNpcTurns(remaining.length > 0 ? remaining : null)
+    }, NPC_TURN_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [pendingNpcTurns])
+
   function handleTileClick(i: number) {
     if (isOver || match.pendingClaim) return
     if (!match.humanMustDiscard && eastHand.length !== 14 - 3 * nDeclaredSets) return
@@ -768,9 +774,47 @@ export function GameBoard() {
 
   function handleDiscard() {
     if (selectedIndex === null) return
-    const queue = npcQueue !== null ? npcQueue : [1, 2, 3]
+    const carryQueue = npcQueue !== null ? npcQueue : [1, 2, 3]
     setNpcQueue(null)
-    setMatch((current) => advanceNpcTurns(discardTile(current, selectedIndex), queue))
+
+    // Compute post-discard state synchronously (NPC claims on the human discard are instant)
+    let post = discardTile(match, selectedIndex)
+    let nextQueue: number[] | null = carryQueue
+
+    for (const npcIdx of [1, 2, 3] as const) {
+      if (npcCanClaimMahjong(post, npcIdx)) {
+        post = npcClaimMahjong(post, npcIdx)
+        nextQueue = null
+        break
+      }
+    }
+    if (nextQueue !== null) {
+      for (const npcIdx of [1, 2, 3] as const) {
+        if (npcCanClaimPung(post, npcIdx)) {
+          post = npcClaimPung(post, npcIdx)
+          const remaining = ([1, 2, 3] as const).filter((n) => n > npcIdx)
+          if (post.status !== 'playing') {
+            nextQueue = null
+          } else if (
+            post.pendingClaim &&
+            (canClaimKong(post) ||
+              canClaimPung(post) ||
+              canClaimChow(post) ||
+              canClaimMahjong(post))
+          ) {
+            post = { ...post, pendingClaim: { ...post.pendingClaim, remainingNpcTurns: remaining } }
+            nextQueue = null
+          } else {
+            if (post.pendingClaim) post = skipClaim(post)
+            nextQueue = remaining
+          }
+          break
+        }
+      }
+    }
+
+    setMatch(post)
+    setPendingNpcTurns(nextQueue)
     setSelectedIndex(null)
     setDrawnTileIndex(null)
   }
@@ -807,10 +851,9 @@ export function GameBoard() {
   }
 
   function handleSkipClaim() {
-    setMatch((current) => {
-      const remaining = current.pendingClaim?.remainingNpcTurns ?? []
-      return advanceNpcTurns(skipClaim(current), remaining)
-    })
+    const remaining = match.pendingClaim?.remainingNpcTurns ?? []
+    setMatch(skipClaim(match))
+    setPendingNpcTurns(remaining.length > 0 ? remaining : null)
   }
 
   return (

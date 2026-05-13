@@ -8,3 +8,12 @@ Then('the action summary reads {string}', async function (this: E2EWorld, expect
   const text = await summary.textContent()
   assert.strictEqual(text?.trim(), expected)
 })
+
+Then('the action summary contains {string}', async function (this: E2EWorld, partial: string) {
+  await this.page.waitForFunction(
+    (exp) =>
+      document.querySelector('[data-testid="action-summary"]')?.textContent?.includes(exp) ?? false,
+    partial,
+    { timeout: 5000 }
+  )
+})
