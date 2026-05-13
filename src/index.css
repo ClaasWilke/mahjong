@@ -265,6 +265,12 @@ body {
   padding-top: 4px;
 }
 
+/* ── Human declared sets ───────────────────────────────────────────────────────────── */
+.declared-sets {
+  display: flex;
+  gap: 4px;
+}
+
 /* ── Tile selection ───────────────────────────────────────────────────────── */
 
 .tile-in-hand {
