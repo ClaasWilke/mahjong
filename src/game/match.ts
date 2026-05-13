@@ -27,12 +27,14 @@ export type LastAction =
   | { kind: 'discard'; playerIndex: number; tile: Tile }
   | { kind: 'pung'; playerIndex: number }
   | { kind: 'chow'; playerIndex: number }
+  | { kind: 'kong'; playerIndex: number }
   | { kind: 'mahjong'; playerIndex: number }
 
 export interface Match {
   hands: [Tile[], Tile[], Tile[], Tile[]] // 0=East (dealer), 1=South, 2=West, 3=North
   wall: WallState
-  nextDrawIndex: number // linear index (0–135) of the next tile to draw from the wall
+  nextDrawIndex: number // linear index (0–135) of the next tile to draw from the wall front
+  nextReplacementIndex: number // linear index of the next replacement tile (drawn from wall end after Kong)
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
   status: 'playing' | 'draw' | 'win'
   winner: number | null // player index (0=East/human, 1–3=NPCs), null when no winner
@@ -51,8 +53,15 @@ function tilesMatch(a: Tile, b: Tile): boolean {
   return false
 }
 
+export function canClaimKong(match: Match): boolean {
+  if (!match.pendingClaim) return false
+  const { tile } = match.pendingClaim
+  return match.hands[0].filter((t) => tilesMatch(t, tile)).length >= 3
+}
+
 export function canClaimPung(match: Match): boolean {
   if (!match.pendingClaim) return false
+  if (canClaimKong(match)) return false
   const { tile } = match.pendingClaim
   return match.hands[0].filter((t) => tilesMatch(t, tile)).length >= 2
 }
@@ -101,6 +110,62 @@ export function claimPung(match: Match): Match {
     humanMustDiscard: true,
     lastDiscardPlayerIndex: null,
     lastAction: { kind: 'pung', playerIndex: 0 },
+  }
+}
+
+export function claimKong(match: Match): Match {
+  if (!match.pendingClaim) return match
+  const { npcPlayerIndex, tile } = match.pendingClaim
+
+  let removed = 0
+  const newHand = match.hands[0].filter((t) => {
+    if (removed < 3 && tilesMatch(t, tile)) {
+      removed++
+      return false
+    }
+    return true
+  })
+
+  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[npcPlayerIndex] = match.discardPiles[npcPlayerIndex].slice(0, -1)
+
+  const newDeclaredSets = [...match.declaredSets] as [
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+  ]
+  newDeclaredSets[0] = [...match.declaredSets[0], { tiles: [tile, tile, tile, tile] }]
+
+  // Draw replacement tile from wall end
+  const repIdx = match.nextReplacementIndex
+  const sideIdx = Math.floor(repIdx / 34)
+  const stackIdx = Math.floor((repIdx % 34) / 2)
+  const isTop = repIdx % 2 === 0
+  const stack = match.wall[sideIdx][stackIdx]
+  const replacementTile = isTop ? stack.top : stack.bottom
+  if (!replacementTile) throw new Error(`No replacement tile at wall index ${repIdx}`)
+
+  const newStack: WallStateStack = isTop
+    ? { top: null, bottom: stack.bottom }
+    : { top: stack.top, bottom: null }
+  const newWall: WallState = match.wall.map((side, s) =>
+    s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
+  ) as WallState
+
+  const finalHand = sortHand([...newHand, replacementTile])
+
+  return {
+    ...match,
+    hands: [finalHand, match.hands[1], match.hands[2], match.hands[3]],
+    wall: newWall,
+    discardPiles: newDiscardPiles,
+    declaredSets: newDeclaredSets,
+    pendingClaim: null,
+    humanMustDiscard: true,
+    nextReplacementIndex: (repIdx - 1 + 136) % 136,
+    lastDiscardPlayerIndex: null,
+    lastAction: { kind: 'kong', playerIndex: 0 },
   }
 }
 
@@ -294,6 +359,7 @@ export function startMatch(): Match {
     hands,
     wall: buildWallState(wall, startIndex, idx),
     nextDrawIndex: (startIndex + idx) % 136,
+    nextReplacementIndex: (startIndex - 1 + 136) % 136,
     discardPiles: [[], [], [], []],
     status: 'playing',
     winner: null,

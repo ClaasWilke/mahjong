@@ -7,6 +7,8 @@ import {
   remainingWallTiles,
   canDeclareWin,
   declareMahjong,
+  canClaimKong,
+  claimKong,
   canClaimPung,
   claimPung,
   canClaimChow,
@@ -219,6 +221,8 @@ function formatAction(action: LastAction): string {
       return `${name} claimed a Pung`
     case 'chow':
       return `${name} claimed a Chow`
+    case 'kong':
+      return `${name} claimed a Kong`
     case 'mahjong':
       return `${name} declared Mahjong!`
   }
@@ -236,7 +240,11 @@ function advanceNpcTurns(m: Match, queue: number[]): Match {
       if (npcCanClaimPung(m, npcIdx)) {
         m = npcClaimPung(m, npcIdx)
         if (m.status !== 'playing') return m
-        if (m.pendingClaim && (canClaimPung(m) || canClaimChow(m) || canClaimMahjong(m))) return m
+        if (
+          m.pendingClaim &&
+          (canClaimKong(m) || canClaimPung(m) || canClaimChow(m) || canClaimMahjong(m))
+        )
+          return m
         if (m.pendingClaim) m = skipClaim(m)
         return advanceNpcTurns(
           m,
@@ -250,7 +258,11 @@ function advanceNpcTurns(m: Match, queue: number[]): Match {
     if (m.status !== 'playing') break
     m = npcTurn(m, npcIdx)
     if (m.status !== 'playing') break
-    if (m.pendingClaim && (canClaimPung(m) || canClaimChow(m) || canClaimMahjong(m))) break
+    if (
+      m.pendingClaim &&
+      (canClaimKong(m) || canClaimPung(m) || canClaimChow(m) || canClaimMahjong(m))
+    )
+      break
     if (m.pendingClaim) m = skipClaim(m)
   }
   return m
@@ -278,6 +290,7 @@ export function GameBoard() {
   const activeTurnIndex = isOver ? null : (match.pendingClaim?.npcPlayerIndex ?? 0)
   const nDeclaredSets = match.declaredSets[0].length
   const hasPendingMahjong = !isOver && canClaimMahjong(match)
+  const hasPendingKong = !hasPendingMahjong && canClaimKong(match)
   const hasPendingPung = !hasPendingMahjong && canClaimPung(match)
   const hasPendingChow = !hasPendingMahjong && !canClaimPung(match) && canClaimChow(match)
   const canMahjong = !isOver && (canDeclareWin(match) || hasPendingMahjong)
@@ -612,6 +625,40 @@ export function GameBoard() {
           return { ...current, declaredSets: newDeclaredSets }
         })
       }
+      const kongTile = { type: 'suit', suit: 'circles', value: 3 } as Match['hands'][0][0]
+      const kongHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'dragon', dragon: 'green' },
+      ] as Match['hands'][0]
+      w.__devSetPendingKong = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [kongHand, current.hands[1], current.hands[2], current.hands[3]],
+          discardPiles: [
+            current.discardPiles[0],
+            [...current.discardPiles[1], kongTile],
+            current.discardPiles[2],
+            current.discardPiles[3],
+          ],
+          pendingClaim: {
+            npcPlayerIndex: 1,
+            tile: kongTile,
+            remainingNpcTurns: [],
+          },
+          humanMustDiscard: false,
+        }))
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -624,6 +671,7 @@ export function GameBoard() {
         delete w.__devSetNpcMahjongOnDiscard
         delete w.__devSetNpcPungOnDiscard
         delete w.__devSetNpcDeclaredPung
+        delete w.__devSetPendingKong
       }
     }
   }, [])
@@ -656,6 +704,13 @@ export function GameBoard() {
     setMatch((current) => advanceNpcTurns(discardTile(current, selectedIndex), queue))
     setSelectedIndex(null)
     setDrawnTileIndex(null)
+  }
+
+  function handleClaimKong() {
+    const remaining = match.pendingClaim?.remainingNpcTurns ?? []
+    setNpcQueue(remaining)
+    setMatch((current) => claimKong(current))
+    setSelectedIndex(null)
   }
 
   function handleClaimPung() {
@@ -850,6 +905,15 @@ export function GameBoard() {
               Mahjong!
             </button>
           )}
+          {hasPendingKong && (
+            <button
+              data-testid="btn-kong"
+              className="btn-action btn-kong"
+              onClick={handleClaimKong}
+            >
+              Kong
+            </button>
+          )}
           {hasPendingPung && (
             <button
               data-testid="btn-pung"
@@ -868,7 +932,7 @@ export function GameBoard() {
               Chow
             </button>
           )}
-          {(hasPendingPung || hasPendingChow || hasPendingMahjong) && (
+          {(hasPendingKong || hasPendingPung || hasPendingChow || hasPendingMahjong) && (
             <button data-testid="btn-skip" className="btn-action" onClick={handleSkipClaim}>
               Skip
             </button>
