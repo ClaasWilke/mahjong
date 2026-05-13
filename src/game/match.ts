@@ -232,6 +232,58 @@ export function declareConcealedKong(match: Match): Match {
   }
 }
 
+export function canDeclarePromotedKong(match: Match): boolean {
+  if (match.pendingClaim) return false
+  if (match.humanMustDiscard) return false
+  const hand = match.hands[0]
+  const nSets = match.declaredSets[0].length
+  if (hand.length !== 14 - 3 * nSets) return false
+  return match.declaredSets[0].some(
+    (set) => set.tiles.length === 3 && hand.some((t) => tilesMatch(t, set.tiles[0]))
+  )
+}
+
+export function declarePromotedKong(match: Match): Match {
+  if (!canDeclarePromotedKong(match)) return match
+  const hand = match.hands[0]
+  const pungSetIndex = match.declaredSets[0].findIndex(
+    (set) => set.tiles.length === 3 && hand.some((t) => tilesMatch(t, set.tiles[0]))
+  )
+  const pungTile = match.declaredSets[0][pungSetIndex].tiles[0]
+
+  let removed = false
+  const newHand = hand.filter((t) => {
+    if (!removed && tilesMatch(t, pungTile)) {
+      removed = true
+      return false
+    }
+    return true
+  })
+
+  const newDeclaredSets = [...match.declaredSets] as [
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+  ]
+  newDeclaredSets[0] = match.declaredSets[0].map((set, i) =>
+    i === pungSetIndex ? { tiles: [pungTile, pungTile, pungTile, pungTile] } : set
+  )
+
+  const rep = drawFromWallEnd(match)
+  const finalHand = sortHand([...newHand, rep.tile])
+
+  return {
+    ...match,
+    hands: [finalHand, match.hands[1], match.hands[2], match.hands[3]],
+    wall: rep.wall,
+    declaredSets: newDeclaredSets,
+    humanMustDiscard: true,
+    nextReplacementIndex: rep.nextReplacementIndex,
+    lastAction: { kind: 'kong', playerIndex: 0 },
+  }
+}
+
 export function skipClaim(match: Match): Match {
   return { ...match, pendingClaim: null }
 }

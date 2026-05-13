@@ -11,6 +11,8 @@ import {
   claimKong,
   canDeclareConcealedKong,
   declareConcealedKong,
+  canDeclarePromotedKong,
+  declarePromotedKong,
   canClaimPung,
   claimPung,
   canClaimChow,
@@ -295,6 +297,7 @@ export function GameBoard() {
   const hasPendingKong = !hasPendingMahjong && canClaimKong(match)
   const hasPendingPung = !hasPendingMahjong && canClaimPung(match)
   const hasConcealedKong = !isOver && canDeclareConcealedKong(match)
+  const hasPromotedKong = !isOver && canDeclarePromotedKong(match)
   const hasPendingChow = !hasPendingMahjong && !canClaimPung(match) && canClaimChow(match)
   const canMahjong = !isOver && (canDeclareWin(match) || hasPendingMahjong)
   const canDraw =
@@ -686,6 +689,41 @@ export function GameBoard() {
           humanMustDiscard: false,
         }))
       }
+      // Promoted Kong: player has a declared Pung of circles-3 and draws the 4th circles-3.
+      // Hand is 11 tiles (14 − 3×1 sets) including the 4th circles-3.
+      const promotedKongPungTile = {
+        type: 'suit',
+        suit: 'circles',
+        value: 3,
+      } as Match['hands'][0][0]
+      const promotedKongHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        promotedKongPungTile,
+        { type: 'dragon', dragon: 'green' },
+      ] as Match['hands'][0]
+      w.__devSetPromotedKong = () => {
+        setMatch((current) => {
+          const newDeclaredSets = [...current.declaredSets] as Match['declaredSets']
+          newDeclaredSets[0] = [
+            { tiles: [promotedKongPungTile, promotedKongPungTile, promotedKongPungTile] },
+          ]
+          return {
+            ...current,
+            hands: [promotedKongHand, current.hands[1], current.hands[2], current.hands[3]],
+            declaredSets: newDeclaredSets,
+            pendingClaim: null,
+            humanMustDiscard: false,
+          }
+        })
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -700,6 +738,7 @@ export function GameBoard() {
         delete w.__devSetNpcDeclaredPung
         delete w.__devSetPendingKong
         delete w.__devSetConcealedKong
+        delete w.__devSetPromotedKong
       }
     }
   }, [])
@@ -743,6 +782,11 @@ export function GameBoard() {
 
   function handleDeclareConcealedKong() {
     setMatch((current) => declareConcealedKong(current))
+    setSelectedIndex(null)
+  }
+
+  function handleDeclarePromotedKong() {
+    setMatch((current) => declarePromotedKong(current))
     setSelectedIndex(null)
   }
 
@@ -950,6 +994,15 @@ export function GameBoard() {
               onClick={handleDeclareConcealedKong}
             >
               Concealed Kong
+            </button>
+          )}
+          {hasPromotedKong && (
+            <button
+              data-testid="btn-promoted-kong"
+              className="btn-action btn-kong"
+              onClick={handleDeclarePromotedKong}
+            >
+              Promote to Kong
             </button>
           )}
           {hasPendingKong && (
