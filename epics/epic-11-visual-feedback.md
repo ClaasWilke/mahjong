@@ -11,3 +11,9 @@ Visual cues that help the player stay oriented: who is who, whose turn it is, an
 - As a player, I want my declared sets displayed side-by-side (horizontally) in my hand area with a small visual gap separating them from my remaining tiles, so that the board layout is easy to read at a glance.
 - As a player, I want tiles to be dealt one at a time with a brief pause between each at the start of a match, so that the deal feels dynamic rather than instantaneous.
 - As a player, I want a short summary of the most recent game action (draw, discard, claim, or win) displayed on screen, so that I can always understand what just happened without having to track every move myself.
+- As a player, I want the discard pile for the bottom and right-side players to always keep the first row full when overflow starts a second row, so the pile layout is visually consistent and not broken by a partial leading row.
+- As a player, I want the declared Pungs of the left and right NPC players to be displayed **vertically** (stacked top-to-bottom) rather than horizontally, so the orientation matches the side-player layout.
+- As a player, I want the **replacement tile** drawn from the wall after promoting a Pung to a Kong to be highlighted as the most recently drawn tile, so that the correct tile is indicated and I can immediately identify what I drew.
+- As a player, I want the highlight on the last NPC-discarded tile to **clear automatically when I draw a new tile**, so that stale highlights don't linger and mislead me about what was just discarded.
+- As a player, I want the left and right NPC player areas to be **moved closer to the board** (the same distance as the top and bottom players), so the layout is compact and space is freed up on the sides.
+- As a player, I want a **scrollable action log** displayed to the right of the board (replacing the single action line), so I can review the full history of moves rather than only the last action.

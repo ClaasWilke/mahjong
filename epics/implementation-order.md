@@ -24,8 +24,10 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 - [x] 8. Human player draws a tile from the wall on their turn
 - [x] 9. Human player selects and discards one tile from their hand
+- [ ] 56. Fix: tiles cannot be selected for discarding when discarding is not allowed (e.g. before drawing or on Mahjong)
 - [x] 10. Display each player's discard pile
 - [x] 11. NPCs take their turns automatically (draw and discard)
+- [ ] 59. Improvement: add a short delay between NPC moves so the human player can follow the action
 - [x] 12. Display remaining tile count in the wall
 - [x] 13. End the match in a draw when the wall is exhausted
 
@@ -58,6 +60,8 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 47. NPCs claim a Kong on a discard; draw replacement tile and discard
 - [ ] 48. NPCs declare a Concealed Kong from four in-hand tiles; draw replacement tile and discard
 - [ ] 49. NPCs upgrade a declared Pung to a Promoted Kong on drawing the fourth tile
+- [ ] 50. Fix: a declared Chow cannot be promoted to a Kong when the player draws a matching tile
+- [ ] 51. Fix: when drawing a Kong replacement tile, draw the upper tile from the wall end before the lower tile
 
 ### Epic 7 — Basic Scoring
 
@@ -100,3 +104,9 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 44. Layout: display the declared sets of the human player side-by-side with a gap separating them from the remaining hand tiles (only feature tests missing)
 - [ ] 45. Animate the deal: reveal tiles one at a time with a short pause between each
 - [x] 46. Display a one-line summary of the most recent action (draw, discard, claim, win) so the player always knows what just happened
+- [ ] 52. Fix: discard pile for bottom and right-side players keeps the first row full when a second row starts
+- [ ] 53. Fix: declared Pungs of left and right NPC players are displayed vertically, not horizontally
+- [ ] 54. Fix: after promoting a Pung to a Kong, the replacement tile drawn from the wall is correctly highlighted
+- [ ] 55. Fix: the highlight on the last NPC-discarded tile clears when the human player draws a new tile
+- [ ] 57. Improvement: move left and right NPC player areas closer to the board to tighten the layout
+- [ ] 58. Improvement: replace the single action line with a scrollable action log displayed to the right of the board
