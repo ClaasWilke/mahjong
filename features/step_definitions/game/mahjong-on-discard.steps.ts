@@ -33,6 +33,17 @@ Given(
   }
 )
 
+Given(
+  'the human player has a declared concealed Kong of {string}',
+  function (this: MahjongOnDiscardWorld, tileCode: string) {
+    const tile = parseTile(tileCode)
+    const kong: DeclaredSet = { tiles: [tile, tile, tile, tile], concealed: true }
+    const newDeclaredSets = [...this.match.declaredSets] as Match['declaredSets']
+    newDeclaredSets[0] = [...this.match.declaredSets[0], kong]
+    this.match = { ...this.match, declaredSets: newDeclaredSets }
+  }
+)
+
 Then('the human player can claim Mahjong on the discard', function (this: MahjongOnDiscardWorld) {
   assert.ok(canClaimMahjong(this.match), 'Expected canClaimMahjong to be true')
 })

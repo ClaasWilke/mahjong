@@ -46,6 +46,10 @@ export interface Match {
   lastAction: LastAction | null
 }
 
+function declaredKongCount(sets: DeclaredSet[]): number {
+  return sets.filter((s) => s.tiles.length === 4).length
+}
+
 function tilesMatch(a: Tile, b: Tile): boolean {
   if (a.type !== b.type) return false
   if (a.type === 'suit' && b.type === 'suit') return a.suit === b.suit && a.value === b.value
@@ -87,8 +91,9 @@ export function claimPung(match: Match): Match {
     DeclaredSet[],
   ]
   newDeclaredSets[0] = [...match.declaredSets[0], { tiles: [tile, tile, tile] }]
+  const kongCount = declaredKongCount(newDeclaredSets[0])
   const allTilesAfterPung = [...newHand, ...newDeclaredSets[0].flatMap((s) => s.tiles)]
-  if (allTilesAfterPung.length === 14 && isWinningHand(allTilesAfterPung)) {
+  if (allTilesAfterPung.length === 14 + kongCount && isWinningHand(allTilesAfterPung, kongCount)) {
     return {
       ...match,
       hands: [newHand, match.hands[1], match.hands[2], match.hands[3]],
@@ -286,8 +291,9 @@ export function claimChow(match: Match): Match {
     DeclaredSet[],
   ]
   newDeclaredSets[0] = [...match.declaredSets[0], { tiles: sequence }]
+  const kongCount = declaredKongCount(newDeclaredSets[0])
   const allTilesAfterChow = [...hand, ...newDeclaredSets[0].flatMap((s) => s.tiles)]
-  if (allTilesAfterChow.length === 14 && isWinningHand(allTilesAfterChow)) {
+  if (allTilesAfterChow.length === 14 + kongCount && isWinningHand(allTilesAfterChow, kongCount)) {
     return {
       ...match,
       hands: [hand, match.hands[1], match.hands[2], match.hands[3]],
@@ -359,8 +365,12 @@ export function drawTile(match: Match): { match: Match; drawnTile: Tile | null }
   ) as WallState
 
   const newHand = sortHand([...match.hands[0], drawnTile])
+  const kongCountDraw = declaredKongCount(match.declaredSets[0])
   const allTilesAfterDraw = [...newHand, ...match.declaredSets[0].flatMap((s) => s.tiles)]
-  if (allTilesAfterDraw.length === 14 && isWinningHand(allTilesAfterDraw)) {
+  if (
+    allTilesAfterDraw.length === 14 + kongCountDraw &&
+    isWinningHand(allTilesAfterDraw, kongCountDraw)
+  ) {
     return {
       match: {
         ...match,
@@ -454,7 +464,9 @@ export function npcTurn(match: Match, playerIndex: number): Match {
   const hand = [...match.hands[playerIndex], drawnTile]
 
   // NPC declares Mahjong immediately on a winning draw
-  if (isWinningHand(hand)) {
+  const npcKongCount = declaredKongCount(match.declaredSets[playerIndex])
+  const npcAllTiles = [...hand, ...match.declaredSets[playerIndex].flatMap((s) => s.tiles)]
+  if (npcAllTiles.length === 14 + npcKongCount && isWinningHand(npcAllTiles, npcKongCount)) {
     const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
     newHands[playerIndex] = hand
     return {
@@ -505,8 +517,9 @@ export function npcTurn(match: Match, playerIndex: number): Match {
 export function canClaimMahjong(match: Match): boolean {
   if (!match.pendingClaim) return false
   const { tile } = match.pendingClaim
+  const kongCount = declaredKongCount(match.declaredSets[0])
   const allTiles = [...match.hands[0], ...match.declaredSets[0].flatMap((s) => s.tiles), tile]
-  return allTiles.length === 14 && isWinningHand(allTiles)
+  return allTiles.length === 14 + kongCount && isWinningHand(allTiles, kongCount)
 }
 
 export function claimMahjong(match: Match): Match {
@@ -527,7 +540,9 @@ export function claimMahjong(match: Match): Match {
 }
 
 export function canDeclareWin(match: Match): boolean {
-  return match.hands[0].length === 14 && isWinningHand(match.hands[0])
+  const kongCount = declaredKongCount(match.declaredSets[0])
+  const allTiles = [...match.hands[0], ...match.declaredSets[0].flatMap((s) => s.tiles)]
+  return allTiles.length === 14 + kongCount && isWinningHand(allTiles, kongCount)
 }
 
 export function declareMahjong(match: Match): Match {
@@ -541,12 +556,13 @@ export function npcCanClaimMahjong(match: Match, playerIndex: number): boolean {
   const pile = match.discardPiles[match.lastDiscardPlayerIndex]
   if (pile.length === 0) return false
   const tile = pile[pile.length - 1]
+  const kongCount = declaredKongCount(match.declaredSets[playerIndex])
   const allTiles = [
     ...match.hands[playerIndex],
     ...match.declaredSets[playerIndex].flatMap((s) => s.tiles),
     tile,
   ]
-  return allTiles.length === 14 && isWinningHand(allTiles)
+  return allTiles.length === 14 + kongCount && isWinningHand(allTiles, kongCount)
 }
 
 export function npcClaimMahjong(match: Match, playerIndex: number): Match {

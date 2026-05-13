@@ -26,3 +26,16 @@ Feature: Mahjong self-draw declaration
     Given the human player's hand is "b1 b2 b3 b4 b5 b6 b7 b8 b9 c1 c2 c3 c4"
     When the human player declares Mahjong
     Then the match status is "playing"
+
+  Scenario: Human player can declare Mahjong with a declared concealed Kong and matching melds
+    Given the human player has a declared concealed Kong of "b1"
+    And the human player has a declared Pung of "b2"
+    And the human player's hand is "b3 b4 b5 c1 c1 c1 c2 c2"
+    Then the human player can declare Mahjong
+
+  Scenario: Declaring Mahjong with a declared Kong sets match status to "win"
+    Given the human player has a declared concealed Kong of "b1"
+    And the human player has a declared Pung of "b2"
+    And the human player's hand is "b3 b4 b5 c1 c1 c1 c2 c2"
+    When the human player declares Mahjong
+    Then the match status is "win"

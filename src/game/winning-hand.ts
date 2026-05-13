@@ -19,12 +19,21 @@ function canFormMelds(tiles: Tile[], used: boolean[], pos: number): boolean {
   const tile = tiles[pos]
   used[pos] = true
 
-  // Try triplet: find 2 more identical tiles after pos
+  // Collect up to 3 identical tiles after pos (needed to detect Kongs)
   const same: number[] = []
-  for (let i = pos + 1; i < tiles.length && same.length < 2; i++) {
+  for (let i = pos + 1; i < tiles.length && same.length < 3; i++) {
     if (!used[i] && tilesEqual(tiles[i], tile)) same.push(i)
   }
-  if (same.length === 2) {
+
+  // Try kong: find 3 more identical tiles after pos (declared Kong meld = 4 tiles)
+  if (same.length === 3) {
+    used[same[0]] = used[same[1]] = used[same[2]] = true
+    if (canFormMelds(tiles, used, pos + 1)) return true
+    used[same[0]] = used[same[1]] = used[same[2]] = false
+  }
+
+  // Try triplet: find 2 more identical tiles after pos
+  if (same.length >= 2) {
     used[same[0]] = true
     used[same[1]] = true
     if (canFormMelds(tiles, used, pos + 1)) return true
@@ -76,8 +85,8 @@ function canFormMelds(tiles: Tile[], used: boolean[], pos: number): boolean {
   return false
 }
 
-export function isWinningHand(hand: Tile[]): boolean {
-  if (hand.length !== 14) return false
+export function isWinningHand(hand: Tile[], kongCount = 0): boolean {
+  if (hand.length !== 14 + kongCount) return false
   const sorted = sortHand([...hand])
 
   for (let i = 0; i < sorted.length - 1; i++) {
