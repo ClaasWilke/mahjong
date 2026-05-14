@@ -12,12 +12,14 @@ Feature: Discard piles
 
   Scenario: A discarded tile appears in the human player's discard pile
     Given I open the game
+    And the game is set up for safe discards via the test hook
     When I click on tile 1 in the human player's area
     And I click the Discard button
     Then the human player's discard pile shows 1 tile
 
   Scenario: Multiple discards accumulate in the human player's discard pile
     Given I open the game
+    And the game is set up for safe discards via the test hook
     When I click on tile 1 in the human player's area
     And I click the Discard button
     And I skip any pending claims

@@ -698,9 +698,72 @@ export function GameBoard() {
           }
         })
       }
+      // Safe-discard game: human has bamboo+circles only; NPCs have characters+honours only.
+      // No NPC can claim or win on any bamboo/circles discard — used for discard-pile and
+      // NPC-turn tests that must not be interrupted by random NPC claims/wins.
+      const safeHumanHand = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
+        type: 'suit' as const,
+        suit: 'bamboo' as const,
+        value: v,
+      }))
+      safeHumanHand.push(
+        ...([1, 2, 3, 4, 5] as const).map((v) => ({
+          type: 'suit' as const,
+          suit: 'circles' as const,
+          value: v,
+        }))
+      )
+      const safeNpcHands: [Match['hands'][1], Match['hands'][2], Match['hands'][3]] = [
+        [
+          ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
+            type: 'suit' as const,
+            suit: 'characters' as const,
+            value: v,
+          })),
+          { type: 'wind' as const, wind: 'east' as const },
+          { type: 'wind' as const, wind: 'south' as const },
+          { type: 'wind' as const, wind: 'west' as const },
+          { type: 'wind' as const, wind: 'north' as const },
+        ],
+        [
+          ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
+            type: 'suit' as const,
+            suit: 'characters' as const,
+            value: v,
+          })),
+          { type: 'wind' as const, wind: 'east' as const },
+          { type: 'wind' as const, wind: 'south' as const },
+          { type: 'dragon' as const, dragon: 'green' as const },
+          { type: 'dragon' as const, dragon: 'red' as const },
+        ],
+        [
+          ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
+            type: 'suit' as const,
+            suit: 'characters' as const,
+            value: v,
+          })),
+          { type: 'wind' as const, wind: 'south' as const },
+          { type: 'wind' as const, wind: 'west' as const },
+          { type: 'dragon' as const, dragon: 'white' as const },
+          { type: 'dragon' as const, dragon: 'red' as const },
+        ],
+      ]
+      w.__devSetSafeDiscardGame = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [safeHumanHand as Match['hands'][0], ...safeNpcHands] as Match['hands'],
+          discardPiles: [[], [], [], []],
+          declaredSets: [[], [], [], []],
+          pendingClaim: null,
+          humanMustDiscard: false,
+          status: 'playing',
+          winner: null,
+        }))
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
+        delete w.__devSetSafeDiscardGame
         delete w.__devSetNpcWin
         delete w.__devSetPendingPung
         delete w.__devSetPendingChow
