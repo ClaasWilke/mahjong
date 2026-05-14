@@ -24,3 +24,9 @@ Feature: Promoted Kong UI
     And the game is set up for a Promoted Kong via the test hook
     When I click the Promoted Kong button
     Then the declared Promoted Kong has 0 face-down tiles
+
+  Scenario: After declaring a Promoted Kong the replacement tile is highlighted
+    Given I open the game
+    And the game is set up for a Promoted Kong via the test hook
+    When I click the Promoted Kong button
+    Then the drawn tile in the human player's area is highlighted

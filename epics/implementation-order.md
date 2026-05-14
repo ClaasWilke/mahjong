@@ -106,7 +106,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 46. Display a one-line summary of the most recent action (draw, discard, claim, win) so the player always knows what just happened
 - [ ] 52. Fix: discard pile for bottom and right-side players keeps the first row full when a second row starts
 - [ ] 53. Fix: declared Pungs of left and right NPC players are displayed vertically, not horizontally
-- [ ] 54. Fix: after promoting a Pung to a Kong, the replacement tile drawn from the wall is correctly highlighted
+- [x] 54. Fix: after promoting a Pung to a Kong, the replacement tile drawn from the wall is correctly highlighted
 - [ ] 55. Fix: the highlight on the last NPC-discarded tile clears when the human player draws a new tile
 - [ ] 57. Improvement: move left and right NPC player areas closer to the board to tighten the layout
 - [ ] 58. Improvement: replace the single action line with a scrollable action log displayed to the right of the board

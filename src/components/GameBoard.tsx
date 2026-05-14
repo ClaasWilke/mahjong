@@ -862,7 +862,24 @@ export function GameBoard() {
   }
 
   function handleDeclarePromotedKong() {
-    setMatch((current) => declarePromotedKong(current))
+    const oldHand = match.hands[0]
+    setMatch((current) => {
+      const next = declarePromotedKong(current)
+      const newHand = next.hands[0]
+      const oldCopy = [...oldHand]
+      let replacementIdx = newHand.length - 1
+      for (let i = 0; i < newHand.length; i++) {
+        const tileJson = JSON.stringify(newHand[i])
+        const oldIdx = oldCopy.findIndex((t) => JSON.stringify(t) === tileJson)
+        if (oldIdx === -1) {
+          replacementIdx = i
+          break
+        }
+        oldCopy.splice(oldIdx, 1)
+      }
+      setDrawnTileIndex(replacementIdx)
+      return next
+    })
     setSelectedIndex(null)
   }
 
