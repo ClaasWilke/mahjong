@@ -118,4 +118,11 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 63. Fix: the human player's discard after claiming a Pung does not appear in the action log
 - [x] 65. Fix: NPC draw actions do not appear in the action log
 - [x] 67. Fix: after claiming a Kong on a discard, the replacement tile drawn from the dead wall is not highlighted and the draw is missing from the action log
+- [ ] 70. Fix: action log shows wrong entries when an NPC claims a Pung on the human's discard — human's discard entry is corrupted, and a spurious NPC draw entry appears before the NPC's post-claim discard
 - [ ] 69. Fix: after the wall is exhausted and the game ends in a draw, the screen clears to blank instead of staying on the draw banner
+
+### Epic 12 — Help & Rules
+
+- [ ] 71. Add a "Help" menu in the app header with a "Rules" entry
+- [ ] 72. Rules page: explain base Mahjong rules with illustrative tile examples
+- [ ] 73. Close the Rules page and return to the current match state unchanged
