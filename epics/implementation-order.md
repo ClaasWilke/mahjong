@@ -63,7 +63,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 49. NPCs upgrade a declared Pung to a Promoted Kong on drawing the fourth tile
 - [x] 50. Fix: a declared Chow cannot be promoted to a Kong when the player draws a matching tile
 - [x] 51. Fix: when drawing a Kong replacement tile, draw the upper tile from the wall end before the lower tile
-- [ ] 60. Fix: human player can claim a melded Kong on a discard when they already have a declared Pung of that tile
+- [x] 60. Fix: human player can claim a melded Kong on a discard when they already have a declared Pung of that tile
 - [ ] 64. Fix: NPCs can claim a melded Kong on a discard when they already have a declared Pung of that tile
 
 ### Epic 7 — Basic Scoring

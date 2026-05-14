@@ -61,7 +61,11 @@ function tilesMatch(a: Tile, b: Tile): boolean {
 export function canClaimKong(match: Match): boolean {
   if (!match.pendingClaim) return false
   const { tile } = match.pendingClaim
-  return match.hands[0].filter((t) => tilesMatch(t, tile)).length >= 3
+  if (match.hands[0].filter((t) => tilesMatch(t, tile)).length >= 3) return true
+  // Melded Kong: player has a declared Pung of the discarded tile
+  return match.declaredSets[0].some(
+    (set) => set.tiles.length === 3 && !set.concealed && set.tiles.every((t) => tilesMatch(t, tile))
+  )
 }
 
 export function canClaimPung(match: Match): boolean {
@@ -144,25 +148,38 @@ export function claimKong(match: Match): Match {
   if (!match.pendingClaim) return match
   const { npcPlayerIndex, tile } = match.pendingClaim
 
-  let removed = 0
-  const newHand = match.hands[0].filter((t) => {
-    if (removed < 3 && tilesMatch(t, tile)) {
-      removed++
-      return false
-    }
-    return true
-  })
+  const meldedPungIndex = match.declaredSets[0].findIndex(
+    (set) => set.tiles.length === 3 && !set.concealed && set.tiles.every((t) => tilesMatch(t, tile))
+  )
+  const isMeldedKong = meldedPungIndex !== -1
 
-  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
-  newDiscardPiles[npcPlayerIndex] = match.discardPiles[npcPlayerIndex].slice(0, -1)
-
+  let newHand: Tile[]
   const newDeclaredSets = [...match.declaredSets] as [
     DeclaredSet[],
     DeclaredSet[],
     DeclaredSet[],
     DeclaredSet[],
   ]
-  newDeclaredSets[0] = [...match.declaredSets[0], { tiles: [tile, tile, tile, tile] }]
+
+  if (isMeldedKong) {
+    newHand = match.hands[0]
+    newDeclaredSets[0] = match.declaredSets[0].map((set, i) =>
+      i === meldedPungIndex ? { tiles: [tile, tile, tile, tile] } : set
+    )
+  } else {
+    let removed = 0
+    newHand = match.hands[0].filter((t) => {
+      if (removed < 3 && tilesMatch(t, tile)) {
+        removed++
+        return false
+      }
+      return true
+    })
+    newDeclaredSets[0] = [...match.declaredSets[0], { tiles: [tile, tile, tile, tile] }]
+  }
+
+  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[npcPlayerIndex] = match.discardPiles[npcPlayerIndex].slice(0, -1)
 
   const rep = drawFromWallEnd(match)
   const finalHand = sortHand([...newHand, rep.tile])
