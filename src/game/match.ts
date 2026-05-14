@@ -137,7 +137,7 @@ function drawFromWallEnd(match: Match): {
   const wall = match.wall.map((side, s) =>
     s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
   ) as WallState
-  return { wall, tile, nextReplacementIndex: (repIdx - 1 + 136) % 136 }
+  return { wall, tile, nextReplacementIndex: isTop ? repIdx + 1 : (repIdx - 3 + 136) % 136 }
 }
 
 export function claimKong(match: Match): Match {
@@ -487,7 +487,12 @@ export function startMatch(): Match {
     hands,
     wall: buildWallState(wall, startIndex, idx),
     nextDrawIndex: (startIndex + idx) % 136,
-    nextReplacementIndex: (startIndex - 1 + 136) % 136,
+    nextReplacementIndex: (() => {
+      const raw = (startIndex - 1 + 136) % 136
+      const s = Math.floor(raw / 34)
+      const k = Math.floor((raw % 34) / 2)
+      return s * 34 + k * 2 // top of the last stack before the deal start
+    })(),
     discardPiles: [[], [], [], []],
     status: 'playing',
     winner: null,
