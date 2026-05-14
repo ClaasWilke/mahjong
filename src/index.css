@@ -279,8 +279,11 @@ body {
 
 .tile-in-hand {
   display: inline-block;
-  cursor: pointer;
   transition: transform 0.1s ease;
+}
+
+.tile-in-hand--clickable {
+  cursor: pointer;
 }
 
 .tile-in-hand--selected {

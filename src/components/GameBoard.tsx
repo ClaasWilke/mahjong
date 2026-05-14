@@ -279,6 +279,10 @@ export function GameBoard() {
     (match.humanMustDiscard ||
       (selectedIndex !== null && eastHand.length === 14 - 3 * nDeclaredSets))
   const canDiscard = showDiscard && selectedIndex !== null
+  const canSelectTile =
+    !isOver &&
+    !match.pendingClaim &&
+    (match.humanMustDiscard || eastHand.length === 14 - 3 * nDeclaredSets)
 
   useEffect(() => {
     if (import.meta.env.DEV) {
@@ -993,6 +997,7 @@ export function GameBoard() {
               data-drawn={drawnTileIndex === i ? 'true' : 'false'}
               className={[
                 'tile-in-hand',
+                canSelectTile ? 'tile-in-hand--clickable' : '',
                 selectedIndex === i ? 'tile-in-hand--selected' : '',
                 drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
               ]
