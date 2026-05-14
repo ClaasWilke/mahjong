@@ -109,4 +109,4 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 54. Fix: after promoting a Pung to a Kong, the replacement tile drawn from the wall is correctly highlighted
 - [x] 55. Fix: the highlight on the last NPC-discarded tile clears when the human player draws a new tile
 - [x] 57. Improvement: move left and right NPC player areas closer to the board to tighten the layout
-- [ ] 58. Improvement: replace the single action line with a scrollable action log displayed to the right of the board
+- [x] 58. Improvement: replace the single action line with a scrollable action log displayed to the right of the board

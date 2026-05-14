@@ -253,6 +253,8 @@ export function GameBoard() {
   // active async queue: NPCs taking turns right now, one at a time with a delay
   const [pendingNpcTurns, setPendingNpcTurns] = useState<number[] | null>(null)
   const [drawnTileIndex, setDrawnTileIndex] = useState<number | null>(null)
+  const [actionLog, setActionLog] = useState<string[]>([])
+  const actionLogBottomRef = useRef<HTMLLIElement>(null)
   const matchRef = useRef(match)
   matchRef.current = match
   const [eastHand, southHand, westHand, northHand] = match.hands
@@ -818,6 +820,16 @@ export function GameBoard() {
     return () => clearTimeout(timer)
   }, [pendingNpcTurns])
 
+  useEffect(() => {
+    if (match.lastAction) {
+      setActionLog((prev) => [...prev, formatAction(match.lastAction!)])
+    }
+  }, [match.lastAction])
+
+  useEffect(() => {
+    actionLogBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [actionLog])
+
   function handleTileClick(i: number) {
     if (isOver || match.pendingClaim) return
     if (!match.humanMustDiscard && eastHand.length !== 14 - 3 * nDeclaredSets) return
@@ -967,249 +979,261 @@ export function GameBoard() {
   }
 
   return (
-    <div data-testid="game-board" className="game-board">
-      {/* Top: West NPC */}
-      <div
-        className={`player-area player-area--top${npcWinner === 2 ? ' player-area--won' : ''}`}
-        data-active={activeTurnIndex === 2 ? 'true' : 'false'}
-        {...(npcWinner === 2 ? { 'data-testid': 'winning-npc-hand' } : {})}
-      >
-        <div data-testid="player-label" data-wind="West" className="player-label">
-          NPC2 · West
+    <div className="game-layout">
+      <div data-testid="game-board" className="game-board">
+        {/* Top: West NPC */}
+        <div
+          className={`player-area player-area--top${npcWinner === 2 ? ' player-area--won' : ''}`}
+          data-active={activeTurnIndex === 2 ? 'true' : 'false'}
+          {...(npcWinner === 2 ? { 'data-testid': 'winning-npc-hand' } : {})}
+        >
+          <div data-testid="player-label" data-wind="West" className="player-label">
+            NPC2 · West
+          </div>
+          <div className="player-npc-area">
+            <div
+              data-testid="npc-declared-sets"
+              data-wind="West"
+              className="npc-declared-sets npc-declared-sets--row"
+            >
+              {match.declaredSets[2].map((set, i) => (
+                <div key={i} className="npc-declared-set">
+                  {set.tiles.map((tile, j) => (
+                    <TileImg key={j} tile={tile} faceUp={true} orientation="s" />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div data-testid="player-npc" className="player-npc player-top">
+              {westHand.map((tile, i) => (
+                <TileImg key={i} tile={tile} faceUp={npcWinner === 2} orientation="s" />
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="player-npc-area">
+
+        <div className="board-middle">
+          {/* Left: South NPC */}
           <div
-            data-testid="npc-declared-sets"
-            data-wind="West"
-            className="npc-declared-sets npc-declared-sets--row"
+            className={`player-area player-area--side${npcWinner === 1 ? ' player-area--won' : ''}`}
+            data-active={activeTurnIndex === 1 ? 'true' : 'false'}
+            {...(npcWinner === 1 ? { 'data-testid': 'winning-npc-hand' } : {})}
           >
-            {match.declaredSets[2].map((set, i) => (
-              <div key={i} className="npc-declared-set">
-                {set.tiles.map((tile, j) => (
-                  <TileImg key={j} tile={tile} faceUp={true} orientation="s" />
+            <div data-testid="player-label" data-wind="South" className="player-label">
+              NPC1 · South
+            </div>
+            <div className="player-npc-area player-npc-area--col">
+              <div
+                data-testid="npc-declared-sets"
+                data-wind="South"
+                className="npc-declared-sets npc-declared-sets--col"
+              >
+                {match.declaredSets[1].map((set, i) => (
+                  <div key={i} className="npc-declared-set">
+                    {set.tiles.map((tile, j) => (
+                      <TileImg key={j} tile={tile} faceUp={true} orientation="e" />
+                    ))}
+                  </div>
                 ))}
               </div>
-            ))}
+              <div data-testid="player-npc" className="player-npc player-side">
+                {southHand.map((tile, i) => (
+                  <TileImg key={i} tile={tile} faceUp={npcWinner === 1} orientation="e" />
+                ))}
+              </div>
+            </div>
           </div>
-          <div data-testid="player-npc" className="player-npc player-top">
-            {westHand.map((tile, i) => (
-              <TileImg key={i} tile={tile} faceUp={npcWinner === 2} orientation="s" />
-            ))}
+
+          {/* Centre: rectangular wall */}
+          <WallDisplay
+            wall={match.wall}
+            discardPiles={match.discardPiles}
+            tileCount={tileCount}
+            lastDiscardPlayerIndex={match.lastDiscardPlayerIndex}
+          />
+
+          {/* Right: North NPC */}
+          <div
+            className={`player-area player-area--side${npcWinner === 3 ? ' player-area--won' : ''}`}
+            data-active={activeTurnIndex === 3 ? 'true' : 'false'}
+            {...(npcWinner === 3 ? { 'data-testid': 'winning-npc-hand' } : {})}
+          >
+            <div data-testid="player-label" data-wind="North" className="player-label">
+              NPC3 · North
+            </div>
+            <div className="player-npc-area player-npc-area--col">
+              <div
+                data-testid="npc-declared-sets"
+                data-wind="North"
+                className="npc-declared-sets npc-declared-sets--col"
+              >
+                {match.declaredSets[3].map((set, i) => (
+                  <div key={i} className="npc-declared-set">
+                    {set.tiles.map((tile, j) => (
+                      <TileImg key={j} tile={tile} faceUp={true} orientation="w" />
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <div data-testid="player-npc" className="player-npc player-side">
+                {northHand.map((tile, i) => (
+                  <TileImg key={i} tile={tile} faceUp={npcWinner === 3} orientation="w" />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="board-middle">
-        {/* Left: South NPC */}
+        {/* Bottom: human player (East, dealer) */}
         <div
-          className={`player-area player-area--side${npcWinner === 1 ? ' player-area--won' : ''}`}
-          data-active={activeTurnIndex === 1 ? 'true' : 'false'}
-          {...(npcWinner === 1 ? { 'data-testid': 'winning-npc-hand' } : {})}
+          className={`player-area player-area--bottom${isHumanWinner ? ' player-area--won' : ''}`}
+          data-active={activeTurnIndex === 0 ? 'true' : 'false'}
+          {...(isHumanWinner ? { 'data-testid': 'winning-hand' } : {})}
         >
-          <div data-testid="player-label" data-wind="South" className="player-label">
-            NPC1 · South
+          <div data-testid="player-label" data-wind="East" className="player-label">
+            You · East
           </div>
-          <div className="player-npc-area player-npc-area--col">
-            <div
-              data-testid="npc-declared-sets"
-              data-wind="South"
-              className="npc-declared-sets npc-declared-sets--col"
-            >
-              {match.declaredSets[1].map((set, i) => (
-                <div key={i} className="npc-declared-set">
+          <div data-testid="player-human" className="player-human">
+            <div data-testid="declared-sets" className="declared-sets">
+              {match.declaredSets[0].map((set, i) => (
+                <div key={i} data-testid="declared-set" className="declared-set">
                   {set.tiles.map((tile, j) => (
-                    <TileImg key={j} tile={tile} faceUp={true} orientation="e" />
+                    <TileImg
+                      key={j}
+                      tile={tile}
+                      faceUp={!set.concealed || j === 0 || j === set.tiles.length - 1}
+                      orientation="n"
+                    />
                   ))}
                 </div>
               ))}
             </div>
-            <div data-testid="player-npc" className="player-npc player-side">
-              {southHand.map((tile, i) => (
-                <TileImg key={i} tile={tile} faceUp={npcWinner === 1} orientation="e" />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Centre: rectangular wall */}
-        <WallDisplay
-          wall={match.wall}
-          discardPiles={match.discardPiles}
-          tileCount={tileCount}
-          lastDiscardPlayerIndex={match.lastDiscardPlayerIndex}
-        />
-
-        {/* Right: North NPC */}
-        <div
-          className={`player-area player-area--side${npcWinner === 3 ? ' player-area--won' : ''}`}
-          data-active={activeTurnIndex === 3 ? 'true' : 'false'}
-          {...(npcWinner === 3 ? { 'data-testid': 'winning-npc-hand' } : {})}
-        >
-          <div data-testid="player-label" data-wind="North" className="player-label">
-            NPC3 · North
-          </div>
-          <div className="player-npc-area player-npc-area--col">
-            <div
-              data-testid="npc-declared-sets"
-              data-wind="North"
-              className="npc-declared-sets npc-declared-sets--col"
-            >
-              {match.declaredSets[3].map((set, i) => (
-                <div key={i} className="npc-declared-set">
-                  {set.tiles.map((tile, j) => (
-                    <TileImg key={j} tile={tile} faceUp={true} orientation="w" />
-                  ))}
-                </div>
-              ))}
-            </div>
-            <div data-testid="player-npc" className="player-npc player-side">
-              {northHand.map((tile, i) => (
-                <TileImg key={i} tile={tile} faceUp={npcWinner === 3} orientation="w" />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom: human player (East, dealer) */}
-      <div
-        className={`player-area player-area--bottom${isHumanWinner ? ' player-area--won' : ''}`}
-        data-active={activeTurnIndex === 0 ? 'true' : 'false'}
-        {...(isHumanWinner ? { 'data-testid': 'winning-hand' } : {})}
-      >
-        <div data-testid="player-label" data-wind="East" className="player-label">
-          You · East
-        </div>
-        <div data-testid="player-human" className="player-human">
-          <div data-testid="declared-sets" className="declared-sets">
-            {match.declaredSets[0].map((set, i) => (
-              <div key={i} data-testid="declared-set" className="declared-set">
-                {set.tiles.map((tile, j) => (
-                  <TileImg
-                    key={j}
-                    tile={tile}
-                    faceUp={!set.concealed || j === 0 || j === set.tiles.length - 1}
-                    orientation="n"
-                  />
-                ))}
-              </div>
+            {eastHand.map((tile, i) => (
+              <span
+                key={i}
+                data-testid="tile-in-hand"
+                data-selected={selectedIndex === i ? 'true' : 'false'}
+                data-drawn={drawnTileIndex === i ? 'true' : 'false'}
+                className={[
+                  'tile-in-hand',
+                  canSelectTile ? 'tile-in-hand--clickable' : '',
+                  selectedIndex === i ? 'tile-in-hand--selected' : '',
+                  drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => handleTileClick(i)}
+              >
+                <TileImg tile={tile} faceUp={true} orientation="n" />
+              </span>
             ))}
           </div>
-          {eastHand.map((tile, i) => (
-            <span
+        </div>
+
+        {isHumanWinner && (
+          <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
+            Mahjong! You win!
+          </div>
+        )}
+        {npcWinner !== null && (
+          <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
+            {['East', 'South', 'West', 'North'][npcWinner]} wins!
+          </div>
+        )}
+        {match.status === 'draw' && (
+          <div data-testid="draw-banner" className="game-over-banner">
+            Draw — wall exhausted
+          </div>
+        )}
+        {!isOver && (
+          <div className="action-bar">
+            {canMahjong && (
+              <button
+                data-testid="btn-mahjong"
+                className="btn-action btn-mahjong"
+                onClick={handleMahjong}
+              >
+                Mahjong!
+              </button>
+            )}
+            {hasConcealedKong && (
+              <button
+                data-testid="btn-concealed-kong"
+                className="btn-action btn-kong"
+                onClick={handleDeclareConcealedKong}
+              >
+                Concealed Kong
+              </button>
+            )}
+            {hasPromotedKong && (
+              <button
+                data-testid="btn-promoted-kong"
+                className="btn-action btn-kong"
+                onClick={handleDeclarePromotedKong}
+              >
+                Promote to Kong
+              </button>
+            )}
+            {hasPendingKong && (
+              <button
+                data-testid="btn-kong"
+                className="btn-action btn-kong"
+                onClick={handleClaimKong}
+              >
+                Kong
+              </button>
+            )}
+            {hasPendingPung && (
+              <button
+                data-testid="btn-pung"
+                className="btn-action btn-pung"
+                onClick={handleClaimPung}
+              >
+                Pung
+              </button>
+            )}
+            {hasPendingChow && (
+              <button
+                data-testid="btn-chow"
+                className="btn-action btn-chow"
+                onClick={handleClaimChow}
+              >
+                Chow
+              </button>
+            )}
+            {(hasPendingKong || hasPendingPung || hasPendingChow || hasPendingMahjong) && (
+              <button data-testid="btn-skip" className="btn-action" onClick={handleSkipClaim}>
+                Skip
+              </button>
+            )}
+            {showDiscard && (
+              <button data-testid="btn-discard" className="btn-action" onClick={handleDiscard}>
+                Discard
+              </button>
+            )}
+            {canDraw && (
+              <button data-testid="btn-draw" className="btn-action btn-draw" onClick={handleDraw}>
+                Draw
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <div data-testid="action-log" className="action-log">
+        <div className="action-log-header">Action log</div>
+        <ul className="action-log-list">
+          {actionLog.map((entry, i) => (
+            <li
               key={i}
-              data-testid="tile-in-hand"
-              data-selected={selectedIndex === i ? 'true' : 'false'}
-              data-drawn={drawnTileIndex === i ? 'true' : 'false'}
-              className={[
-                'tile-in-hand',
-                canSelectTile ? 'tile-in-hand--clickable' : '',
-                selectedIndex === i ? 'tile-in-hand--selected' : '',
-                drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              onClick={() => handleTileClick(i)}
+              ref={i === actionLog.length - 1 ? actionLogBottomRef : null}
+              data-testid="action-log-entry"
+              className="action-log-entry"
             >
-              <TileImg tile={tile} faceUp={true} orientation="n" />
-            </span>
+              {entry}
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
-
-      {isHumanWinner && (
-        <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-          Mahjong! You win!
-        </div>
-      )}
-      {npcWinner !== null && (
-        <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-          {['East', 'South', 'West', 'North'][npcWinner]} wins!
-        </div>
-      )}
-      {match.status === 'draw' && (
-        <div data-testid="draw-banner" className="game-over-banner">
-          Draw — wall exhausted
-        </div>
-      )}
-      {!isOver && (
-        <div className="action-bar">
-          {canMahjong && (
-            <button
-              data-testid="btn-mahjong"
-              className="btn-action btn-mahjong"
-              onClick={handleMahjong}
-            >
-              Mahjong!
-            </button>
-          )}
-          {hasConcealedKong && (
-            <button
-              data-testid="btn-concealed-kong"
-              className="btn-action btn-kong"
-              onClick={handleDeclareConcealedKong}
-            >
-              Concealed Kong
-            </button>
-          )}
-          {hasPromotedKong && (
-            <button
-              data-testid="btn-promoted-kong"
-              className="btn-action btn-kong"
-              onClick={handleDeclarePromotedKong}
-            >
-              Promote to Kong
-            </button>
-          )}
-          {hasPendingKong && (
-            <button
-              data-testid="btn-kong"
-              className="btn-action btn-kong"
-              onClick={handleClaimKong}
-            >
-              Kong
-            </button>
-          )}
-          {hasPendingPung && (
-            <button
-              data-testid="btn-pung"
-              className="btn-action btn-pung"
-              onClick={handleClaimPung}
-            >
-              Pung
-            </button>
-          )}
-          {hasPendingChow && (
-            <button
-              data-testid="btn-chow"
-              className="btn-action btn-chow"
-              onClick={handleClaimChow}
-            >
-              Chow
-            </button>
-          )}
-          {(hasPendingKong || hasPendingPung || hasPendingChow || hasPendingMahjong) && (
-            <button data-testid="btn-skip" className="btn-action" onClick={handleSkipClaim}>
-              Skip
-            </button>
-          )}
-          {showDiscard && (
-            <button data-testid="btn-discard" className="btn-action" onClick={handleDiscard}>
-              Discard
-            </button>
-          )}
-          {canDraw && (
-            <button data-testid="btn-draw" className="btn-action btn-draw" onClick={handleDraw}>
-              Draw
-            </button>
-          )}
-        </div>
-      )}
-      {match.lastAction && (
-        <div data-testid="action-summary" className="action-summary">
-          {formatAction(match.lastAction)}
-        </div>
-      )}
     </div>
   )
 }
