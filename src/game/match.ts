@@ -694,6 +694,91 @@ export function npcClaimPung(match: Match, playerIndex: number): Match {
   }
 }
 
+export function npcCanClaimKong(match: Match, playerIndex: number): boolean {
+  if (match.lastDiscardPlayerIndex === null || match.lastDiscardPlayerIndex === playerIndex)
+    return false
+  const pile = match.discardPiles[match.lastDiscardPlayerIndex]
+  if (pile.length === 0) return false
+  const tile = pile[pile.length - 1]
+  return match.hands[playerIndex].filter((t) => tilesMatch(t, tile)).length >= 3
+}
+
+export function npcClaimKong(match: Match, playerIndex: number): Match {
+  const discardingPlayer = match.lastDiscardPlayerIndex!
+  const pile = match.discardPiles[discardingPlayer]
+  const tile = pile[pile.length - 1]
+
+  let removed = 0
+  const handAfterClaim = match.hands[playerIndex].filter((t) => {
+    if (removed < 3 && tilesMatch(t, tile)) {
+      removed++
+      return false
+    }
+    return true
+  })
+
+  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[discardingPlayer] = pile.slice(0, -1)
+
+  const newDeclaredSets = [...match.declaredSets] as [
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+  ]
+  newDeclaredSets[playerIndex] = [
+    ...match.declaredSets[playerIndex],
+    { tiles: [tile, tile, tile, tile] },
+  ]
+
+  const rep = drawFromWallEnd(match)
+  const handWithReplacement = [...handAfterClaim, rep.tile]
+
+  const npcKongCount = declaredKongCount(newDeclaredSets[playerIndex])
+  const allTiles = [...handWithReplacement, ...newDeclaredSets[playerIndex].flatMap((s) => s.tiles)]
+  if (allTiles.length === 14 + npcKongCount && isWinningHand(allTiles, npcKongCount)) {
+    const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+    newHands[playerIndex] = handWithReplacement
+    return {
+      ...match,
+      hands: newHands,
+      wall: rep.wall,
+      discardPiles: newDiscardPiles,
+      declaredSets: newDeclaredSets,
+      nextReplacementIndex: rep.nextReplacementIndex,
+      status: 'win',
+      winner: playerIndex,
+      pendingClaim: null,
+      lastDiscardPlayerIndex: null,
+      lastAction: { kind: 'mahjong', playerIndex },
+    }
+  }
+
+  const discardIdx = Math.floor(Math.random() * handWithReplacement.length)
+  const discardedTile = handWithReplacement[discardIdx]
+  const finalHand = handWithReplacement.filter((_, i) => i !== discardIdx)
+
+  const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+  newHands[playerIndex] = finalHand
+  newDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], discardedTile]
+
+  return {
+    ...match,
+    hands: newHands,
+    wall: rep.wall,
+    discardPiles: newDiscardPiles,
+    declaredSets: newDeclaredSets,
+    nextReplacementIndex: rep.nextReplacementIndex,
+    pendingClaim: {
+      npcPlayerIndex: playerIndex,
+      tile: discardedTile,
+      remainingNpcTurns: [1, 2, 3].filter((n) => n > playerIndex),
+    },
+    lastDiscardPlayerIndex: playerIndex,
+    lastAction: { kind: 'discard', playerIndex, tile: discardedTile },
+  }
+}
+
 export function discardTile(match: Match, index: number): Match {
   const tile = match.hands[0][index]
   const newHand = match.hands[0].filter((_, i) => i !== index)

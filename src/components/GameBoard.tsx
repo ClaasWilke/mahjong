@@ -24,6 +24,8 @@ import {
   npcClaimMahjong,
   npcCanClaimPung,
   npcClaimPung,
+  npcCanClaimKong,
+  npcClaimKong,
 } from '../game/match'
 import type { WallState, WallStateStack, Match, LastAction } from '../game/match'
 import type { Tile } from '../game/tile'
@@ -790,6 +792,30 @@ export function GameBoard() {
         post = npcClaimMahjong(post, npcIdx)
         nextQueue = null
         break
+      }
+    }
+    if (nextQueue !== null) {
+      for (const npcIdx of [1, 2, 3] as const) {
+        if (npcCanClaimKong(post, npcIdx)) {
+          post = npcClaimKong(post, npcIdx)
+          const remaining = ([1, 2, 3] as const).filter((n) => n > npcIdx)
+          if (post.status !== 'playing') {
+            nextQueue = null
+          } else if (
+            post.pendingClaim &&
+            (canClaimKong(post) ||
+              canClaimPung(post) ||
+              canClaimChow(post) ||
+              canClaimMahjong(post))
+          ) {
+            post = { ...post, pendingClaim: { ...post.pendingClaim, remainingNpcTurns: remaining } }
+            nextQueue = null
+          } else {
+            if (post.pendingClaim) post = skipClaim(post)
+            nextQueue = remaining
+          }
+          break
+        }
       }
     }
     if (nextQueue !== null) {
