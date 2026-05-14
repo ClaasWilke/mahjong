@@ -12,3 +12,4 @@ Players can react to other players' discards.
 - As a player, I want the game to recognize a winning hand when claiming a Pung or Chow completes my hand, so that I am declared the winner immediately instead of being forced to discard a tile from a complete hand.
 - As a player, I want to see NPC players' claimed tiles (declared Pungs) displayed face-up next to their hand area, so that I can track what sets other players have collected.
 - As a player, I want the turn to **pass to the NPCs after I claim a Pung and discard**, so that the Draw button does not reappear and my discarded tile is not highlighted as if it were still my turn.
+- As a player, I want to **choose which Chow sequence to form** when multiple valid sequences are possible with the same discarded tile, so that I can select the sequence that best fits my strategy rather than having the game always pick the first one.

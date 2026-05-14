@@ -52,6 +52,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 42. Fix: recognize a winning hand when claiming a Pung or Chow completes the hand
 - [x] 43. Fix: display NPC declared sets (claimed Pungs) face-up next to their hand
 - [x] 62. Fix: after the human player claims a Pung and discards, the turn incorrectly returns to the human player instead of passing to the NPCs
+- [ ] 68. Fix: when claiming a Chow with multiple valid sequences, let the player choose which sequence to form
 
 ### Epic 6 — Kong (Quad)
 
@@ -117,3 +118,4 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 63. Fix: the human player's discard after claiming a Pung does not appear in the action log
 - [ ] 65. Fix: NPC draw actions do not appear in the action log
 - [ ] 67. Fix: after claiming a Kong on a discard, the replacement tile drawn from the dead wall is not highlighted and the draw is missing from the action log
+- [ ] 69. Fix: after the wall is exhausted and the game ends in a draw, the screen clears to blank instead of staying on the draw banner
