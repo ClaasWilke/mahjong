@@ -4,6 +4,9 @@ import { E2EWorld } from '../../support/e2e-world'
 
 Given('I open the game', async function (this: E2EWorld) {
   await this.page.waitForLoadState('networkidle')
+  await this.page.waitForSelector('[data-testid="game-board"][data-dealing="false"]', {
+    timeout: 10000,
+  })
 })
 
 Then('I see the game board', async function (this: E2EWorld) {

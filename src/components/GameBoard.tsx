@@ -46,6 +46,36 @@ function TileImg({ tile, faceUp, orientation }: TileImgProps) {
   return <img data-testid="tile" data-face-up={faceUp ? 'true' : 'false'} src={src} alt="" />
 }
 
+// ── Deal animation helpers ────────────────────────────────────────────────────
+
+const DEAL_TOTAL = 53
+const PLACEHOLDER_TILE: Tile = { type: 'suit', suit: 'bamboo', value: 1 }
+
+function tilesDealtByStep(playerIdx: number, n: number): number {
+  let count = 0
+  for (let round = 0; round < 3; round++) {
+    count += Math.min(4, Math.max(0, n - (round * 16 + playerIdx * 4)))
+  }
+  count += Math.min(1, Math.max(0, n - (48 + playerIdx)))
+  if (playerIdx === 0) count += Math.min(1, Math.max(0, n - 52))
+  return count
+}
+
+function buildDisplayWall(wall: WallState, n: number, startIndex: number): WallState {
+  if (n >= DEAL_TOTAL) return wall
+  const undealt = new Set<number>()
+  for (let k = n; k < DEAL_TOTAL; k++) undealt.add((startIndex + k) % 136)
+  return wall.map((side, si) =>
+    side.map((stack, ki) => {
+      const topPos = si * 34 + ki * 2
+      return {
+        top: stack.top === null && undealt.has(topPos) ? PLACEHOLDER_TILE : stack.top,
+        bottom: stack.bottom === null && undealt.has(topPos + 1) ? PLACEHOLDER_TILE : stack.bottom,
+      }
+    })
+  ) as WallState
+}
+
 // ── Wall strip (one side of the rectangular wall) ─────────────────────────────
 
 interface WallStripProps {
@@ -251,8 +281,11 @@ function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
 }
 
 export function GameBoard() {
+  const dealDelay =
+    ((window as unknown as Record<string, unknown>).__devDealDelay as number | undefined) ?? 50
   const [match, setMatch] = useState<Match>(startMatch)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
+  const [dealingIndex, setDealingIndex] = useState(0)
   // carry-over queue: NPCs that still need regular turns after the human's next discard
   const [npcQueue, setNpcQueue] = useState<number[] | null>(null)
   // active async queue: NPCs taking turns right now, one at a time with a delay
@@ -280,19 +313,25 @@ export function GameBoard() {
   const hasPromotedKong = !isOver && canDeclarePromotedKong(match)
   const chowSequences = !hasPendingMahjong && !canClaimPung(match) ? findChowSequences(match) : []
   const hasPendingChow = chowSequences.length > 0
-  const canMahjong = !isOver && (canDeclareWin(match) || hasPendingMahjong)
+  const isDeal = dealingIndex < DEAL_TOTAL
+  const dealStartIndex = (match.nextDrawIndex - DEAL_TOTAL + 136 * 2) % 136
+  const displayWall = buildDisplayWall(match.wall, dealingIndex, dealStartIndex)
+  const canMahjong = !isDeal && !isOver && (canDeclareWin(match) || hasPendingMahjong)
   const canDraw =
+    !isDeal &&
     !isOver &&
     !match.humanMustDiscard &&
     !match.pendingClaim &&
     eastHand.length === 13 - 3 * nDeclaredSets
   const showDiscard =
+    !isDeal &&
     !isOver &&
     !match.pendingClaim &&
     (match.humanMustDiscard ||
       (selectedIndex !== null && eastHand.length === 14 - 3 * nDeclaredSets))
   const canDiscard = showDiscard && selectedIndex !== null
   const canSelectTile =
+    !isDeal &&
     !isOver &&
     !match.pendingClaim &&
     (match.humanMustDiscard || eastHand.length === 14 - 3 * nDeclaredSets)
@@ -777,7 +816,7 @@ export function GameBoard() {
       // Safe-discard game: human has bamboo+circles only; NPCs have characters+honours only.
       // No NPC can claim or win on any bamboo/circles discard — used for discard-pile and
       // NPC-turn tests that must not be interrupted by random NPC claims/wins.
-      const safeHumanHand = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
+      const safeHumanHand: Tile[] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
         type: 'suit' as const,
         suit: 'bamboo' as const,
         value: v,
@@ -907,7 +946,7 @@ export function GameBoard() {
         }))
       }
       w.__devSetHumanReadyToDraw = () => {
-        const drawHand = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
+        const drawHand: Tile[] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
           type: 'suit' as const,
           suit: 'bamboo' as const,
           value: v,
@@ -972,6 +1011,12 @@ export function GameBoard() {
       }
     }
   }, [])
+
+  useEffect(() => {
+    if (dealingIndex >= DEAL_TOTAL) return
+    const timer = setTimeout(() => setDealingIndex((i) => i + 1), dealDelay)
+    return () => clearTimeout(timer)
+  }, [dealingIndex, dealDelay])
 
   useEffect(() => {
     if (!pendingNpcTurns || pendingNpcTurns.length === 0) return
@@ -1214,7 +1259,7 @@ export function GameBoard() {
 
   return (
     <div className="game-layout">
-      <div data-testid="game-board" className="game-board">
+      <div data-testid="game-board" data-dealing={isDeal ? 'true' : 'false'} className="game-board">
         {/* Top: West NPC */}
         <div
           className={`player-area player-area--top${npcWinner === 2 ? ' player-area--won' : ''}`}
@@ -1239,9 +1284,11 @@ export function GameBoard() {
               ))}
             </div>
             <div data-testid="player-npc" className="player-npc player-top">
-              {westHand.map((tile, i) => (
-                <TileImg key={i} tile={tile} faceUp={npcWinner === 2} orientation="s" />
-              ))}
+              {westHand
+                .slice(0, isDeal ? tilesDealtByStep(2, dealingIndex) : westHand.length)
+                .map((tile, i) => (
+                  <TileImg key={i} tile={tile} faceUp={npcWinner === 2} orientation="s" />
+                ))}
             </div>
           </div>
         </div>
@@ -1271,16 +1318,18 @@ export function GameBoard() {
                 ))}
               </div>
               <div data-testid="player-npc" className="player-npc player-side">
-                {southHand.map((tile, i) => (
-                  <TileImg key={i} tile={tile} faceUp={npcWinner === 1} orientation="e" />
-                ))}
+                {southHand
+                  .slice(0, isDeal ? tilesDealtByStep(1, dealingIndex) : southHand.length)
+                  .map((tile, i) => (
+                    <TileImg key={i} tile={tile} faceUp={npcWinner === 1} orientation="e" />
+                  ))}
               </div>
             </div>
           </div>
 
           {/* Centre: rectangular wall */}
           <WallDisplay
-            wall={match.wall}
+            wall={displayWall}
             discardPiles={match.discardPiles}
             tileCount={tileCount}
             lastDiscardPlayerIndex={match.lastDiscardPlayerIndex}
@@ -1310,9 +1359,11 @@ export function GameBoard() {
                 ))}
               </div>
               <div data-testid="player-npc" className="player-npc player-side">
-                {northHand.map((tile, i) => (
-                  <TileImg key={i} tile={tile} faceUp={npcWinner === 3} orientation="w" />
-                ))}
+                {northHand
+                  .slice(0, isDeal ? tilesDealtByStep(3, dealingIndex) : northHand.length)
+                  .map((tile, i) => (
+                    <TileImg key={i} tile={tile} faceUp={npcWinner === 3} orientation="w" />
+                  ))}
               </div>
             </div>
           </div>
@@ -1342,25 +1393,27 @@ export function GameBoard() {
                 </div>
               ))}
             </div>
-            {eastHand.map((tile, i) => (
-              <span
-                key={i}
-                data-testid="tile-in-hand"
-                data-selected={selectedIndex === i ? 'true' : 'false'}
-                data-drawn={drawnTileIndex === i ? 'true' : 'false'}
-                className={[
-                  'tile-in-hand',
-                  canSelectTile ? 'tile-in-hand--clickable' : '',
-                  selectedIndex === i ? 'tile-in-hand--selected' : '',
-                  drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                onClick={() => handleTileClick(i)}
-              >
-                <TileImg tile={tile} faceUp={true} orientation="n" />
-              </span>
-            ))}
+            {eastHand
+              .slice(0, isDeal ? tilesDealtByStep(0, dealingIndex) : eastHand.length)
+              .map((tile, i) => (
+                <span
+                  key={i}
+                  data-testid="tile-in-hand"
+                  data-selected={selectedIndex === i ? 'true' : 'false'}
+                  data-drawn={drawnTileIndex === i ? 'true' : 'false'}
+                  className={[
+                    'tile-in-hand',
+                    canSelectTile ? 'tile-in-hand--clickable' : '',
+                    selectedIndex === i ? 'tile-in-hand--selected' : '',
+                    drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  onClick={() => handleTileClick(i)}
+                >
+                  <TileImg tile={tile} faceUp={true} orientation="n" />
+                </span>
+              ))}
           </div>
         </div>
 

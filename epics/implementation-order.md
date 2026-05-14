@@ -106,7 +106,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 40. Display each player's name and current wind direction next to their board area
 - [x] 41. Highlight the player whose turn is next
 - [x] 44. Layout: display the declared sets of the human player side-by-side with a gap separating them from the remaining hand tiles (only feature tests missing)
-- [ ] 45. Animate the deal: reveal tiles one at a time with a short pause between each
+- [x] 45. Animate the deal: reveal tiles one at a time with a short pause between each
 - [x] 46. Display a one-line summary of the most recent action (draw, discard, claim, win) so the player always knows what just happened
 - [ ] 52. Fix: discard pile for bottom and right-side players keeps the first row full when a second row starts
 - [x] 53. Fix: declared Pungs of left and right NPC players are displayed vertically, not horizontally
