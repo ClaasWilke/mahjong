@@ -904,7 +904,11 @@ export function npcCanClaimKong(match: Match, playerIndex: number): boolean {
   const pile = match.discardPiles[match.lastDiscardPlayerIndex]
   if (pile.length === 0) return false
   const tile = pile[pile.length - 1]
-  return match.hands[playerIndex].filter((t) => tilesMatch(t, tile)).length >= 3
+  if (match.hands[playerIndex].filter((t) => tilesMatch(t, tile)).length >= 3) return true
+  // Melded Kong: NPC has a declared Pung of the discarded tile
+  return match.declaredSets[playerIndex].some(
+    (set) => set.tiles.length === 3 && !set.concealed && set.tiles.every((t) => tilesMatch(t, tile))
+  )
 }
 
 export function npcClaimKong(match: Match, playerIndex: number): Match {
@@ -912,28 +916,41 @@ export function npcClaimKong(match: Match, playerIndex: number): Match {
   const pile = match.discardPiles[discardingPlayer]
   const tile = pile[pile.length - 1]
 
-  let removed = 0
-  const handAfterClaim = match.hands[playerIndex].filter((t) => {
-    if (removed < 3 && tilesMatch(t, tile)) {
-      removed++
-      return false
-    }
-    return true
-  })
+  const meldedPungIndex = match.declaredSets[playerIndex].findIndex(
+    (set) => set.tiles.length === 3 && !set.concealed && set.tiles.every((t) => tilesMatch(t, tile))
+  )
+  const isMeldedKong = meldedPungIndex !== -1
 
-  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
-  newDiscardPiles[discardingPlayer] = pile.slice(0, -1)
-
+  let handAfterClaim: Tile[]
   const newDeclaredSets = [...match.declaredSets] as [
     DeclaredSet[],
     DeclaredSet[],
     DeclaredSet[],
     DeclaredSet[],
   ]
-  newDeclaredSets[playerIndex] = [
-    ...match.declaredSets[playerIndex],
-    { tiles: [tile, tile, tile, tile] },
-  ]
+
+  if (isMeldedKong) {
+    handAfterClaim = match.hands[playerIndex]
+    newDeclaredSets[playerIndex] = match.declaredSets[playerIndex].map((set, i) =>
+      i === meldedPungIndex ? { tiles: [tile, tile, tile, tile] } : set
+    )
+  } else {
+    let removed = 0
+    handAfterClaim = match.hands[playerIndex].filter((t) => {
+      if (removed < 3 && tilesMatch(t, tile)) {
+        removed++
+        return false
+      }
+      return true
+    })
+    newDeclaredSets[playerIndex] = [
+      ...match.declaredSets[playerIndex],
+      { tiles: [tile, tile, tile, tile] },
+    ]
+  }
+
+  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[discardingPlayer] = pile.slice(0, -1)
 
   const rep = drawFromWallEnd(match)
   const handWithReplacement = [...handAfterClaim, rep.tile]
