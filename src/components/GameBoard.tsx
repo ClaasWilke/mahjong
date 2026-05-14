@@ -286,6 +286,7 @@ export function GameBoard() {
   const [match, setMatch] = useState<Match>(startMatch)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [dealingIndex, setDealingIndex] = useState(0)
+  const dealOrderRef = useRef<Tile[]>([])
   // carry-over queue: NPCs that still need regular turns after the human's next discard
   const [npcQueue, setNpcQueue] = useState<number[] | null>(null)
   // active async queue: NPCs taking turns right now, one at a time with a delay
@@ -1013,6 +1014,15 @@ export function GameBoard() {
   }, [])
 
   useEffect(() => {
+    const tiles = [...match.hands[0]]
+    for (let i = tiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[tiles[i], tiles[j]] = [tiles[j], tiles[i]]
+    }
+    dealOrderRef.current = tiles
+  }, []) // run once at mount to fix the random arrival order
+
+  useEffect(() => {
     if (dealingIndex >= DEAL_TOTAL) return
     const timer = setTimeout(() => setDealingIndex((i) => i + 1), dealDelay)
     return () => clearTimeout(timer)
@@ -1393,27 +1403,28 @@ export function GameBoard() {
                 </div>
               ))}
             </div>
-            {eastHand
-              .slice(0, isDeal ? tilesDealtByStep(0, dealingIndex) : eastHand.length)
-              .map((tile, i) => (
-                <span
-                  key={i}
-                  data-testid="tile-in-hand"
-                  data-selected={selectedIndex === i ? 'true' : 'false'}
-                  data-drawn={drawnTileIndex === i ? 'true' : 'false'}
-                  className={[
-                    'tile-in-hand',
-                    canSelectTile ? 'tile-in-hand--clickable' : '',
-                    selectedIndex === i ? 'tile-in-hand--selected' : '',
-                    drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  onClick={() => handleTileClick(i)}
-                >
-                  <TileImg tile={tile} faceUp={true} orientation="n" />
-                </span>
-              ))}
+            {(isDeal
+              ? dealOrderRef.current.slice(0, tilesDealtByStep(0, dealingIndex))
+              : eastHand
+            ).map((tile, i) => (
+              <span
+                key={i}
+                data-testid="tile-in-hand"
+                data-selected={selectedIndex === i ? 'true' : 'false'}
+                data-drawn={drawnTileIndex === i ? 'true' : 'false'}
+                className={[
+                  'tile-in-hand',
+                  canSelectTile ? 'tile-in-hand--clickable' : '',
+                  selectedIndex === i ? 'tile-in-hand--selected' : '',
+                  drawnTileIndex === i ? 'tile-in-hand--drawn' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => handleTileClick(i)}
+              >
+                <TileImg tile={tile} faceUp={true} orientation="n" />
+              </span>
+            ))}
           </div>
         </div>
 
