@@ -775,6 +775,76 @@ export function GameBoard() {
           { type: 'dragon' as const, dragon: 'red' as const },
         ],
       ]
+      // Human Pung from last NPC: NPC3 discarded circles-7; human holds 2×circles-7.
+      // bamboo-3 is at hand index 1 after the Pung is claimed (safe to discard).
+      const humanPungLastNpcTile = {
+        type: 'suit',
+        suit: 'circles',
+        value: 7,
+      } as Match['hands'][0][0]
+      const humanPungLastNpcHumanHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'suit', suit: 'circles', value: 1 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'suit', suit: 'circles', value: 5 },
+        humanPungLastNpcTile,
+        humanPungLastNpcTile,
+        { type: 'wind', wind: 'east' },
+        { type: 'wind', wind: 'south' },
+        { type: 'dragon', dragon: 'green' },
+      ] as Match['hands'][0]
+      w.__devSetHumanPungLastNpc = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [humanPungLastNpcHumanHand, ...safeNpcHands] as Match['hands'],
+          discardPiles: [[], [], [], [humanPungLastNpcTile]],
+          declaredSets: [[], [], [], []],
+          lastDiscardPlayerIndex: 3,
+          pendingClaim: { npcPlayerIndex: 3, tile: humanPungLastNpcTile, remainingNpcTurns: [] },
+          humanMustDiscard: false,
+          status: 'playing',
+          winner: null,
+        }))
+      }
+      // Human Chow from last NPC: NPC3 discarded bamboo-5; human holds bamboo-4 + bamboo-6.
+      // bamboo-3 is at hand index 1 after the Chow is claimed (safe to discard).
+      const humanChowLastNpcTile = {
+        type: 'suit',
+        suit: 'bamboo',
+        value: 5,
+      } as Match['hands'][0][0]
+      const humanChowLastNpcHumanHand = [
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'suit', suit: 'circles', value: 1 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'suit', suit: 'circles', value: 5 },
+        { type: 'wind', wind: 'east' },
+        { type: 'wind', wind: 'south' },
+        { type: 'dragon', dragon: 'green' },
+      ] as Match['hands'][0]
+      w.__devSetHumanChowLastNpc = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [humanChowLastNpcHumanHand, ...safeNpcHands] as Match['hands'],
+          discardPiles: [[], [], [], [humanChowLastNpcTile]],
+          declaredSets: [[], [], [], []],
+          lastDiscardPlayerIndex: 3,
+          pendingClaim: { npcPlayerIndex: 3, tile: humanChowLastNpcTile, remainingNpcTurns: [] },
+          humanMustDiscard: false,
+          status: 'playing',
+          winner: null,
+        }))
+      }
       w.__devSetSafeDiscardGame = () => {
         setMatch((current) => ({
           ...current,
@@ -800,6 +870,8 @@ export function GameBoard() {
         delete w.__devSetNpcMahjongOnDiscard
         delete w.__devSetNpcPungOnDiscard
         delete w.__devSetNpcKongOnDiscard
+        delete w.__devSetHumanPungLastNpc
+        delete w.__devSetHumanChowLastNpc
         delete w.__devSetNpcDeclaredPung
         delete w.__devSetPendingKong
         delete w.__devSetConcealedKong
@@ -954,7 +1026,7 @@ export function GameBoard() {
 
   function handleClaimKong() {
     const remaining = match.pendingClaim?.remainingNpcTurns ?? []
-    setNpcQueue(remaining)
+    setNpcQueue(remaining.length > 0 ? remaining : null)
     setMatch((current) => claimKong(current))
     setSelectedIndex(null)
   }
@@ -988,14 +1060,14 @@ export function GameBoard() {
 
   function handleClaimPung() {
     const remaining = match.pendingClaim?.remainingNpcTurns ?? []
-    setNpcQueue(remaining)
+    setNpcQueue(remaining.length > 0 ? remaining : null)
     setMatch((current) => claimPung(current))
     setSelectedIndex(null)
   }
 
   function handleClaimChow() {
     const remaining = match.pendingClaim?.remainingNpcTurns ?? []
-    setNpcQueue(remaining)
+    setNpcQueue(remaining.length > 0 ? remaining : null)
     setMatch((current) => claimChow(current))
     setSelectedIndex(null)
   }
