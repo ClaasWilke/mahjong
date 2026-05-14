@@ -245,6 +245,10 @@ body {
   flex-direction: column;
 }
 
+.npc-declared-sets--col .npc-declared-set {
+  flex-direction: column;
+}
+
 .npc-declared-set {
   display: flex;
   gap: 1px;

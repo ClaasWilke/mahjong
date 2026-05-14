@@ -109,7 +109,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 45. Animate the deal: reveal tiles one at a time with a short pause between each
 - [x] 46. Display a one-line summary of the most recent action (draw, discard, claim, win) so the player always knows what just happened
 - [ ] 52. Fix: discard pile for bottom and right-side players keeps the first row full when a second row starts
-- [ ] 53. Fix: declared Pungs of left and right NPC players are displayed vertically, not horizontally
+- [x] 53. Fix: declared Pungs of left and right NPC players are displayed vertically, not horizontally
 - [x] 54. Fix: after promoting a Pung to a Kong, the replacement tile drawn from the wall is correctly highlighted
 - [x] 55. Fix: the highlight on the last NPC-discarded tile clears when the human player draws a new tile
 - [x] 57. Improvement: move left and right NPC player areas closer to the board to tighten the layout
@@ -119,7 +119,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 65. Fix: NPC draw actions do not appear in the action log
 - [x] 67. Fix: after claiming a Kong on a discard, the replacement tile drawn from the dead wall is not highlighted and the draw is missing from the action log
 - [x] 70. Fix: action log shows wrong entries when an NPC claims a Pung on the human's discard — human's discard entry is corrupted, and a spurious NPC draw entry appears before the NPC's post-claim discard
-- [ ] 69. Fix: after the wall is exhausted and the game ends in a draw, the screen clears to blank instead of staying on the draw banner (probably fixed already)
+- [~] 69. Fix: after the wall is exhausted and the game ends in a draw, the screen clears to blank instead of staying on the draw banner — closed: cannot reproduce; reopen with browser console log if it reappears
 
 ### Epic 12 — Help & Rules
 
