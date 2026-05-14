@@ -617,6 +617,96 @@ export function npcTurn(match: Match, playerIndex: number): Match {
     }
   }
 
+  // NPC promotes a declared Pung to a Kong when drawing the matching fourth tile
+  const pungSetIndex = match.declaredSets[playerIndex].findIndex(
+    (set) =>
+      set.tiles.length === 3 &&
+      set.tiles.every((t) => tilesMatch(t, set.tiles[0])) &&
+      tilesMatch(set.tiles[0], drawnTile)
+  )
+  if (pungSetIndex !== -1) {
+    const pungTile = drawnTile
+
+    let removedFromHand = false
+    const handAfterPromotion = hand.filter((t) => {
+      if (!removedFromHand && tilesMatch(t, pungTile)) {
+        removedFromHand = true
+        return false
+      }
+      return true
+    })
+
+    const promDeclaredSets = [...match.declaredSets] as [
+      DeclaredSet[],
+      DeclaredSet[],
+      DeclaredSet[],
+      DeclaredSet[],
+    ]
+    promDeclaredSets[playerIndex] = match.declaredSets[playerIndex].map((set, i) =>
+      i === pungSetIndex ? { tiles: [pungTile, pungTile, pungTile, pungTile] } : set
+    )
+
+    const promRep = drawFromWallEnd({ ...match, wall: newWall })
+    const handWithPromReplacement = [...handAfterPromotion, promRep.tile]
+
+    const promKongCount = declaredKongCount(promDeclaredSets[playerIndex])
+    const allPromTiles = [
+      ...handWithPromReplacement,
+      ...promDeclaredSets[playerIndex].flatMap((s) => s.tiles),
+    ]
+    if (allPromTiles.length === 14 + promKongCount && isWinningHand(allPromTiles, promKongCount)) {
+      const promWinHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+      promWinHands[playerIndex] = handWithPromReplacement
+      return {
+        ...match,
+        hands: promWinHands,
+        wall: promRep.wall,
+        nextDrawIndex: (nextDrawIndex + 1) % 136,
+        nextReplacementIndex: promRep.nextReplacementIndex,
+        declaredSets: promDeclaredSets,
+        status: 'win',
+        winner: playerIndex,
+        pendingClaim: null,
+        lastDiscardPlayerIndex: null,
+        lastAction: { kind: 'mahjong', playerIndex },
+      }
+    }
+
+    const promDiscardIdx = Math.floor(Math.random() * handWithPromReplacement.length)
+    const promDiscardedTile = handWithPromReplacement[promDiscardIdx]
+    const promFinalHand = handWithPromReplacement.filter((_, i) => i !== promDiscardIdx)
+
+    const promNewHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+    promNewHands[playerIndex] = promFinalHand
+
+    const promNewDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+    promNewDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], promDiscardedTile]
+
+    const promNewStatus = remainingWallTiles(promRep.wall).length === 0 ? 'draw' : match.status
+
+    return {
+      ...match,
+      hands: promNewHands,
+      wall: promRep.wall,
+      nextDrawIndex: (nextDrawIndex + 1) % 136,
+      nextReplacementIndex: promRep.nextReplacementIndex,
+      discardPiles: promNewDiscardPiles,
+      declaredSets: promDeclaredSets,
+      status: promNewStatus,
+      winner: null,
+      pendingClaim:
+        promNewStatus === 'playing'
+          ? {
+              npcPlayerIndex: playerIndex,
+              tile: promDiscardedTile,
+              remainingNpcTurns: [1, 2, 3].filter((n) => n > playerIndex),
+            }
+          : null,
+      lastDiscardPlayerIndex: playerIndex,
+      lastAction: { kind: 'discard', playerIndex, tile: promDiscardedTile },
+    }
+  }
+
   const discardIdx = Math.floor(Math.random() * hand.length)
   const discardedTile = hand[discardIdx]
   const finalHand = hand.filter((_, i) => i !== discardIdx)
