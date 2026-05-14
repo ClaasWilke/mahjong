@@ -17,3 +17,5 @@ Visual cues that help the player stay oriented: who is who, whose turn it is, an
 - As a player, I want the highlight on the last NPC-discarded tile to **clear automatically when I draw a new tile**, so that stale highlights don't linger and mislead me about what was just discarded.
 - As a player, I want the left and right NPC player areas to be **moved closer to the board** (the same distance as the top and bottom players), so the layout is compact and space is freed up on the sides.
 - As a player, I want a **scrollable action log** displayed to the right of the board (replacing the single action line), so I can review the full history of moves rather than only the last action.
+- As a player, I want **NPC claim actions** (Pung, Chow, Kong, Mahjong) to appear in the action log, so I can follow what the NPCs are doing without missing their claim moves.
+- As a player, I want every human discard to appear in the action log — **including discards that follow a Pung claim** — so the log is a complete record of all moves.
