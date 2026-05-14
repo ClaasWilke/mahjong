@@ -42,6 +42,24 @@ Then(
 )
 
 Then(
+  'the action log entry following {string} is {string}',
+  async function (this: E2EWorld, after: string, expected: string) {
+    await this.page.waitForFunction(
+      ([a, b]) => {
+        const entries = Array.from(
+          document.querySelectorAll('[data-testid="action-log"] [data-testid="action-log-entry"]')
+        ).map((el) => el.textContent?.trim() ?? '')
+        const idx = entries.findIndex((t) => t.includes(a))
+        if (idx === -1 || idx + 1 >= entries.length) return false
+        return entries[idx + 1].includes(b)
+      },
+      [after, expected] as [string, string],
+      { timeout: 10000 }
+    )
+  }
+)
+
+Then(
   'in the action log {string} appears before {string}',
   async function (this: E2EWorld, first: string, second: string) {
     await this.page.waitForFunction(

@@ -260,6 +260,9 @@ export function GameBoard() {
   const [drawnTileIndex, setDrawnTileIndex] = useState<number | null>(null)
   const [actionLog, setActionLog] = useState<string[]>([])
   const actionLogBottomRef = useRef<HTMLLIElement>(null)
+  // Set to true in handleDiscard when an NPC claims (Pung/Kong) and immediately discards,
+  // so the useEffect knows no draw preceded that discard and should omit the draw log entry.
+  const skipNpcDrawBeforeDiscard = useRef(false)
   const matchRef = useRef(match)
   matchRef.current = match
   const [eastHand, southHand, westHand, northHand] = match.hands
@@ -971,8 +974,15 @@ export function GameBoard() {
     if (!match.lastAction) return
     if (match.lastAction.kind === 'discard' && match.lastAction.playerIndex === 0) return
     if (match.lastAction.kind === 'discard' && match.lastAction.playerIndex !== 0) {
-      const drawEntry = formatAction({ kind: 'draw', playerIndex: match.lastAction.playerIndex })
-      setActionLog((prev) => [...prev, drawEntry, formatAction(match.lastAction!)])
+      if (skipNpcDrawBeforeDiscard.current) {
+        // Post-claim discard (Pung/Kong): the NPC claimed, not drew — no draw entry
+        skipNpcDrawBeforeDiscard.current = false
+        setActionLog((prev) => [...prev, formatAction(match.lastAction!)])
+      } else {
+        // Regular NPC turn: draw preceded the discard
+        const drawEntry = formatAction({ kind: 'draw', playerIndex: match.lastAction.playerIndex })
+        setActionLog((prev) => [...prev, drawEntry, formatAction(match.lastAction!)])
+      }
     } else if (match.lastAction.kind === 'kong' && match.lastAction.playerIndex === 0) {
       // Human Kong (claimed, concealed, or promoted) is always followed by a replacement draw
       const drawEntry = formatAction({ kind: 'draw', playerIndex: 0 })
@@ -1016,7 +1026,10 @@ export function GameBoard() {
 
     // Compute post-discard state synchronously (NPC claims on the human discard are instant)
     let post = discardTile(match, selectedIndex)
-    setActionLog((prev) => [...prev, formatAction(post.lastAction!)])
+    // Capture the text value immediately — the `post` variable is reassigned below for NPC claims,
+    // so a closure over `post.lastAction` would log the wrong (NPC's) entry.
+    const humanDiscardEntry = formatAction(post.lastAction!)
+    setActionLog((prev) => [...prev, humanDiscardEntry])
     let nextQueue: number[] | null = carryQueue
 
     for (const npcIdx of [1, 2, 3] as const) {
@@ -1031,6 +1044,7 @@ export function GameBoard() {
         if (npcCanClaimKong(post, npcIdx)) {
           setActionLog((prev) => [...prev, formatAction({ kind: 'kong', playerIndex: npcIdx })])
           post = npcClaimKong(post, npcIdx)
+          skipNpcDrawBeforeDiscard.current = true
           const remaining = ([1, 2, 3] as const).filter((n) => n > npcIdx)
           if (post.status !== 'playing') {
             nextQueue = null
@@ -1056,6 +1070,7 @@ export function GameBoard() {
         if (npcCanClaimPung(post, npcIdx)) {
           setActionLog((prev) => [...prev, formatAction({ kind: 'pung', playerIndex: npcIdx })])
           post = npcClaimPung(post, npcIdx)
+          skipNpcDrawBeforeDiscard.current = true
           const remaining = ([1, 2, 3] as const).filter((n) => n > npcIdx)
           if (post.status !== 'playing') {
             nextQueue = null
