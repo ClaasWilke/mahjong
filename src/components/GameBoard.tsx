@@ -570,8 +570,8 @@ export function GameBoard() {
         { type: 'dragon', dragon: 'red' },
       ] as Match['hands'][0]
       const npcPungHumanHand = [
-        npcPungTile,
         { type: 'suit', suit: 'bamboo', value: 1 },
+        npcPungTile, // circles-7 at index 1 — "tile 1" in E2E steps triggers NPC Pung/Kong
         { type: 'suit', suit: 'bamboo', value: 3 },
         { type: 'suit', suit: 'bamboo', value: 5 },
         { type: 'suit', suit: 'bamboo', value: 7 },
@@ -589,6 +589,31 @@ export function GameBoard() {
         setMatch((current) => ({
           ...current,
           hands: [npcPungHumanHand, npcPungNpc1Hand, current.hands[2], current.hands[3]],
+          lastDiscardPlayerIndex: null,
+          pendingClaim: null,
+          humanMustDiscard: true,
+        }))
+      }
+      // NPC Kong on human discard: NPC 1 has 3×circles-7; human has circles-7 at index 0.
+      const npcKongNpc1Hand = [
+        { type: 'suit', suit: 'circles', value: 7 },
+        { type: 'suit', suit: 'circles', value: 7 },
+        { type: 'suit', suit: 'circles', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 3 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 5 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 7 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'bamboo', value: 9 },
+        { type: 'dragon', dragon: 'green' },
+      ] as Match['hands'][0]
+      w.__devSetNpcKongOnDiscard = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [npcPungHumanHand, npcKongNpc1Hand, current.hands[2], current.hands[3]],
           lastDiscardPlayerIndex: null,
           pendingClaim: null,
           humanMustDiscard: true,
@@ -774,6 +799,7 @@ export function GameBoard() {
         delete w.__devSetPendingPungAndChow
         delete w.__devSetNpcMahjongOnDiscard
         delete w.__devSetNpcPungOnDiscard
+        delete w.__devSetNpcKongOnDiscard
         delete w.__devSetNpcDeclaredPung
         delete w.__devSetPendingKong
         delete w.__devSetConcealedKong
@@ -872,6 +898,7 @@ export function GameBoard() {
     if (nextQueue !== null) {
       for (const npcIdx of [1, 2, 3] as const) {
         if (npcCanClaimKong(post, npcIdx)) {
+          setActionLog((prev) => [...prev, formatAction({ kind: 'kong', playerIndex: npcIdx })])
           post = npcClaimKong(post, npcIdx)
           const remaining = ([1, 2, 3] as const).filter((n) => n > npcIdx)
           if (post.status !== 'playing') {
@@ -896,6 +923,7 @@ export function GameBoard() {
     if (nextQueue !== null) {
       for (const npcIdx of [1, 2, 3] as const) {
         if (npcCanClaimPung(post, npcIdx)) {
+          setActionLog((prev) => [...prev, formatAction({ kind: 'pung', playerIndex: npcIdx })])
           post = npcClaimPung(post, npcIdx)
           const remaining = ([1, 2, 3] as const).filter((n) => n > npcIdx)
           if (post.status !== 'playing') {
