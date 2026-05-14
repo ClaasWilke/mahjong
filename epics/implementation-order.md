@@ -119,7 +119,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 65. Fix: NPC draw actions do not appear in the action log
 - [x] 67. Fix: after claiming a Kong on a discard, the replacement tile drawn from the dead wall is not highlighted and the draw is missing from the action log
 - [x] 70. Fix: action log shows wrong entries when an NPC claims a Pung on the human's discard — human's discard entry is corrupted, and a spurious NPC draw entry appears before the NPC's post-claim discard
-- [~] 69. Fix: after the wall is exhausted and the game ends in a draw, the screen clears to blank instead of staying on the draw banner — closed: cannot reproduce; reopen with browser console log if it reappears
+- [x] 69. Fix: after the wall is exhausted and the game ends in a draw, the screen clears to blank instead of staying on the draw banner — closed: cannot reproduce; reopen with browser console log if it reappears
 
 ### Epic 12 — Help & Rules
 

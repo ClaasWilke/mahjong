@@ -906,6 +906,47 @@ export function GameBoard() {
           winner: null,
         }))
       }
+      w.__devSetHumanReadyToDraw = () => {
+        const drawHand = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
+          type: 'suit' as const,
+          suit: 'bamboo' as const,
+          value: v,
+        }))
+        drawHand.push(
+          ...([1, 2, 3, 4] as const).map((v) => ({
+            type: 'suit' as const,
+            suit: 'circles' as const,
+            value: v,
+          }))
+        )
+        setMatch((current) => ({
+          ...current,
+          hands: [drawHand as Match['hands'][0], ...safeNpcHands] as Match['hands'],
+          discardPiles: [[], [], [], []],
+          declaredSets: [[], [], [], []],
+          pendingClaim: null,
+          humanMustDiscard: false,
+          status: 'playing',
+          winner: null,
+        }))
+      }
+      w.__devNullNextDrawPosition = () => {
+        setMatch((current) => {
+          const { nextDrawIndex, wall } = current
+          const sideIdx = Math.floor(nextDrawIndex / 34)
+          const stackIdx = Math.floor((nextDrawIndex % 34) / 2)
+          const isTop = nextDrawIndex % 2 === 0
+          const newWall = wall.map((side, s) =>
+            s !== sideIdx
+              ? side
+              : side.map((st, i) => {
+                  if (i !== stackIdx) return st
+                  return isTop ? { top: null, bottom: st.bottom } : { top: st.top, bottom: null }
+                })
+          ) as typeof wall
+          return { ...current, wall: newWall }
+        })
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -926,6 +967,8 @@ export function GameBoard() {
         delete w.__devSetPendingKong
         delete w.__devSetConcealedKong
         delete w.__devSetPromotedKong
+        delete w.__devNullNextDrawPosition
+        delete w.__devSetHumanReadyToDraw
       }
     }
   }, [])

@@ -429,7 +429,7 @@ export function drawTile(match: Match): { match: Match; drawnTile: Tile | null }
 
   const stack = wall[sideIdx][stackIdx]
   const drawnTile = isTop ? stack.top : stack.bottom
-  if (!drawnTile) throw new Error(`No tile at draw index ${nextDrawIndex}`)
+  if (!drawnTile) return { match: { ...match, status: 'draw' }, drawnTile: null }
 
   const newStack: WallStateStack = isTop
     ? { top: null, bottom: stack.bottom }
@@ -533,7 +533,7 @@ export function npcTurn(match: Match, playerIndex: number): Match {
 
   const stack = wall[sideIdx][stackIdx]
   const drawnTile = isTop ? stack.top : stack.bottom
-  if (!drawnTile) throw new Error(`No tile at draw index ${nextDrawIndex}`)
+  if (!drawnTile) return { ...match, status: 'draw' }
 
   const newStack: WallStateStack = isTop
     ? { top: null, bottom: stack.bottom }
