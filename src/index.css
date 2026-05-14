@@ -25,7 +25,8 @@ body {
 
 .board-middle {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto auto auto;
+  justify-content: center;
   align-items: center;
   gap: 4px;
   width: 100%;

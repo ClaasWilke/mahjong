@@ -108,5 +108,5 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 53. Fix: declared Pungs of left and right NPC players are displayed vertically, not horizontally
 - [x] 54. Fix: after promoting a Pung to a Kong, the replacement tile drawn from the wall is correctly highlighted
 - [x] 55. Fix: the highlight on the last NPC-discarded tile clears when the human player draws a new tile
-- [ ] 57. Improvement: move left and right NPC player areas closer to the board to tighten the layout
+- [x] 57. Improvement: move left and right NPC player areas closer to the board to tighten the layout
 - [ ] 58. Improvement: replace the single action line with a scrollable action log displayed to the right of the board
