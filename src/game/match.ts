@@ -533,6 +533,90 @@ export function npcTurn(match: Match, playerIndex: number): Match {
     }
   }
 
+  // NPC declares a Concealed Kong when holding four identical tiles
+  const kongTile = hand.find((tile) => hand.filter((t) => tilesMatch(t, tile)).length >= 4)
+  if (kongTile) {
+    let removed = 0
+    const handAfterKong = hand.filter((t) => {
+      if (removed < 4 && tilesMatch(t, kongTile)) {
+        removed++
+        return false
+      }
+      return true
+    })
+
+    const newDeclaredSets = [...match.declaredSets] as [
+      DeclaredSet[],
+      DeclaredSet[],
+      DeclaredSet[],
+      DeclaredSet[],
+    ]
+    newDeclaredSets[playerIndex] = [
+      ...match.declaredSets[playerIndex],
+      { tiles: [kongTile, kongTile, kongTile, kongTile], concealed: true },
+    ]
+
+    const rep = drawFromWallEnd({ ...match, wall: newWall })
+    const handWithReplacement = [...handAfterKong, rep.tile]
+
+    const newKongCount = declaredKongCount(newDeclaredSets[playerIndex])
+    const allTiles = [
+      ...handWithReplacement,
+      ...newDeclaredSets[playerIndex].flatMap((s) => s.tiles),
+    ]
+    if (allTiles.length === 14 + newKongCount && isWinningHand(allTiles, newKongCount)) {
+      const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+      newHands[playerIndex] = handWithReplacement
+      return {
+        ...match,
+        hands: newHands,
+        wall: rep.wall,
+        nextDrawIndex: (nextDrawIndex + 1) % 136,
+        nextReplacementIndex: rep.nextReplacementIndex,
+        declaredSets: newDeclaredSets,
+        status: 'win',
+        winner: playerIndex,
+        pendingClaim: null,
+        lastDiscardPlayerIndex: null,
+        lastAction: { kind: 'mahjong', playerIndex },
+      }
+    }
+
+    const kongDiscardIdx = Math.floor(Math.random() * handWithReplacement.length)
+    const kongDiscardedTile = handWithReplacement[kongDiscardIdx]
+    const kongFinalHand = handWithReplacement.filter((_, i) => i !== kongDiscardIdx)
+
+    const kongNewHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+    kongNewHands[playerIndex] = kongFinalHand
+
+    const kongNewDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+    kongNewDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], kongDiscardedTile]
+
+    const kongNewStatus = remainingWallTiles(rep.wall).length === 0 ? 'draw' : match.status
+
+    return {
+      ...match,
+      hands: kongNewHands,
+      wall: rep.wall,
+      nextDrawIndex: (nextDrawIndex + 1) % 136,
+      nextReplacementIndex: rep.nextReplacementIndex,
+      discardPiles: kongNewDiscardPiles,
+      declaredSets: newDeclaredSets,
+      status: kongNewStatus,
+      winner: null,
+      pendingClaim:
+        kongNewStatus === 'playing'
+          ? {
+              npcPlayerIndex: playerIndex,
+              tile: kongDiscardedTile,
+              remainingNpcTurns: [1, 2, 3].filter((n) => n > playerIndex),
+            }
+          : null,
+      lastDiscardPlayerIndex: playerIndex,
+      lastAction: { kind: 'discard', playerIndex, tile: kongDiscardedTile },
+    }
+  }
+
   const discardIdx = Math.floor(Math.random() * hand.length)
   const discardedTile = hand[discardIdx]
   const finalHand = hand.filter((_, i) => i !== discardIdx)
