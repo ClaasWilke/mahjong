@@ -919,7 +919,11 @@ export function GameBoard() {
   }, [pendingNpcTurns])
 
   useEffect(() => {
-    if (match.lastAction) {
+    // Human discards are logged explicitly in handleDiscard() to survive NPC claim overrides
+    if (
+      match.lastAction &&
+      !(match.lastAction.kind === 'discard' && match.lastAction.playerIndex === 0)
+    ) {
       setActionLog((prev) => [...prev, formatAction(match.lastAction!)])
     }
   }, [match.lastAction])
@@ -958,6 +962,7 @@ export function GameBoard() {
 
     // Compute post-discard state synchronously (NPC claims on the human discard are instant)
     let post = discardTile(match, selectedIndex)
+    setActionLog((prev) => [...prev, formatAction(post.lastAction!)])
     let nextQueue: number[] | null = carryQueue
 
     for (const npcIdx of [1, 2, 3] as const) {

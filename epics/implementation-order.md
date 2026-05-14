@@ -114,6 +114,6 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 57. Improvement: move left and right NPC player areas closer to the board to tighten the layout
 - [x] 58. Improvement: replace the single action line with a scrollable action log displayed to the right of the board
 - [x] 61. Fix: NPC claim actions (Pung, Chow, Kong, Mahjong) do not appear in the action log
-- [ ] 63. Fix: the human player's discard after claiming a Pung does not appear in the action log
+- [x] 63. Fix: the human player's discard after claiming a Pung does not appear in the action log
 - [ ] 65. Fix: NPC draw actions do not appear in the action log
 - [ ] 67. Fix: after claiming a Kong on a discard, the replacement tile drawn from the dead wall is not highlighted and the draw is missing from the action log

@@ -37,3 +37,18 @@ Feature: Scrollable action log
     And I click on tile 1 in the human player's area
     And I click the Discard button
     Then the action log has at least 5 entries
+
+  # Story 63: human discard after a Pung/Chow claim must appear in the action log
+  Scenario: After the human claims a Pung and discards, the discard appears in the action log
+    Given the game is set up for a human Pung claim on the last NPC's discard via the test hook
+    When I click the Pung button
+    And I click on tile 1 in the human player's area
+    And I click the Discard button
+    Then the action log contains "You discarded"
+
+  Scenario: After the human claims a Chow and discards, the discard appears in the action log
+    Given the game is set up for a human Chow claim on the last NPC's discard via the test hook
+    When I click the Chow button
+    And I click on tile 1 in the human player's area
+    And I click the Discard button
+    Then the action log contains "You discarded"
