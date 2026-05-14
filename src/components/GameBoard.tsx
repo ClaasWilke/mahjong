@@ -973,6 +973,10 @@ export function GameBoard() {
     if (match.lastAction.kind === 'discard' && match.lastAction.playerIndex !== 0) {
       const drawEntry = formatAction({ kind: 'draw', playerIndex: match.lastAction.playerIndex })
       setActionLog((prev) => [...prev, drawEntry, formatAction(match.lastAction!)])
+    } else if (match.lastAction.kind === 'kong' && match.lastAction.playerIndex === 0) {
+      // Human Kong (claimed, concealed, or promoted) is always followed by a replacement draw
+      const drawEntry = formatAction({ kind: 'draw', playerIndex: 0 })
+      setActionLog((prev) => [...prev, formatAction(match.lastAction!), drawEntry])
     } else {
       setActionLog((prev) => [...prev, formatAction(match.lastAction!)])
     }
@@ -1082,7 +1086,24 @@ export function GameBoard() {
   function handleClaimKong() {
     const remaining = match.pendingClaim?.remainingNpcTurns ?? []
     setNpcQueue(remaining.length > 0 ? remaining : null)
-    setMatch((current) => claimKong(current))
+    const oldHand = match.hands[0]
+    setMatch((current) => {
+      const next = claimKong(current)
+      const newHand = next.hands[0]
+      const oldCopy = [...oldHand]
+      let replacementIdx = newHand.length - 1
+      for (let i = 0; i < newHand.length; i++) {
+        const tileJson = JSON.stringify(newHand[i])
+        const oldIdx = oldCopy.findIndex((t) => JSON.stringify(t) === tileJson)
+        if (oldIdx === -1) {
+          replacementIdx = i
+          break
+        }
+        oldCopy.splice(oldIdx, 1)
+      }
+      setDrawnTileIndex(replacementIdx)
+      return next
+    })
     setSelectedIndex(null)
   }
 
