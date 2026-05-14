@@ -20,3 +20,4 @@ Visual cues that help the player stay oriented: who is who, whose turn it is, an
 - As a player, I want **NPC claim actions** (Pung, Chow, Kong, Mahjong) to appear in the action log, so I can follow what the NPCs are doing without missing their claim moves.
 - As a player, I want every human discard to appear in the action log — **including discards that follow a Pung claim** — so the log is a complete record of all moves.
 - As a player, I want **NPC draw actions to appear in the action log** so I can follow the full sequence of NPC turns, not just their discards.
+- As a player, I want the **replacement tile drawn from the dead wall after claiming a Kong on a discard** to be highlighted and logged in the action log, so that I can identify the newly drawn tile and see the complete sequence of events.
