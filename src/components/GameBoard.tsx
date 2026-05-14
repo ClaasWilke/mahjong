@@ -17,6 +17,7 @@ import {
   claimPung,
   canClaimChow,
   claimChow,
+  findChowSequences,
   canClaimMahjong,
   claimMahjong,
   skipClaim,
@@ -214,6 +215,10 @@ function tileName(tile: Tile): string {
   return `${tile.dragon.charAt(0).toUpperCase()}${tile.dragon.slice(1)} Dragon`
 }
 
+function chowSequenceLabel(sequence: Tile[]): string {
+  return sequence.map((t) => (t.type === 'suit' ? String(t.value) : tileName(t))).join('·')
+}
+
 const PLAYER_NAMES = ['You', 'NPC1', 'NPC2', 'NPC3']
 
 function formatAction(action: LastAction): string {
@@ -270,7 +275,8 @@ export function GameBoard() {
   const hasPendingPung = !hasPendingMahjong && canClaimPung(match)
   const hasConcealedKong = !isOver && canDeclareConcealedKong(match)
   const hasPromotedKong = !isOver && canDeclarePromotedKong(match)
-  const hasPendingChow = !hasPendingMahjong && !canClaimPung(match) && canClaimChow(match)
+  const chowSequences = !hasPendingMahjong && !canClaimPung(match) ? findChowSequences(match) : []
+  const hasPendingChow = chowSequences.length > 0
   const canMahjong = !isOver && (canDeclareWin(match) || hasPendingMahjong)
   const canDraw =
     !isOver &&
@@ -393,6 +399,46 @@ export function GameBoard() {
           pendingClaim: {
             npcPlayerIndex: 3,
             tile: chowTile,
+            remainingNpcTurns: [],
+          },
+          humanMustDiscard: false,
+        }))
+      }
+      // Multi-sequence Chow: North discards characters-4; hand has m3, m5, m6
+      // → two valid sequences: m3-m4-m5 and m4-m5-m6
+      const multiChowTile = {
+        type: 'suit',
+        suit: 'characters',
+        value: 4,
+      } as Match['hands'][0][0]
+      const multiChowHand = [
+        { type: 'suit', suit: 'characters', value: 3 },
+        { type: 'suit', suit: 'characters', value: 5 },
+        { type: 'suit', suit: 'characters', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 1 },
+        { type: 'suit', suit: 'bamboo', value: 2 },
+        { type: 'suit', suit: 'bamboo', value: 4 },
+        { type: 'suit', suit: 'bamboo', value: 6 },
+        { type: 'suit', suit: 'bamboo', value: 8 },
+        { type: 'suit', suit: 'circles', value: 1 },
+        { type: 'suit', suit: 'circles', value: 3 },
+        { type: 'dragon', dragon: 'green' },
+        { type: 'dragon', dragon: 'red' },
+        { type: 'wind', wind: 'east' },
+      ] as Match['hands'][0]
+      w.__devSetPendingMultiChow = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [multiChowHand, current.hands[1], current.hands[2], current.hands[3]],
+          discardPiles: [
+            current.discardPiles[0],
+            current.discardPiles[1],
+            current.discardPiles[2],
+            [...current.discardPiles[3], multiChowTile],
+          ],
+          pendingClaim: {
+            npcPlayerIndex: 3,
+            tile: multiChowTile,
             remainingNpcTurns: [],
           },
           humanMustDiscard: false,
@@ -864,6 +910,7 @@ export function GameBoard() {
         delete w.__devSetNpcWin
         delete w.__devSetPendingPung
         delete w.__devSetPendingChow
+        delete w.__devSetPendingMultiChow
         delete w.__devSetPendingMahjongDiscard
         delete w.__devSetPendingPungAndMahjong
         delete w.__devSetPendingPungAndChow
@@ -1070,10 +1117,10 @@ export function GameBoard() {
     setSelectedIndex(null)
   }
 
-  function handleClaimChow() {
+  function handleClaimChow(sequenceIndex: number) {
     const remaining = match.pendingClaim?.remainingNpcTurns ?? []
     setNpcQueue(remaining.length > 0 ? remaining : null)
-    setMatch((current) => claimChow(current))
+    setMatch((current) => claimChow(current, sequenceIndex))
     setSelectedIndex(null)
   }
 
@@ -1297,15 +1344,17 @@ export function GameBoard() {
                 Pung
               </button>
             )}
-            {hasPendingChow && (
+            {chowSequences.map((seq, idx) => (
               <button
+                key={idx}
                 data-testid="btn-chow"
+                data-sequence-index={idx}
                 className="btn-action btn-chow"
-                onClick={handleClaimChow}
+                onClick={() => handleClaimChow(idx)}
               >
-                Chow
+                {chowSequences.length > 1 ? `Chow ${chowSequenceLabel(seq)}` : 'Chow'}
               </button>
-            )}
+            ))}
             {(hasPendingKong || hasPendingPung || hasPendingChow || hasPendingMahjong) && (
               <button data-testid="btn-skip" className="btn-action" onClick={handleSkipClaim}>
                 Skip

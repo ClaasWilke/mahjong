@@ -346,11 +346,11 @@ export function canClaimChow(match: Match): boolean {
   return findChowSequences(match).length > 0
 }
 
-export function claimChow(match: Match): Match {
+export function claimChow(match: Match, sequenceIndex = 0): Match {
   const sequences = findChowSequences(match)
   if (sequences.length === 0 || !match.pendingClaim) return match
   const { npcPlayerIndex, tile } = match.pendingClaim
-  const sequence = sequences[0]
+  const sequence = sequences[Math.min(sequenceIndex, sequences.length - 1)]
   const toRemove = sequence.filter((t) => !tilesMatch(t, tile))
   const hand = [...match.hands[0]]
   for (const t of toRemove) {

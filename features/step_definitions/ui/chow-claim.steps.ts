@@ -18,7 +18,7 @@ Then('I see the Chow button', async function (this: E2EWorld) {
 })
 
 When('I click the Chow button', async function (this: E2EWorld) {
-  await this.page.locator('[data-testid="btn-chow"]').click()
+  await this.page.locator('[data-testid="btn-chow"]').first().click()
 })
 
 Then('the Chow button is not visible', async function (this: E2EWorld) {
