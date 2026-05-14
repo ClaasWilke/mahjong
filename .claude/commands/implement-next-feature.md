@@ -21,6 +21,8 @@ After the user approves the feature files:
 - Fill in the step definitions so all new scenarios pass.
 - Run `npm test` (and `npm run test:e2e` if UI steps were added) and confirm all scenarios are green before finishing.
 - Fix any failures before moving on.
+- If you notice a flake test, check the `epics/flaky_tests.md` if the test is already mentioned there. Else add a bullet
+  point for the test, thus it can be found when working on flaky tests especially in a session later on.
 
 ### 4. Mark the story as done
 In `epics/implementation-order.md`, change the story's checkbox from `- [ ]` to `- [x]`.
@@ -36,3 +38,7 @@ Provide a short summary:
 - Once the user has manually tested and approved the changes, commit them using an explanatory commit message. The first 
   column should follow the Sceme `<EepicNo-SstoryNo> Short summary` whereas `epicNo` is the number of the epic the user 
   story belongs to and `storyNo` is the story number.
+
+### 7. Refactoring
+- If you finished the last user story of an epic, ask the user if he wants to investigate flaky tests. 
+- If the user confirms, run the `/fix-flaky-tests` command.
