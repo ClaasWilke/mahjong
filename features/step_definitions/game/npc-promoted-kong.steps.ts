@@ -35,6 +35,18 @@ Given(
 )
 
 Given(
+  'NPC {string} has a declared Chow of {string}',
+  function (this: NpcPromotedKongWorld, name: string, notation: string) {
+    const idx = NPC_INDEX[name]
+    const tiles: Tile[] = notation.trim().split(/\s+/).map(parseTile)
+    const chow: DeclaredSet = { tiles }
+    const newDeclaredSets = [...this.match.declaredSets] as Match['declaredSets']
+    newDeclaredSets[idx] = [...this.match.declaredSets[idx], chow]
+    this.match = { ...this.match, declaredSets: newDeclaredSets }
+  }
+)
+
+Given(
   'NPC {string} holds these tiles: {string}',
   function (this: NpcPromotedKongWorld, name: string, notation: string) {
     const idx = NPC_INDEX[name]

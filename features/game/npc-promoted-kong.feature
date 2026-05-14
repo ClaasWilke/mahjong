@@ -47,3 +47,12 @@ Feature: NPC Promoted Kong
     And I note the current tile count in the wall
     When NPC "South" takes a turn
     Then the wall has 2 fewer tiles than noted
+
+  # Story 50: a declared Chow must not be promotable to a Kong
+
+  Scenario: NPC does not promote a declared Chow to a Kong when drawing a tile matching a Chow tile
+    Given NPC "South" has a declared Chow of "b1 b2 b3"
+    And NPC "South" holds these tiles: "b2 b3 b4 b5 b6 b7 b8 b9 c1 c2"
+    And the next wall tile is "b1"
+    When NPC "South" takes a turn
+    Then NPC "South" has 1 declared set of 3 tiles

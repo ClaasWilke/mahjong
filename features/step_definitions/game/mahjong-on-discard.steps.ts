@@ -34,6 +34,17 @@ Given(
 )
 
 Given(
+  'the human player has a declared Chow of {string}',
+  function (this: MahjongOnDiscardWorld, notation: string) {
+    const tiles = notation.trim().split(/\s+/).map(parseTile)
+    const chow: DeclaredSet = { tiles }
+    const newDeclaredSets = [...this.match.declaredSets] as Match['declaredSets']
+    newDeclaredSets[0] = [...this.match.declaredSets[0], chow]
+    this.match = { ...this.match, declaredSets: newDeclaredSets }
+  }
+)
+
+Given(
   'the human player has a declared concealed Kong of {string}',
   function (this: MahjongOnDiscardWorld, tileCode: string) {
     const tile = parseTile(tileCode)

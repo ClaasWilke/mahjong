@@ -239,7 +239,10 @@ export function canDeclarePromotedKong(match: Match): boolean {
   const nSets = match.declaredSets[0].length
   if (hand.length !== 14 - 3 * nSets) return false
   return match.declaredSets[0].some(
-    (set) => set.tiles.length === 3 && hand.some((t) => tilesMatch(t, set.tiles[0]))
+    (set) =>
+      set.tiles.length === 3 &&
+      set.tiles.every((t) => tilesMatch(t, set.tiles[0])) &&
+      hand.some((t) => tilesMatch(t, set.tiles[0]))
   )
 }
 
@@ -247,7 +250,10 @@ export function declarePromotedKong(match: Match): Match {
   if (!canDeclarePromotedKong(match)) return match
   const hand = match.hands[0]
   const pungSetIndex = match.declaredSets[0].findIndex(
-    (set) => set.tiles.length === 3 && hand.some((t) => tilesMatch(t, set.tiles[0]))
+    (set) =>
+      set.tiles.length === 3 &&
+      set.tiles.every((t) => tilesMatch(t, set.tiles[0])) &&
+      hand.some((t) => tilesMatch(t, set.tiles[0]))
   )
   const pungTile = match.declaredSets[0][pungSetIndex].tiles[0]
 

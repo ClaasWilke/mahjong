@@ -56,3 +56,16 @@ Feature: Promoted Kong
     And the human player's hand is "b1 b2 b3 b4 b5 b6 b7 b8 b9 c1 c2"
     When the human player declares a Promoted Kong
     Then the declared Kong is not marked as concealed
+
+  # Story 50: a declared Chow must not be promotable to a Kong
+
+  Scenario: Human cannot declare a Promoted Kong when the matching declared set is a Chow, not a Pung
+    Given the human player has a declared Chow of "b1 b2 b3"
+    And the human player's hand is "b1 b2 b3 b4 b5 b6 b7 b8 b9 c1 c2"
+    Then the human player cannot declare a Promoted Kong
+
+  Scenario: Human can declare a Promoted Kong for a Pung when a Chow with a matching tile is also declared
+    Given the human player has a declared Pung of "b4"
+    And the human player has a declared Chow of "b1 b2 b3"
+    And the human player's hand is "b1 b4 b5 b6 b7 b8 b9 c1"
+    Then the human player can declare a Promoted Kong
