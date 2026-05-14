@@ -52,3 +52,16 @@ Feature: Scrollable action log
     And I click on tile 1 in the human player's area
     And I click the Discard button
     Then the action log contains "You discarded"
+
+  # Story 65: NPC draw actions appear in the action log
+  Scenario: After an NPC takes a turn, the action log shows an NPC draw entry
+    And the game is set up for safe discards via the test hook
+    When I click on tile 1 in the human player's area
+    And I click the Discard button
+    Then the action log contains "NPC1 drew a tile"
+
+  Scenario: The NPC draw entry appears before the NPC discard entry in the log
+    And the game is set up for safe discards via the test hook
+    When I click on tile 1 in the human player's area
+    And I click the Discard button
+    Then in the action log "NPC1 drew a tile" appears before "NPC1 discarded"

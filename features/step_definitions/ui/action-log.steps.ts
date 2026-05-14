@@ -40,3 +40,21 @@ Then(
     )
   }
 )
+
+Then(
+  'in the action log {string} appears before {string}',
+  async function (this: E2EWorld, first: string, second: string) {
+    await this.page.waitForFunction(
+      ([a, b]) => {
+        const entries = Array.from(
+          document.querySelectorAll('[data-testid="action-log"] [data-testid="action-log-entry"]')
+        ).map((el) => el.textContent?.trim() ?? '')
+        const idxA = entries.findIndex((t) => t.includes(a))
+        const idxB = entries.findIndex((t) => t.includes(b))
+        return idxA !== -1 && idxB !== -1 && idxA < idxB
+      },
+      [first, second] as [string, string],
+      { timeout: 10000 }
+    )
+  }
+)

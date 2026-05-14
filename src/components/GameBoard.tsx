@@ -966,11 +966,14 @@ export function GameBoard() {
   }, [pendingNpcTurns])
 
   useEffect(() => {
-    // Human discards are logged explicitly in handleDiscard() to survive NPC claim overrides
-    if (
-      match.lastAction &&
-      !(match.lastAction.kind === 'discard' && match.lastAction.playerIndex === 0)
-    ) {
+    // Human discards are logged explicitly in handleDiscard() to survive NPC claim overrides.
+    // NPC discards from npcTurn() are always preceded by a draw, so we log the draw first.
+    if (!match.lastAction) return
+    if (match.lastAction.kind === 'discard' && match.lastAction.playerIndex === 0) return
+    if (match.lastAction.kind === 'discard' && match.lastAction.playerIndex !== 0) {
+      const drawEntry = formatAction({ kind: 'draw', playerIndex: match.lastAction.playerIndex })
+      setActionLog((prev) => [...prev, drawEntry, formatAction(match.lastAction!)])
+    } else {
       setActionLog((prev) => [...prev, formatAction(match.lastAction!)])
     }
   }, [match.lastAction])
