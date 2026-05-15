@@ -32,3 +32,18 @@ Feature: Remaining tile count
     Given the game page loads with a slow deal animation
     When the dealing advances to step 20
     Then I see the remaining tile count as 116
+
+  # Story 79: Tooltip on the tile count showing "N tiles remaining on the wall"
+
+  Scenario: Tile count shows a tooltip with the number of remaining wall tiles
+    Given I open the game
+    Then the tile count shows the tooltip "83 tiles remaining on the wall"
+
+  Scenario: Tooltip updates after tiles are drawn
+    Given I open the game
+    And the game is set up for safe discards via the test hook
+    When I click on tile 1 in the human player's area
+    And I click the Discard button
+    And I skip any pending claims
+    And I click the Draw button
+    Then the tile count shows the tooltip "79 tiles remaining on the wall"

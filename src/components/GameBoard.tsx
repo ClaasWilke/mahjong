@@ -171,7 +171,11 @@ function DiscardCenter({ discardPiles, tileCount, lastDiscardPlayerIndex }: Disc
           ))}
         </div>
         <div className="discard-gap">
-          <span data-testid="tile-count" className="tile-count">
+          <span
+            data-testid="tile-count"
+            className="tile-count"
+            title={`${tileCount} tiles remaining on the wall`}
+          >
             {tileCount}
           </span>
         </div>
