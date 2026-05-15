@@ -184,3 +184,37 @@ export function isWinningHand(hand: Tile[], kongCount = 0): boolean {
 
   return false
 }
+
+// Checks whether `inHand` tiles (already including the drawn or claimed tile)
+// complete a winning hand given that `declaredCount` sets have already been
+// locked in declared sets. Each locked set accounts for one meld, so only
+// (4 - declaredCount) more melds + 1 pair must be found from `inHand`.
+//
+// Use this instead of isWinningHand when the caller has separate declared-set
+// tile arrays: passing declared-set tiles to isWinningHand lets the backtracker
+// freely re-decompose them, which can produce false positives (e.g. declared
+// Pung tiles being split into sequences that make an otherwise invalid hand
+// appear complete).
+export function canWinWithHand(inHand: Tile[], declaredCount: number): boolean {
+  const meldsNeeded = 4 - declaredCount
+  if (meldsNeeded < 0 || meldsNeeded > 4) return false
+  // In-hand size must be exactly 3*meldsNeeded + 2 (the remaining melds + the pair).
+  // This equals 14 - 3*declaredCount regardless of whether any declared set is a Kong,
+  // because each declared set (Pung, Chow, or Kong) nets the same −3 tiles from hand:
+  // Kongs use 4 tiles but the replacement draw adds 1 back.
+  const expected = 3 * meldsNeeded + 2
+  if (inHand.length !== expected) return false
+  if (meldsNeeded === 0) {
+    // Only a pair remains — just check the two tiles match.
+    return inHand.length === 2 && tilesEqual(inHand[0], inHand[1])
+  }
+  const sorted = sortHand([...inHand])
+  for (let i = 0; i < sorted.length - 1; i++) {
+    if (i > 0 && tilesEqual(sorted[i], sorted[i - 1])) continue
+    if (tilesEqual(sorted[i], sorted[i + 1])) {
+      const remaining = [...sorted.slice(0, i), ...sorted.slice(i + 2)]
+      if (canFormMelds(remaining, new Array(remaining.length).fill(false), 0)) return true
+    }
+  }
+  return false
+}

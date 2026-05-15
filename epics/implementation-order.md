@@ -50,7 +50,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 21. Implement claim priority: Mahjong > Pung/Kong > Chow
 - [x] 22. NPCs claim discards when it benefits their hand
 - [x] 42. Fix: recognize a winning hand when claiming a Pung or Chow completes the hand
-- [ ] 85. Fix: the app incorrectly offers a Mahjong claim on a discard that does not complete a winning hand (repro: declared Pung of Bamboo 6, declared Pung of Bamboo 3, concealed Pung of Bamboo 4, concealed pair of Bamboo 5, concealed pair of Bamboo 8 — app wrongly allows claiming Bamboo 2 for Mahjong)
+- [x] 85. Fix: the app incorrectly offers a Mahjong claim on a discard that does not complete a winning hand (repro: declared Pung of Bamboo 6, declared Pung of Bamboo 3, concealed Pung of Bamboo 4, concealed pair of Bamboo 5, concealed pair of Bamboo 8 — app wrongly allows claiming Bamboo 2 for Mahjong)
 - [x] 43. Fix: display NPC declared sets (claimed Pungs) face-up next to their hand
 - [x] 62. Fix: after the human player claims a Pung and discards, the turn incorrectly returns to the human player instead of passing to the NPCs
 - [ ] 86. Fix: the Draw button appears immediately after the human player declines a claim, before all NPCs have taken their turns
