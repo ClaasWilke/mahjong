@@ -76,6 +76,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 27. Losers pay the winner based on the score
 - [x] 28. Maintain a running total score across all matches in a session
 - [x] 83. Fix: concealed Pungs and Kongs in the winning hand are missing from the score breakdown and total
+- [ ] 89. Fix: score breakdown incorrectly counts a concealed Pong when the same tile appears in both a Chow and the pair (repro: Chow Circles 7–9 + Pair Circles 9 are scored as a hidden Pong of Circles 9)
 
 ---
 
@@ -133,6 +134,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 81. Human player can enter their name, stored in the browser
 - [ ] 82. Discard pile for the top player fills right-to-left; right-side player fills bottom-to-top
 - [x] 84. Display an NPC's winning hand grouped by sets (declared sets, then concealed sets/sequences, then pair) so the structure is clear at a glance
+- [ ] 88. Fix: when a left- or right-side NPC player wins, their winning hand sets are displayed horizontally instead of vertically, inconsistent with the rotated side-player layout
 - [ ] 87. Move the NPC difficulty setting from the inline dropdown into an app header menu (NPC → Difficulty)
 
 ### Epic 12 — Help & Rules

@@ -9,3 +9,4 @@ Matches produce a score.
 - As a player, I want losers to pay the winner based on the score.
 - As a player, I want a running total score across all matches of a game session so I know who is winning overall.
 - As a player, I want the score breakdown to include all concealed Pungs and Kongs still in my hand at win time, so that the total score reflects every set I formed and not only the declared (melded) ones.
+- As a player, I want the score breakdown to never report a concealed Pong from tiles that are already committed to a Chow and a pair (repro: Chow Circles 7–9 + Pair Circles 9 share three copies of Circles 9, which the scorer wrongly treats as a hidden Pong), so that the score is always correct.
