@@ -66,6 +66,19 @@ body {
   gap: 1px;
 }
 
+.hand-group {
+  display: flex;
+  gap: 1px;
+}
+
+.player-top .hand-group + .hand-group {
+  margin-left: 6px;
+}
+
+.player-side .hand-group + .hand-group {
+  margin-top: 6px;
+}
+
 .player-top {
   flex-direction: row;
   justify-content: center;

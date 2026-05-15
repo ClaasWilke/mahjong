@@ -130,6 +130,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 80. NPC players are assigned random names at session start
 - [ ] 81. Human player can enter their name, stored in the browser
 - [ ] 82. Discard pile for the top player fills right-to-left; right-side player fills bottom-to-top
+- [x] 84. Display an NPC's winning hand grouped by sets (declared sets, then concealed sets/sequences, then pair) so the structure is clear at a glance
 
 ### Epic 12 — Help & Rules
 

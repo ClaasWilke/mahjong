@@ -34,6 +34,7 @@ import { tileImageSrc, backImageSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
 import { calculateScore, calculatePayments } from '../game/scoring'
 import { sortHand } from '../game/hand'
+import { decomposeWinningHand } from '../game/winning-hand'
 
 // ── Tile image ────────────────────────────────────────────────────────────────
 
@@ -1478,11 +1479,21 @@ export function GameBoard() {
               ))}
             </div>
             <div data-testid="player-npc" className="player-npc player-top">
-              {westHand
-                .slice(0, isDeal ? tilesDealtByStep(2, dealingIndex) : westHand.length)
-                .map((tile, i) => (
-                  <TileImg key={i} tile={tile} faceUp={npcWinner === 2} orientation="s" />
-                ))}
+              {npcWinner === 2
+                ? (decomposeWinningHand(westHand) ?? { melds: [], pair: [] }).melds
+                    .concat([(decomposeWinningHand(westHand) ?? { melds: [], pair: [] }).pair])
+                    .map((group, g) => (
+                      <div key={g} data-testid="hand-group" className="hand-group">
+                        {group.map((tile, i) => (
+                          <TileImg key={i} tile={tile} faceUp={true} orientation="s" />
+                        ))}
+                      </div>
+                    ))
+                : westHand
+                    .slice(0, isDeal ? tilesDealtByStep(2, dealingIndex) : westHand.length)
+                    .map((tile, i) => (
+                      <TileImg key={i} tile={tile} faceUp={false} orientation="s" />
+                    ))}
             </div>
           </div>
         </div>
@@ -1520,11 +1531,21 @@ export function GameBoard() {
                 ))}
               </div>
               <div data-testid="player-npc" className="player-npc player-side">
-                {southHand
-                  .slice(0, isDeal ? tilesDealtByStep(1, dealingIndex) : southHand.length)
-                  .map((tile, i) => (
-                    <TileImg key={i} tile={tile} faceUp={npcWinner === 1} orientation="e" />
-                  ))}
+                {npcWinner === 1
+                  ? (decomposeWinningHand(southHand) ?? { melds: [], pair: [] }).melds
+                      .concat([(decomposeWinningHand(southHand) ?? { melds: [], pair: [] }).pair])
+                      .map((group, g) => (
+                        <div key={g} data-testid="hand-group" className="hand-group">
+                          {group.map((tile, i) => (
+                            <TileImg key={i} tile={tile} faceUp={true} orientation="e" />
+                          ))}
+                        </div>
+                      ))
+                  : southHand
+                      .slice(0, isDeal ? tilesDealtByStep(1, dealingIndex) : southHand.length)
+                      .map((tile, i) => (
+                        <TileImg key={i} tile={tile} faceUp={false} orientation="e" />
+                      ))}
               </div>
             </div>
           </div>
@@ -1569,11 +1590,21 @@ export function GameBoard() {
                 ))}
               </div>
               <div data-testid="player-npc" className="player-npc player-side">
-                {northHand
-                  .slice(0, isDeal ? tilesDealtByStep(3, dealingIndex) : northHand.length)
-                  .map((tile, i) => (
-                    <TileImg key={i} tile={tile} faceUp={npcWinner === 3} orientation="w" />
-                  ))}
+                {npcWinner === 3
+                  ? (decomposeWinningHand(northHand) ?? { melds: [], pair: [] }).melds
+                      .concat([(decomposeWinningHand(northHand) ?? { melds: [], pair: [] }).pair])
+                      .map((group, g) => (
+                        <div key={g} data-testid="hand-group" className="hand-group">
+                          {group.map((tile, i) => (
+                            <TileImg key={i} tile={tile} faceUp={true} orientation="w" />
+                          ))}
+                        </div>
+                      ))
+                  : northHand
+                      .slice(0, isDeal ? tilesDealtByStep(3, dealingIndex) : northHand.length)
+                      .map((tile, i) => (
+                        <TileImg key={i} tile={tile} faceUp={false} orientation="w" />
+                      ))}
               </div>
             </div>
           </div>
