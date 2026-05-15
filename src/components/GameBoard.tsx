@@ -288,14 +288,16 @@ const NPC_NAMES = ['East', 'South', 'West', 'North']
 
 function ScoreDialog({
   sets,
+  hand,
   winnerIndex,
   onClose,
 }: {
   sets: DeclaredSet[]
+  hand: Tile[]
   winnerIndex: number
   onClose: () => void
 }) {
-  const { lines, total } = calculateScore(sets)
+  const { lines, total } = calculateScore(sets, hand)
   const paymentText =
     winnerIndex === 0
       ? `Each player pays you ${total} pts`
@@ -1165,7 +1167,10 @@ export function GameBoard() {
     }
     if (match.status === 'win' && match.winner !== null && !hasAppliedPayment.current) {
       hasAppliedPayment.current = true
-      const score = calculateScore(match.declaredSets[match.winner]).total
+      const score = calculateScore(
+        match.declaredSets[match.winner],
+        match.hands[match.winner]
+      ).total
       const deltas = calculatePayments(score, match.winner)
       setSessionScores((prev) => [
         prev[0] + deltas[0],
@@ -1621,7 +1626,7 @@ export function GameBoard() {
             <div className="win-banner__title">Mahjong! You win!</div>
             <div className="win-banner__score-row">
               <span className="win-banner__total">
-                {calculateScore(match.declaredSets[0]).total} pts
+                {calculateScore(match.declaredSets[0], match.hands[0]).total} pts
               </span>
               <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
                 Score Breakdown
@@ -1643,7 +1648,7 @@ export function GameBoard() {
             </div>
             <div className="win-banner__score-row">
               <span className="win-banner__total">
-                {calculateScore(match.declaredSets[npcWinner]).total} pts
+                {calculateScore(match.declaredSets[npcWinner], match.hands[npcWinner]).total} pts
               </span>
               <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
                 Score Breakdown
@@ -1661,6 +1666,7 @@ export function GameBoard() {
         {showScoreDialog && (
           <ScoreDialog
             sets={isHumanWinner ? match.declaredSets[0] : match.declaredSets[npcWinner ?? 0]}
+            hand={isHumanWinner ? match.hands[0] : match.hands[npcWinner ?? 0]}
             winnerIndex={npcWinner ?? 0}
             onClose={() => setShowScoreDialog(false)}
           />

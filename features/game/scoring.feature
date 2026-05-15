@@ -59,3 +59,21 @@ Feature: Basic match scoring
     And the breakdown contains "Pung of Bamboo 5: 2 pts"
     And the breakdown contains "Pung of East Wind: 4 pts"
     And the total is 14
+
+  # Story 83: Concealed Pungs remaining in the winner's hand are included in the score
+
+  Scenario: A concealed Pung of simples in the winner's hand adds 4 points (double vs melded)
+    When I calculate the score for a hand with a concealed Pung of "bamboo-5" in hand
+    Then the breakdown contains "Concealed Pung of Bamboo 5: 4 pts"
+    And the total is 12
+
+  Scenario: A concealed Pung of a terminal in the winner's hand adds 8 points (double vs melded)
+    When I calculate the score for a hand with a concealed Pung of "circles-1" in hand
+    Then the breakdown contains "Concealed Pung of Circle 1: 8 pts"
+    And the total is 16
+
+  Scenario: Declared sets and a concealed Pung in hand both contribute to the total
+    When I calculate the score for a hand with a declared Pung of "bamboo-6" and a concealed Pung of "bamboo-5" in hand
+    Then the breakdown contains "Pung of Bamboo 6: 2 pts"
+    And the breakdown contains "Concealed Pung of Bamboo 5: 4 pts"
+    And the total is 14

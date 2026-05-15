@@ -38,7 +38,16 @@ function tilesMatch(a: Tile, b: Tile): boolean {
   return false
 }
 
-export function calculateScore(declaredSets: DeclaredSet[]): ScoreBreakdown {
+function tileIdentityKey(tile: Tile): string {
+  if (tile.type === 'suit') return `${tile.suit}-${tile.value}`
+  if (tile.type === 'wind') return `wind-${tile.wind}`
+  return `dragon-${tile.dragon}`
+}
+
+export function calculateScore(
+  declaredSets: DeclaredSet[],
+  winnerHand: Tile[] = []
+): ScoreBreakdown {
   const lines: ScoreLine[] = [{ label: 'Base', points: 8 }]
 
   for (const set of declaredSets) {
@@ -66,6 +75,27 @@ export function calculateScore(declaredSets: DeclaredSet[]): ScoreBreakdown {
     }
 
     lines.push({ label, points, tiles: set.tiles })
+  }
+
+  // Score concealed Pungs remaining in the winner's hand (groups of exactly 3 identical tiles).
+  // Concealed Pungs score double vs melded: 4 pts for simples, 8 pts for terminals/honours.
+  const counts = new Map<string, { tile: Tile; count: number }>()
+  for (const tile of winnerHand) {
+    const key = tileIdentityKey(tile)
+    const entry = counts.get(key)
+    if (entry) entry.count++
+    else counts.set(key, { tile, count: 1 })
+  }
+  for (const { tile, count } of counts.values()) {
+    if (count === 3) {
+      const highValue = isTerminalOrHonour(tile)
+      const name = tileLabel(tile)
+      lines.push({
+        label: `Concealed Pung of ${name}`,
+        points: highValue ? 8 : 4,
+        tiles: [tile, tile, tile],
+      })
+    }
   }
 
   const total = lines.reduce((sum, line) => sum + line.points, 0)

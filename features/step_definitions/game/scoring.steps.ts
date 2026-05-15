@@ -86,6 +86,22 @@ When(
   }
 )
 
+When(
+  'I calculate the score for a hand with a concealed Pung of {string} in hand',
+  function (this: ScoringWorld, name: string) {
+    const tile = parseTile(name)
+    this.breakdown = calculateScore([], [tile, tile, tile])
+  }
+)
+
+When(
+  'I calculate the score for a hand with a declared Pung of {string} and a concealed Pung of {string} in hand',
+  function (this: ScoringWorld, name1: string, name2: string) {
+    const tile2 = parseTile(name2)
+    this.breakdown = calculateScore([makePung(name1)], [tile2, tile2, tile2])
+  }
+)
+
 Then(/^the breakdown has (\d+) lines?$/, function (this: ScoringWorld, countStr: string) {
   assert.strictEqual(this.breakdown.lines.length, parseInt(countStr, 10))
 })

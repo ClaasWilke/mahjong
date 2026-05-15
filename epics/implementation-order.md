@@ -73,6 +73,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 76. Show the score breakdown in a modal dialog with a tile image next to each declared set
 - [x] 27. Losers pay the winner based on the score
 - [x] 28. Maintain a running total score across all matches in a session
+- [x] 83. Fix: concealed Pungs and Kongs in the winning hand are missing from the score breakdown and total
 
 ---
 
