@@ -1,5 +1,7 @@
 import type { Tile } from './tile'
 
+export type NpcDifficulty = 'random' | 'defensive' | 'offensive'
+
 function tilesMatch(a: Tile, b: Tile): boolean {
   if (a.type !== b.type) return false
   if (a.type === 'suit' && b.type === 'suit') return a.suit === b.suit && a.value === b.value
@@ -32,10 +34,16 @@ function countConnections(hand: Tile[], index: number): number {
 }
 
 // Returns true if claiming a Pung of `tile` from a discard is worth it.
-// After removing the 2 matching tiles, the remaining hand must have at least
-// 4 connected tiles (≥2 pairs or partial sequences still in hand). Without
-// that structure, locking in a Pung just forces discarding a useful tile.
-export function shouldClaimPung(hand: Tile[], tile: Tile): boolean {
+// Defensive: never claim. Random: always claim.
+// Offensive: after removing the 2 matching tiles, the remaining hand must have
+// at least 4 connected tiles (≥2 pairs or partial sequences still in hand).
+export function shouldClaimPung(
+  hand: Tile[],
+  tile: Tile,
+  difficulty: NpcDifficulty = 'offensive'
+): boolean {
+  if (difficulty === 'defensive') return false
+  if (difficulty === 'random') return true
   let removed = 0
   const remaining = hand.filter((t) => {
     if (removed < 2 && tilesMatch(t, tile)) {
@@ -48,10 +56,13 @@ export function shouldClaimPung(hand: Tile[], tile: Tile): boolean {
   return connectedCount >= 4
 }
 
-// Returns the index of the tile the NPC should discard: the one with the
-// fewest connections to other tiles in the hand (most isolated). Ties are
-// broken randomly so the NPC does not always discard in the same order.
-export function pickDiscardIndex(hand: Tile[]): number {
+// Returns the index of the tile the NPC should discard.
+// Offensive/Defensive: least-connected tile (most isolated), ties broken randomly.
+// Random: any tile chosen at random.
+export function pickDiscardIndex(hand: Tile[], difficulty: NpcDifficulty = 'offensive'): number {
+  if (difficulty === 'random') {
+    return Math.floor(Math.random() * hand.length)
+  }
   const connections = hand.map((_, i) => countConnections(hand, i))
   const min = Math.min(...connections)
   const candidates = connections.reduce<number[]>((acc, c, i) => {

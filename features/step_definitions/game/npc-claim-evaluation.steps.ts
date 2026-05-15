@@ -3,10 +3,13 @@ import assert from 'node:assert'
 import { shouldClaimPung } from '../../../src/game/npc'
 import type { Tile } from '../../../src/game/tile'
 
+import type { NpcDifficulty } from '../../../src/game/npc'
+
 interface NpcClaimWorld {
   npcHand: Tile[]
   discardTile: Tile
   claimDecision: boolean
+  npcDifficulty?: NpcDifficulty
 }
 
 function parseTile(name: string): Tile {
@@ -35,7 +38,11 @@ Given('the NPC is considering claiming {string}', function (this: NpcClaimWorld,
 })
 
 When('the NPC evaluates whether to claim the Pung', function (this: NpcClaimWorld) {
-  this.claimDecision = shouldClaimPung(this.npcHand, this.discardTile)
+  this.claimDecision = shouldClaimPung(
+    this.npcHand,
+    this.discardTile,
+    this.npcDifficulty ?? 'offensive'
+  )
 })
 
 Then('the NPC should claim the Pung', function (this: NpcClaimWorld) {

@@ -27,7 +27,9 @@ import {
   npcClaimPung,
   npcCanClaimKong,
   npcClaimKong,
+  setDifficulty,
 } from '../game/match'
+import type { NpcDifficulty } from '../game/npc'
 import type { WallState, WallStateStack, Match, LastAction, DeclaredSet } from '../game/match'
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
@@ -1800,20 +1802,38 @@ export function GameBoard() {
           </div>
         )}
       </div>
-      <div data-testid="action-log" className="action-log">
-        <div className="action-log-header">Action log</div>
-        <ul className="action-log-list">
-          {actionLog.map((entry, i) => (
-            <li
-              key={i}
-              ref={i === actionLog.length - 1 ? actionLogBottomRef : null}
-              data-testid="action-log-entry"
-              className="action-log-entry"
-            >
-              {entry}
-            </li>
-          ))}
-        </ul>
+      <div className="action-log-panel">
+        <div data-testid="action-log" className="action-log">
+          <div className="action-log-header">Action log</div>
+          <ul className="action-log-list">
+            {actionLog.map((entry, i) => (
+              <li
+                key={i}
+                ref={i === actionLog.length - 1 ? actionLogBottomRef : null}
+                data-testid="action-log-entry"
+                className="action-log-entry"
+              >
+                {entry}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="difficulty-selector">
+          <label className="difficulty-label" htmlFor="difficulty-select">
+            NPC difficulty
+          </label>
+          <select
+            id="difficulty-select"
+            data-testid="difficulty-select"
+            className="difficulty-select"
+            value={match.difficulty}
+            onChange={(e) => setMatch(setDifficulty(match, e.target.value as NpcDifficulty))}
+          >
+            <option value="random">Random</option>
+            <option value="defensive">Defensive</option>
+            <option value="offensive">Offensive</option>
+          </select>
+        </div>
       </div>
     </div>
   )

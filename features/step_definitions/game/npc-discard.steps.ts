@@ -1,11 +1,13 @@
 import { Given, When, Then } from '@cucumber/cucumber'
 import assert from 'node:assert'
 import { pickDiscardIndex } from '../../../src/game/npc'
+import type { NpcDifficulty } from '../../../src/game/npc'
 import type { Tile } from '../../../src/game/tile'
 
 interface NpcDiscardWorld {
   npcHand: Tile[]
   discardedTile: Tile
+  npcDifficulty?: NpcDifficulty
 }
 
 function parseTile(name: string): Tile {
@@ -36,7 +38,7 @@ Given('an NPC hand of {string}', function (this: NpcDiscardWorld, tileList: stri
 })
 
 When('the NPC picks a tile to discard', function (this: NpcDiscardWorld) {
-  const idx = pickDiscardIndex(this.npcHand)
+  const idx = pickDiscardIndex(this.npcHand, this.npcDifficulty ?? 'offensive')
   this.discardedTile = this.npcHand[idx]
 })
 

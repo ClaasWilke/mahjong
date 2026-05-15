@@ -94,7 +94,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 - [x] 32. NPCs prefer discarding isolated tiles over breaking partial sets
 - [x] 33. NPCs evaluate whether claiming a discard is worth it based on hand progress
-- [ ] 34. _(stretch)_ NPC difficulty levels: random / defensive / offensive
+- [x] 34. _(stretch)_ NPC difficulty levels: random / defensive / offensive
 
 ### Epic 10 — Advanced Scoring & Special Hands
 

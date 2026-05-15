@@ -599,3 +599,50 @@ body {
 .action-log-entry:last-child {
   border-bottom: none;
 }
+
+/* ── Action log panel (log + difficulty selector) ─────────────────────────── */
+
+.action-log-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+.action-log-panel .action-log {
+  margin-top: 0;
+  align-self: unset;
+}
+
+/* ── Difficulty selector ──────────────────────────────────────────────────── */
+
+.difficulty-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 200px;
+}
+
+.difficulty-label {
+  color: #a5d6a7;
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.difficulty-select {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: #e0e0e0;
+  font-size: 0.85rem;
+  padding: 4px 8px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.difficulty-select:focus {
+  outline: 1px solid #a5d6a7;
+}
