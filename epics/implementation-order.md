@@ -70,6 +70,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ### Epic 7 — Basic Scoring
 
 - [x] 26. Calculate and display a basic score at match end
+- [ ] 76. Show the score breakdown in a modal dialog with a tile image next to each declared set
 - [ ] 27. Losers pay the winner based on the score
 - [ ] 28. Maintain a running total score across all matches in a session
 
@@ -82,6 +83,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 29. Implement Wind Rounds (East → South → West → North); each player deals once per wind
 - [ ] 30. Dealer retains deal on a win (dealer's privilege)
 - [ ] 31. Display final total scores after all rounds to determine the game winner
+- [ ] 75. Add a "New Match" button that resets the board and starts a fresh match at any time
 
 ---
 
@@ -120,6 +122,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 67. Fix: after claiming a Kong on a discard, the replacement tile drawn from the dead wall is not highlighted and the draw is missing from the action log
 - [x] 70. Fix: action log shows wrong entries when an NPC claims a Pung on the human's discard — human's discard entry is corrupted, and a spurious NPC draw entry appears before the NPC's post-claim discard
 - [x] 69. Fix: after the wall is exhausted and the game ends in a draw, the screen clears to blank instead of staying on the draw banner — closed: cannot reproduce; reopen with browser console log if it reappears
+- [ ] 74. Show a browser confirmation dialog when the player tries to reload or leave the page while a match is in progress, so they are warned before losing their game state
 
 ### Epic 12 — Help & Rules
 
