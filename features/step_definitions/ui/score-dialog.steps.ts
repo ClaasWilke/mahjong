@@ -55,6 +55,11 @@ Then('the score total shown is at least {int}', async function (this: E2EWorld, 
   assert.ok(value >= min, `Score total ${value} is less than expected minimum ${min}`)
 })
 
+Then('the score dialog shows a payment summary', async function (this: E2EWorld) {
+  const summary = this.page.locator('[data-testid="score-dialog"] [data-testid="payment-summary"]')
+  await summary.waitFor({ state: 'visible' })
+})
+
 Then('the score dialog contains at least one tile image', async function (this: E2EWorld) {
   const dialog = this.page.locator('[data-testid="score-dialog"]')
   await dialog.waitFor({ state: 'visible' })

@@ -283,8 +283,22 @@ function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
 
 // ── Score dialog ──────────────────────────────────────────────────────────────
 
-function ScoreDialog({ sets, onClose }: { sets: DeclaredSet[]; onClose: () => void }) {
+const NPC_NAMES = ['East', 'South', 'West', 'North']
+
+function ScoreDialog({
+  sets,
+  winnerIndex,
+  onClose,
+}: {
+  sets: DeclaredSet[]
+  winnerIndex: number
+  onClose: () => void
+}) {
   const { lines, total } = calculateScore(sets)
+  const paymentText =
+    winnerIndex === 0
+      ? `Each player pays you ${total} pts`
+      : `You pay ${NPC_NAMES[winnerIndex]} ${total} pts`
   return (
     <div className="score-dialog-overlay">
       <div data-testid="score-dialog" className="score-dialog" role="dialog" aria-modal="true">
@@ -320,6 +334,9 @@ function ScoreDialog({ sets, onClose }: { sets: DeclaredSet[]; onClose: () => vo
             </tr>
           </tbody>
         </table>
+        <p data-testid="payment-summary" className="score-dialog__payment">
+          {paymentText}
+        </p>
       </div>
     </div>
   )
@@ -1565,6 +1582,7 @@ export function GameBoard() {
         {showScoreDialog && (
           <ScoreDialog
             sets={isHumanWinner ? match.declaredSets[0] : match.declaredSets[npcWinner ?? 0]}
+            winnerIndex={npcWinner ?? 0}
             onClose={() => setShowScoreDialog(false)}
           />
         )}

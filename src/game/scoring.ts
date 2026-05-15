@@ -71,3 +71,9 @@ export function calculateScore(declaredSets: DeclaredSet[]): ScoreBreakdown {
   const total = lines.reduce((sum, line) => sum + line.points, 0)
   return { lines, total }
 }
+
+// Returns a 4-element array of point deltas (positive = gain, negative = loss).
+// Each loser pays the winner the full score; winner gains score × 3.
+export function calculatePayments(score: number, winnerIndex: number): number[] {
+  return [0, 1, 2, 3].map((i) => (i === winnerIndex ? score * 3 : -score))
+}
