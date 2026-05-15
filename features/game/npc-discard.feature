@@ -1,0 +1,23 @@
+Feature: NPC discard strategy
+
+  # Story 32: NPCs prefer discarding isolated tiles over breaking partial sets
+
+  Scenario: An isolated tile is discarded over tiles in a partial sequence
+    Given an NPC hand of "circles-1, bamboo-5, bamboo-6"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "circles-1"
+
+  Scenario: An isolated tile is discarded over tiles in a pair
+    Given an NPC hand of "East Wind, circles-3, circles-3"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "East Wind"
+
+  Scenario: An isolated tile is discarded over tiles in a complete triplet
+    Given an NPC hand of "bamboo-9, circles-4, circles-4, circles-4"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "bamboo-9"
+
+  Scenario: A tile two steps away in the same suit counts as a partial connection
+    Given an NPC hand of "bamboo-3, bamboo-5, circles-9"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "circles-9"

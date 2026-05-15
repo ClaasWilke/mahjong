@@ -4,6 +4,7 @@ import { createWall, dealingPosition, rollDice } from './wall'
 import type { Wall, DealingPosition } from './wall'
 import { sortHand } from './hand'
 import { isWinningHand } from './winning-hand'
+import { pickDiscardIndex } from './npc'
 
 export interface WallStateStack {
   top: Tile | null
@@ -612,7 +613,7 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       }
     }
 
-    const kongDiscardIdx = Math.floor(Math.random() * handWithReplacement.length)
+    const kongDiscardIdx = pickDiscardIndex(handWithReplacement)
     const kongDiscardedTile = handWithReplacement[kongDiscardIdx]
     const kongFinalHand = handWithReplacement.filter((_, i) => i !== kongDiscardIdx)
 
@@ -702,7 +703,7 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       }
     }
 
-    const promDiscardIdx = Math.floor(Math.random() * handWithPromReplacement.length)
+    const promDiscardIdx = pickDiscardIndex(handWithPromReplacement)
     const promDiscardedTile = handWithPromReplacement[promDiscardIdx]
     const promFinalHand = handWithPromReplacement.filter((_, i) => i !== promDiscardIdx)
 
@@ -737,7 +738,7 @@ export function npcTurn(match: Match, playerIndex: number): Match {
     }
   }
 
-  const discardIdx = Math.floor(Math.random() * hand.length)
+  const discardIdx = pickDiscardIndex(hand)
   const discardedTile = hand[discardIdx]
   const finalHand = hand.filter((_, i) => i !== discardIdx)
 
@@ -864,7 +865,7 @@ export function npcClaimPung(match: Match, playerIndex: number): Match {
     return true
   })
 
-  const discardIdx = Math.floor(Math.random() * handAfterClaim.length)
+  const discardIdx = pickDiscardIndex(handAfterClaim)
   const discardedTile = handAfterClaim[discardIdx]
   const finalHand = handAfterClaim.filter((_, i) => i !== discardIdx)
 
