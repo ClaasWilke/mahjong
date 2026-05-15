@@ -28,10 +28,11 @@ import {
   npcCanClaimKong,
   npcClaimKong,
 } from '../game/match'
-import type { WallState, WallStateStack, Match, LastAction } from '../game/match'
+import type { WallState, WallStateStack, Match, LastAction, DeclaredSet } from '../game/match'
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
+import { calculateScore } from '../game/scoring'
 
 // ── Tile image ────────────────────────────────────────────────────────────────
 
@@ -278,6 +279,28 @@ function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
     if (i >= oldHand.length || JSON.stringify(newHand[i]) !== JSON.stringify(oldHand[i])) return i
   }
   return newHand.length - 1
+}
+
+// ── Score breakdown ───────────────────────────────────────────────────────────
+
+function ScoreBreakdownTable({ sets }: { sets: DeclaredSet[] }) {
+  const { lines, total } = calculateScore(sets)
+  return (
+    <table data-testid="score-breakdown" className="score-breakdown">
+      <tbody>
+        {lines.map((line, i) => (
+          <tr key={i}>
+            <td>{line.label}</td>
+            <td>{line.points} pts</td>
+          </tr>
+        ))}
+        <tr className="score-breakdown__total">
+          <td>Total</td>
+          <td data-testid="score-total">{total} pts</td>
+        </tr>
+      </tbody>
+    </table>
+  )
 }
 
 export function GameBoard() {
@@ -1453,12 +1476,16 @@ export function GameBoard() {
 
         {isHumanWinner && (
           <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-            Mahjong! You win!
+            <div className="win-banner__title">Mahjong! You win!</div>
+            <ScoreBreakdownTable sets={match.declaredSets[0]} />
           </div>
         )}
         {npcWinner !== null && (
           <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-            {['East', 'South', 'West', 'North'][npcWinner]} wins!
+            <div className="win-banner__title">
+              {['East', 'South', 'West', 'North'][npcWinner]} wins!
+            </div>
+            <ScoreBreakdownTable sets={match.declaredSets[npcWinner]} />
           </div>
         )}
         {match.status === 'draw' && (

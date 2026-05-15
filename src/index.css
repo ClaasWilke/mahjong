@@ -326,7 +326,34 @@ body {
 .game-over-banner--win {
   background: #1b5e20;
   color: #c8e6c9;
+}
+
+.win-banner__title {
   font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.score-breakdown {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-weight: normal;
+}
+
+.score-breakdown td {
+  padding: 2px 4px;
+}
+
+.score-breakdown td:last-child {
+  text-align: right;
+  padding-left: 16px;
+}
+
+.score-breakdown__total {
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  font-weight: bold;
+  margin-top: 4px;
 }
 
 .player-area--won {

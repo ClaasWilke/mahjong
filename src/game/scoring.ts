@@ -1,0 +1,72 @@
+import type { Tile } from './tile'
+import type { DeclaredSet } from './match'
+
+export interface ScoreLine {
+  label: string
+  points: number
+}
+
+export interface ScoreBreakdown {
+  lines: ScoreLine[]
+  total: number
+}
+
+function tileLabel(tile: Tile): string {
+  if (tile.type === 'suit') {
+    const suit = { bamboo: 'Bamboo', circles: 'Circle', characters: 'Character' }[tile.suit]
+    return `${suit} ${tile.value}`
+  }
+  if (tile.type === 'wind') {
+    const w = tile.wind
+    return `${w.charAt(0).toUpperCase()}${w.slice(1)} Wind`
+  }
+  const d = tile.dragon
+  return `${d.charAt(0).toUpperCase()}${d.slice(1)} Dragon`
+}
+
+function isTerminalOrHonour(tile: Tile): boolean {
+  if (tile.type !== 'suit') return true
+  return tile.value === 1 || tile.value === 9
+}
+
+function tilesMatch(a: Tile, b: Tile): boolean {
+  if (a.type !== b.type) return false
+  if (a.type === 'suit' && b.type === 'suit') return a.suit === b.suit && a.value === b.value
+  if (a.type === 'wind' && b.type === 'wind') return a.wind === b.wind
+  if (a.type === 'dragon' && b.type === 'dragon') return a.dragon === b.dragon
+  return false
+}
+
+export function calculateScore(declaredSets: DeclaredSet[]): ScoreBreakdown {
+  const lines: ScoreLine[] = [{ label: 'Base', points: 8 }]
+
+  for (const set of declaredSets) {
+    const tile = set.tiles[0]
+    // Chows (sequences) score 0 in basic scoring
+    if (!set.tiles.every((t) => tilesMatch(t, tile))) continue
+
+    const isKong = set.tiles.length === 4
+    const isConcealed = set.concealed ?? false
+    const highValue = isTerminalOrHonour(tile)
+    const name = tileLabel(tile)
+
+    let points: number
+    let label: string
+
+    if (isKong && isConcealed) {
+      points = highValue ? 16 : 8
+      label = `Concealed Kong of ${name}`
+    } else if (isKong) {
+      points = highValue ? 8 : 4
+      label = `Kong of ${name}`
+    } else {
+      points = highValue ? 4 : 2
+      label = `Pung of ${name}`
+    }
+
+    lines.push({ label, points })
+  }
+
+  const total = lines.reduce((sum, line) => sum + line.points, 0)
+  return { lines, total }
+}
