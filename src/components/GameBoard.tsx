@@ -33,6 +33,7 @@ import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
 import { calculateScore, calculatePayments } from '../game/scoring'
+import { sortHand } from '../game/hand'
 
 // ── Tile image ────────────────────────────────────────────────────────────────
 
@@ -1093,6 +1094,9 @@ export function GameBoard() {
         suit: 'bamboo',
         value: (v % 9) + 1,
       })
+      w.__devSetDealingIndex = (n: number) => {
+        setDealingIndex(n)
+      }
       w.__devPrefillDiscardPileOverflow = () => {
         setMatch((current) => ({
           ...current,
@@ -1133,6 +1137,7 @@ export function GameBoard() {
         delete w.__devSetPromotedKong
         delete w.__devNullNextDrawPosition
         delete w.__devSetHumanReadyToDraw
+        delete w.__devSetDealingIndex
         delete w.__devPrefillDiscardPileOverflow
       }
     }
@@ -1587,7 +1592,7 @@ export function GameBoard() {
               ))}
             </div>
             {(isDeal
-              ? dealOrderRef.current.slice(0, tilesDealtByStep(0, dealingIndex))
+              ? sortHand(dealOrderRef.current.slice(0, tilesDealtByStep(0, dealingIndex)))
               : eastHand
             ).map((tile, i) => (
               <span
