@@ -123,6 +123,12 @@ body {
   min-width: 45px;
 }
 
+/* Bottom and right-side players: overflow grows toward the center (up / left) */
+.discard-pile[data-player='east'],
+.discard-pile[data-player='north'] {
+  flex-wrap: wrap-reverse;
+}
+
 .discard-gap {
   flex: 1;
   display: flex;

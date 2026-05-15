@@ -987,6 +987,28 @@ export function GameBoard() {
           return { ...current, wall: newWall }
         })
       }
+      const overflowTile = (v: number): Tile => ({
+        type: 'suit',
+        suit: 'bamboo',
+        value: (v % 9) + 1,
+      })
+      w.__devPrefillDiscardPileOverflow = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [safeHumanHand as Match['hands'][0], ...safeNpcHands] as Match['hands'],
+          discardPiles: [
+            Array.from({ length: 13 }, (_, i) => overflowTile(i)), // East: 13 tiles → 2 rows
+            [],
+            [],
+            Array.from({ length: 11 }, (_, i) => overflowTile(i)), // North: 11 tiles → 2 cols
+          ],
+          declaredSets: [[], [], [], []],
+          pendingClaim: null,
+          humanMustDiscard: false,
+          status: 'playing',
+          winner: null,
+        }))
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -1009,6 +1031,7 @@ export function GameBoard() {
         delete w.__devSetPromotedKong
         delete w.__devNullNextDrawPosition
         delete w.__devSetHumanReadyToDraw
+        delete w.__devPrefillDiscardPileOverflow
       }
     }
   }, [])
