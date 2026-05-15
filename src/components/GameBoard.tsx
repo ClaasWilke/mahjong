@@ -281,25 +281,47 @@ function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
   return newHand.length - 1
 }
 
-// ── Score breakdown ───────────────────────────────────────────────────────────
+// ── Score dialog ──────────────────────────────────────────────────────────────
 
-function ScoreBreakdownTable({ sets }: { sets: DeclaredSet[] }) {
+function ScoreDialog({ sets, onClose }: { sets: DeclaredSet[]; onClose: () => void }) {
   const { lines, total } = calculateScore(sets)
   return (
-    <table data-testid="score-breakdown" className="score-breakdown">
-      <tbody>
-        {lines.map((line, i) => (
-          <tr key={i}>
-            <td>{line.label}</td>
-            <td>{line.points} pts</td>
-          </tr>
-        ))}
-        <tr className="score-breakdown__total">
-          <td>Total</td>
-          <td data-testid="score-total">{total} pts</td>
-        </tr>
-      </tbody>
-    </table>
+    <div className="score-dialog-overlay">
+      <div data-testid="score-dialog" className="score-dialog" role="dialog" aria-modal="true">
+        <div className="score-dialog__header">
+          <span className="score-dialog__title">Score Breakdown</span>
+          <button
+            data-testid="score-dialog-close"
+            className="score-dialog__close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <table className="score-breakdown">
+          <tbody>
+            {lines.map((line, i) => (
+              <tr key={i}>
+                <td className="score-breakdown__tiles">
+                  {line.tiles &&
+                    line.tiles.map((tile, j) => (
+                      <TileImg key={j} tile={tile} faceUp={true} orientation="n" />
+                    ))}
+                </td>
+                <td>{line.label}</td>
+                <td>{line.points} pts</td>
+              </tr>
+            ))}
+            <tr className="score-breakdown__total">
+              <td />
+              <td>Total</td>
+              <td data-testid="score-total">{total} pts</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   )
 }
 
@@ -315,6 +337,7 @@ export function GameBoard() {
   // active async queue: NPCs taking turns right now, one at a time with a delay
   const [pendingNpcTurns, setPendingNpcTurns] = useState<number[] | null>(null)
   const [drawnTileIndex, setDrawnTileIndex] = useState<number | null>(null)
+  const [showScoreDialog, setShowScoreDialog] = useState(false)
   const [actionLog, setActionLog] = useState<string[]>([])
   const actionLogBottomRef = useRef<HTMLLIElement>(null)
   // Set to true in handleDiscard when an NPC claims (Pung/Kong) and immediately discards,
@@ -400,6 +423,42 @@ export function GameBoard() {
           status: 'win',
           winner: 1,
           hands: [current.hands[0], knownWinningHand, current.hands[2], current.hands[3]],
+        }))
+      }
+      const pungForScoreDialog = {
+        type: 'suit',
+        suit: 'bamboo',
+        value: 5,
+      } as Match['hands'][0][0]
+      w.__devSetWinWithDeclaredPung = () => {
+        setMatch((current) => ({
+          ...current,
+          status: 'win',
+          winner: 0,
+          hands: [
+            [
+              { type: 'suit', suit: 'bamboo', value: 1 },
+              { type: 'suit', suit: 'bamboo', value: 2 },
+              { type: 'suit', suit: 'bamboo', value: 3 },
+              { type: 'suit', suit: 'circles', value: 1 },
+              { type: 'suit', suit: 'circles', value: 2 },
+              { type: 'suit', suit: 'circles', value: 3 },
+              { type: 'suit', suit: 'circles', value: 7 },
+              { type: 'suit', suit: 'circles', value: 8 },
+              { type: 'suit', suit: 'circles', value: 9 },
+              { type: 'suit', suit: 'circles', value: 4 },
+              { type: 'suit', suit: 'circles', value: 4 },
+            ] as Match['hands'][0],
+            current.hands[1],
+            current.hands[2],
+            current.hands[3],
+          ],
+          declaredSets: [
+            [{ tiles: [pungForScoreDialog, pungForScoreDialog, pungForScoreDialog] }],
+            current.declaredSets[1],
+            current.declaredSets[2],
+            current.declaredSets[3],
+          ] as Match['declaredSets'],
         }))
       }
       const pungTile = { type: 'suit', suit: 'circles', value: 4 } as Match['hands'][0][0]
@@ -1037,6 +1096,7 @@ export function GameBoard() {
         delete w.__devSetWinningHand
         delete w.__devSetSafeDiscardGame
         delete w.__devSetNpcWin
+        delete w.__devSetWinWithDeclaredPung
         delete w.__devSetPendingPung
         delete w.__devSetPendingChow
         delete w.__devSetPendingMultiChow
@@ -1477,7 +1537,14 @@ export function GameBoard() {
         {isHumanWinner && (
           <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
             <div className="win-banner__title">Mahjong! You win!</div>
-            <ScoreBreakdownTable sets={match.declaredSets[0]} />
+            <div className="win-banner__score-row">
+              <span className="win-banner__total">
+                {calculateScore(match.declaredSets[0]).total} pts
+              </span>
+              <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
+                Score Breakdown
+              </button>
+            </div>
           </div>
         )}
         {npcWinner !== null && (
@@ -1485,8 +1552,21 @@ export function GameBoard() {
             <div className="win-banner__title">
               {['East', 'South', 'West', 'North'][npcWinner]} wins!
             </div>
-            <ScoreBreakdownTable sets={match.declaredSets[npcWinner]} />
+            <div className="win-banner__score-row">
+              <span className="win-banner__total">
+                {calculateScore(match.declaredSets[npcWinner]).total} pts
+              </span>
+              <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
+                Score Breakdown
+              </button>
+            </div>
           </div>
+        )}
+        {showScoreDialog && (
+          <ScoreDialog
+            sets={isHumanWinner ? match.declaredSets[0] : match.declaredSets[npcWinner ?? 0]}
+            onClose={() => setShowScoreDialog(false)}
+          />
         )}
         {match.status === 'draw' && (
           <div data-testid="draw-banner" className="game-over-banner">

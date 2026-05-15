@@ -70,7 +70,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ### Epic 7 — Basic Scoring
 
 - [x] 26. Calculate and display a basic score at match end
-- [ ] 76. Show the score breakdown in a modal dialog with a tile image next to each declared set
+- [x] 76. Show the score breakdown in a modal dialog with a tile image next to each declared set
 - [ ] 27. Losers pay the winner based on the score
 - [ ] 28. Maintain a running total score across all matches in a session
 

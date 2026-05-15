@@ -334,15 +334,91 @@ body {
   margin-bottom: 10px;
 }
 
+.win-banner__score-row {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.win-banner__total {
+  font-size: 1rem;
+  font-weight: bold;
+  opacity: 0.9;
+}
+
+.btn-view-score {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  color: #c8e6c9;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 4px 14px;
+}
+
+.btn-view-score:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ── Score dialog ─────────────────────────────────────────────────────────── */
+
+.score-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.score-dialog {
+  background: #1b5e20;
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  color: #c8e6c9;
+  min-width: 320px;
+  max-width: 90vw;
+  padding: 20px 24px;
+}
+
+.score-dialog__header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.score-dialog__title {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.score-dialog__close {
+  background: none;
+  border: none;
+  color: #c8e6c9;
+  cursor: pointer;
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.score-dialog__close:hover {
+  color: #ffffff;
+}
+
 .score-breakdown {
-  width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
   font-weight: normal;
+  width: 100%;
 }
 
 .score-breakdown td {
-  padding: 2px 4px;
+  padding: 3px 6px;
+  vertical-align: middle;
 }
 
 .score-breakdown td:last-child {
@@ -350,10 +426,21 @@ body {
   padding-left: 16px;
 }
 
+.score-breakdown__tiles {
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+  padding-right: 8px !important;
+}
+
+.score-breakdown__tiles img {
+  height: 30px;
+  width: auto;
+}
+
 .score-breakdown__total {
   border-top: 1px solid rgba(255, 255, 255, 0.35);
   font-weight: bold;
-  margin-top: 4px;
 }
 
 .player-area--won {

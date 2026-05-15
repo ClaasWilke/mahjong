@@ -4,6 +4,7 @@ import type { DeclaredSet } from './match'
 export interface ScoreLine {
   label: string
   points: number
+  tiles?: Tile[]
 }
 
 export interface ScoreBreakdown {
@@ -64,7 +65,7 @@ export function calculateScore(declaredSets: DeclaredSet[]): ScoreBreakdown {
       label = `Pung of ${name}`
     }
 
-    lines.push({ label, points })
+    lines.push({ label, points, tiles: set.tiles })
   }
 
   const total = lines.reduce((sum, line) => sum + line.points, 0)
