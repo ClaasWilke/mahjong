@@ -21,3 +21,14 @@ Feature: Remaining tile count
     And I skip any pending claims
     And I click the Draw button
     Then I see the remaining tile count as 79
+
+  # Story 78: tile count decreases in real time during the deal animation
+
+  Scenario: Tile count starts at the full wall count before any tiles are dealt
+    Given the game page loads with a slow deal animation
+    Then I see the remaining tile count as 136
+
+  Scenario: Tile count decreases in real time as tiles are dealt
+    Given the game page loads with a slow deal animation
+    When the dealing advances to step 20
+    Then I see the remaining tile count as 116

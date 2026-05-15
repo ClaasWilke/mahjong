@@ -366,7 +366,6 @@ export function GameBoard() {
   const matchRef = useRef(match)
   matchRef.current = match
   const [eastHand, southHand, westHand, northHand] = match.hands
-  const tileCount = remainingWallTiles(match.wall).length
   const isOver = match.status !== 'playing'
   const isHumanWinner = match.status === 'win' && match.winner === 0
   const npcWinner =
@@ -381,6 +380,7 @@ export function GameBoard() {
   const chowSequences = !hasPendingMahjong && !canClaimPung(match) ? findChowSequences(match) : []
   const hasPendingChow = chowSequences.length > 0
   const isDeal = dealingIndex < DEAL_TOTAL
+  const tileCount = isDeal ? 136 - dealingIndex : remainingWallTiles(match.wall).length
   const dealStartIndex = (match.nextDrawIndex - DEAL_TOTAL + 136 * 2) % 136
   const displayWall = buildDisplayWall(match.wall, dealingIndex, dealStartIndex)
   const canMahjong = !isDeal && !isOver && (canDeclareWin(match) || hasPendingMahjong)
