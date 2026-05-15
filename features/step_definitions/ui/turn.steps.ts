@@ -48,9 +48,28 @@ When('I click the Draw button', async function (this: E2EWorld) {
 })
 
 When('I skip any pending claims', async function (this: E2EWorld) {
-  const skipBtn = this.page.locator('[data-testid="btn-skip"]')
-  while (await skipBtn.isVisible()) {
-    await skipBtn.click()
-    await this.page.waitForTimeout(150)
-  }
+  // Poll until a stable post-claim state is reached (draw button, win, or draw banner).
+  // Click Skip whenever it appears to dismiss pending claims along the way.
+  await this.page.waitForFunction(
+    () => {
+      const board = document.querySelector('[data-testid="game-board"]')
+      if (!board) return false
+      // If NPC turns are still running, keep waiting
+      if (board.getAttribute('data-pending-npc-turns') === 'true') return false
+      // If a claim is pending, click Skip and keep waiting
+      const skipBtn = document.querySelector<HTMLButtonElement>('[data-testid="btn-skip"]')
+      if (skipBtn) {
+        skipBtn.click()
+        return false
+      }
+      // Stable: draw button visible, or game over
+      return !!(
+        document.querySelector('[data-testid="btn-draw"]') ||
+        document.querySelector('[data-testid="win-banner"]') ||
+        document.querySelector('[data-testid="draw-banner"]')
+      )
+    },
+    undefined,
+    { timeout: 30000 }
+  )
 })

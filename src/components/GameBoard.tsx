@@ -394,6 +394,7 @@ export function GameBoard() {
     !isOver &&
     !match.humanMustDiscard &&
     !match.pendingClaim &&
+    !pendingNpcTurns &&
     eastHand.length === 13 - 3 * nDeclaredSets
   const showDiscard =
     !isDeal &&
@@ -518,6 +519,27 @@ export function GameBoard() {
             remainingNpcTurns: [],
           },
           humanMustDiscard: false,
+        }))
+      }
+      // Same as __devSetPendingPung but NPC 3 still has a regular turn pending after the claim.
+      w.__devSetPendingClaimRemainingNpcs = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [pungHand, ...safeNpcHands] as Match['hands'],
+          discardPiles: [
+            current.discardPiles[0],
+            [...current.discardPiles[1], pungTile],
+            current.discardPiles[2],
+            current.discardPiles[3],
+          ],
+          pendingClaim: {
+            npcPlayerIndex: 1,
+            tile: pungTile,
+            remainingNpcTurns: [3],
+          },
+          humanMustDiscard: false,
+          status: 'playing',
+          winner: null,
         }))
       }
       const chowTile = { type: 'suit', suit: 'circles', value: 4 } as Match['hands'][0][0]
@@ -1126,6 +1148,7 @@ export function GameBoard() {
         delete w.__devSetNpcWin
         delete w.__devSetWinWithDeclaredPung
         delete w.__devSetPendingPung
+        delete w.__devSetPendingClaimRemainingNpcs
         delete w.__devSetPendingChow
         delete w.__devSetPendingMultiChow
         delete w.__devSetPendingMahjongDiscard
@@ -1375,7 +1398,7 @@ export function GameBoard() {
     }
 
     setMatch(post)
-    setPendingNpcTurns(nextQueue)
+    setPendingNpcTurns(nextQueue && nextQueue.length > 0 ? nextQueue : null)
     setSelectedIndex(null)
     setDrawnTileIndex(null)
   }
@@ -1453,7 +1476,12 @@ export function GameBoard() {
 
   return (
     <div className="game-layout">
-      <div data-testid="game-board" data-dealing={isDeal ? 'true' : 'false'} className="game-board">
+      <div
+        data-testid="game-board"
+        data-dealing={isDeal ? 'true' : 'false'}
+        data-pending-npc-turns={pendingNpcTurns ? 'true' : 'false'}
+        className="game-board"
+      >
         {/* Top: West NPC */}
         <div
           className={`player-area player-area--top${npcWinner === 2 ? ' player-area--won' : ''}`}
