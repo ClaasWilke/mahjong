@@ -4,7 +4,7 @@ import { createWall, dealingPosition, rollDice } from './wall'
 import type { Wall, DealingPosition } from './wall'
 import { sortHand } from './hand'
 import { isWinningHand } from './winning-hand'
-import { pickDiscardIndex } from './npc'
+import { pickDiscardIndex, shouldClaimPung } from './npc'
 
 export interface WallStateStack {
   top: Tile | null
@@ -848,7 +848,9 @@ export function npcCanClaimPung(match: Match, playerIndex: number): boolean {
   const pile = match.discardPiles[match.lastDiscardPlayerIndex]
   if (pile.length === 0) return false
   const tile = pile[pile.length - 1]
-  return match.hands[playerIndex].filter((t) => tilesMatch(t, tile)).length >= 2
+  const hand = match.hands[playerIndex]
+  if (hand.filter((t) => tilesMatch(t, tile)).length < 2) return false
+  return shouldClaimPung(hand, tile)
 }
 
 export function npcClaimPung(match: Match, playerIndex: number): Match {

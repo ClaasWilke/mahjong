@@ -31,6 +31,23 @@ function countConnections(hand: Tile[], index: number): number {
   return count
 }
 
+// Returns true if claiming a Pung of `tile` from a discard is worth it.
+// After removing the 2 matching tiles, the remaining hand must have at least
+// 4 connected tiles (≥2 pairs or partial sequences still in hand). Without
+// that structure, locking in a Pung just forces discarding a useful tile.
+export function shouldClaimPung(hand: Tile[], tile: Tile): boolean {
+  let removed = 0
+  const remaining = hand.filter((t) => {
+    if (removed < 2 && tilesMatch(t, tile)) {
+      removed++
+      return false
+    }
+    return true
+  })
+  const connectedCount = remaining.filter((_, i) => countConnections(remaining, i) > 0).length
+  return connectedCount >= 4
+}
+
 // Returns the index of the tile the NPC should discard: the one with the
 // fewest connections to other tiles in the hand (most isolated). Ties are
 // broken randomly so the NPC does not always discard in the same order.
