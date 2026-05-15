@@ -32,7 +32,7 @@ import type { WallState, WallStateStack, Match, LastAction, DeclaredSet } from '
 import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
-import { calculateScore } from '../game/scoring'
+import { calculateScore, calculatePayments } from '../game/scoring'
 
 // ── Tile image ────────────────────────────────────────────────────────────────
 
@@ -355,6 +355,8 @@ export function GameBoard() {
   const [pendingNpcTurns, setPendingNpcTurns] = useState<number[] | null>(null)
   const [drawnTileIndex, setDrawnTileIndex] = useState<number | null>(null)
   const [showScoreDialog, setShowScoreDialog] = useState(false)
+  const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
+  const hasAppliedPayment = useRef(false)
   const [actionLog, setActionLog] = useState<string[]>([])
   const actionLogBottomRef = useRef<HTMLLIElement>(null)
   // Set to true in handleDiscard when an NPC claims (Pung/Kong) and immediately discards,
@@ -1152,6 +1154,24 @@ export function GameBoard() {
   }, [dealingIndex, dealDelay])
 
   useEffect(() => {
+    if (match.status === 'playing') {
+      hasAppliedPayment.current = false
+      return
+    }
+    if (match.status === 'win' && match.winner !== null && !hasAppliedPayment.current) {
+      hasAppliedPayment.current = true
+      const score = calculateScore(match.declaredSets[match.winner]).total
+      const deltas = calculatePayments(score, match.winner)
+      setSessionScores((prev) => [
+        prev[0] + deltas[0],
+        prev[1] + deltas[1],
+        prev[2] + deltas[2],
+        prev[3] + deltas[3],
+      ])
+    }
+  }, [match.status, match.winner, match.declaredSets])
+
+  useEffect(() => {
     if (!pendingNpcTurns || pendingNpcTurns.length === 0) return
     const [next, ...remaining] = pendingNpcTurns
     const timer = setTimeout(() => {
@@ -1221,6 +1241,24 @@ export function GameBoard() {
     if (isOver || match.pendingClaim) return
     if (!match.humanMustDiscard && eastHand.length !== 14 - 3 * nDeclaredSets) return
     setSelectedIndex(selectedIndex === i ? null : i)
+  }
+
+  function handleNewMatch() {
+    const newMatch = startMatch()
+    const tiles = [...newMatch.hands[0]]
+    for (let i = tiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[tiles[i], tiles[j]] = [tiles[j], tiles[i]]
+    }
+    dealOrderRef.current = tiles
+    setMatch(newMatch)
+    setDealingIndex(0)
+    setSelectedIndex(null)
+    setPendingNpcTurns(null)
+    setNpcQueue(null)
+    setDrawnTileIndex(null)
+    setShowScoreDialog(false)
+    setActionLog([])
   }
 
   function handleDraw() {
@@ -1400,7 +1438,10 @@ export function GameBoard() {
           {...(npcWinner === 2 ? { 'data-testid': 'winning-npc-hand' } : {})}
         >
           <div data-testid="player-label" data-wind="West" className="player-label">
-            NPC2 · West
+            NPC2 · West ·{' '}
+            <span data-testid="player-score" data-wind="West">
+              {sessionScores[2]} pts
+            </span>
           </div>
           <div className="player-npc-area">
             <div
@@ -1433,8 +1474,16 @@ export function GameBoard() {
             data-active={activeTurnIndex === 1 ? 'true' : 'false'}
             {...(npcWinner === 1 ? { 'data-testid': 'winning-npc-hand' } : {})}
           >
-            <div data-testid="player-label" data-wind="South" className="player-label">
-              NPC1 · South
+            <div
+              data-testid="player-label"
+              data-wind="South"
+              className="player-label player-label--side"
+            >
+              <span>NPC1</span>
+              <span>South</span>
+              <span data-testid="player-score" data-wind="South">
+                {sessionScores[1]} pts
+              </span>
             </div>
             <div className="player-npc-area player-npc-area--col">
               <div
@@ -1474,8 +1523,16 @@ export function GameBoard() {
             data-active={activeTurnIndex === 3 ? 'true' : 'false'}
             {...(npcWinner === 3 ? { 'data-testid': 'winning-npc-hand' } : {})}
           >
-            <div data-testid="player-label" data-wind="North" className="player-label">
-              NPC3 · North
+            <div
+              data-testid="player-label"
+              data-wind="North"
+              className="player-label player-label--side"
+            >
+              <span>NPC3</span>
+              <span>North</span>
+              <span data-testid="player-score" data-wind="North">
+                {sessionScores[3]} pts
+              </span>
             </div>
             <div className="player-npc-area player-npc-area--col">
               <div
@@ -1509,7 +1566,10 @@ export function GameBoard() {
           {...(isHumanWinner ? { 'data-testid': 'winning-hand' } : {})}
         >
           <div data-testid="player-label" data-wind="East" className="player-label">
-            You · East
+            You · East ·{' '}
+            <span data-testid="player-score" data-wind="East">
+              {sessionScores[0]} pts
+            </span>
           </div>
           <div data-testid="player-human" className="player-human">
             <div data-testid="declared-sets" className="declared-sets">
@@ -1561,6 +1621,13 @@ export function GameBoard() {
               <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
                 Score Breakdown
               </button>
+              <button
+                data-testid="btn-new-match"
+                className="btn-view-score"
+                onClick={handleNewMatch}
+              >
+                New Match
+              </button>
             </div>
           </div>
         )}
@@ -1576,6 +1643,13 @@ export function GameBoard() {
               <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
                 Score Breakdown
               </button>
+              <button
+                data-testid="btn-new-match"
+                className="btn-view-score"
+                onClick={handleNewMatch}
+              >
+                New Match
+              </button>
             </div>
           </div>
         )}
@@ -1589,6 +1663,13 @@ export function GameBoard() {
         {match.status === 'draw' && (
           <div data-testid="draw-banner" className="game-over-banner">
             Draw — wall exhausted
+            <button
+              data-testid="btn-new-match"
+              className="btn-new-match-draw"
+              onClick={handleNewMatch}
+            >
+              New Match
+            </button>
           </div>
         )}
         {!isOver && (

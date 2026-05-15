@@ -72,7 +72,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 26. Calculate and display a basic score at match end
 - [x] 76. Show the score breakdown in a modal dialog with a tile image next to each declared set
 - [x] 27. Losers pay the winner based on the score
-- [ ] 28. Maintain a running total score across all matches in a session
+- [x] 28. Maintain a running total score across all matches in a session
 
 ---
 

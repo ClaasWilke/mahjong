@@ -51,6 +51,14 @@ body {
   white-space: nowrap;
 }
 
+.player-label--side {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  white-space: nowrap;
+}
+
 /* ── NPC hands ────────────────────────────────────────────────────────────── */
 
 .player-npc {
@@ -313,14 +321,34 @@ body {
 /* ── Game over banner ─────────────────────────────────────────────────────── */
 
 .game-over-banner {
-  margin-top: 8px;
-  padding: 12px 32px;
+  align-items: center;
   background: #5d4037;
+  border-radius: 8px;
   color: #ffe0b2;
+  display: flex;
   font-size: 1.2rem;
   font-weight: bold;
-  border-radius: 8px;
+  gap: 12px;
+  justify-content: center;
   letter-spacing: 0.05em;
+  margin-top: 8px;
+  padding: 12px 32px;
+}
+
+.btn-new-match-draw {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  color: #ffe0b2;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: normal;
+  letter-spacing: normal;
+  padding: 4px 14px;
+}
+
+.btn-new-match-draw:hover {
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .game-over-banner--win {
