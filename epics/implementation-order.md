@@ -123,7 +123,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 67. Fix: after claiming a Kong on a discard, the replacement tile drawn from the dead wall is not highlighted and the draw is missing from the action log
 - [x] 70. Fix: action log shows wrong entries when an NPC claims a Pung on the human's discard — human's discard entry is corrupted, and a spurious NPC draw entry appears before the NPC's post-claim discard
 - [x] 69. Fix: after the wall is exhausted and the game ends in a draw, the screen clears to blank instead of staying on the draw banner — closed: cannot reproduce; reopen with browser console log if it reappears
-- [ ] 74. Show a browser confirmation dialog when the player tries to reload or leave the page while a match is in progress, so they are warned before losing their game state
+- [x] 74. Show a browser confirmation dialog when the player tries to reload or leave the page while a match is in progress, so they are warned before losing their game state
 - [x] 77. Each dealt tile slots immediately into its sorted position in the hand during deal animation
 - [x] 78. Wall tile count decreases in real time during the deal animation
 - [ ] 79. Tooltip on the tile count showing "N tiles remaining on the wall"

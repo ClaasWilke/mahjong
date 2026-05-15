@@ -1247,6 +1247,16 @@ export function GameBoard() {
     actionLogBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [actionLog])
 
+  useEffect(() => {
+    if (match.status !== 'playing') return
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [match.status])
+
   function handleTileClick(i: number) {
     if (isOver || match.pendingClaim) return
     if (!match.humanMustDiscard && eastHand.length !== 14 - 3 * nDeclaredSets) return
