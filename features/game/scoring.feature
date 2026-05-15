@@ -77,3 +77,18 @@ Feature: Basic match scoring
     Then the breakdown contains "Pung of Bamboo 6: 2 pts"
     And the breakdown contains "Concealed Pung of Bamboo 5: 4 pts"
     And the total is 14
+
+  # Story 89: score must not count a concealed Pung from tiles shared between a Chow and the pair
+
+  Scenario: A terminal shared between a Chow and the pair is not falsely scored as a Pung
+    # Repro: Chow Bamboo 1-3, Chow Circles 5-7, Chow Circles 7-9, Chow Characters 7-9, Pair Circles 9
+    # circles-9 appears 3 times total (once in the Chow, twice as the pair) — must NOT be scored as a Pung
+    When I calculate the score for a winning hand of "bamboo-1, bamboo-2, bamboo-3, circles-5, circles-6, circles-7, circles-7, circles-8, circles-9, circles-9, circles-9, characters-7, characters-8, characters-9"
+    Then the breakdown does not contain a line labelled "Concealed Pung of Circle 9"
+    And the total is 8
+
+  Scenario: A genuine concealed Pung in a full winning hand is still scored correctly
+    # Pung Bamboo 9 + Chow Circles 1-3 + Chow Circles 4-6 + Chow Characters 2-4 + Pair Bamboo 1
+    When I calculate the score for a winning hand of "bamboo-1, bamboo-1, bamboo-9, bamboo-9, bamboo-9, circles-1, circles-2, circles-3, circles-4, circles-5, circles-6, characters-2, characters-3, characters-4"
+    Then the breakdown contains "Concealed Pung of Bamboo 9: 8 pts"
+    And the total is 16

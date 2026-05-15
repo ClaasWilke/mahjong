@@ -90,7 +90,26 @@ When(
   'I calculate the score for a hand with a concealed Pung of {string} in hand',
   function (this: ScoringWorld, name: string) {
     const tile = parseTile(name)
-    this.breakdown = calculateScore([], [tile, tile, tile])
+    // Full 14-tile winning hand: Pung(tile) + 3 filler Chows + Pair(East Wind)
+    // Fillers use values/suits that don't overlap with any test tile
+    const east: Tile = { type: 'wind', wind: 'east' }
+    const hand: Tile[] = [
+      tile,
+      tile,
+      tile,
+      { type: 'suit', suit: 'bamboo', value: 1 },
+      { type: 'suit', suit: 'bamboo', value: 2 },
+      { type: 'suit', suit: 'bamboo', value: 3 },
+      { type: 'suit', suit: 'circles', value: 4 },
+      { type: 'suit', suit: 'circles', value: 5 },
+      { type: 'suit', suit: 'circles', value: 6 },
+      { type: 'suit', suit: 'characters', value: 7 },
+      { type: 'suit', suit: 'characters', value: 8 },
+      { type: 'suit', suit: 'characters', value: 9 },
+      east,
+      east,
+    ]
+    this.breakdown = calculateScore([], hand)
   }
 )
 
@@ -98,7 +117,38 @@ When(
   'I calculate the score for a hand with a declared Pung of {string} and a concealed Pung of {string} in hand',
   function (this: ScoringWorld, name1: string, name2: string) {
     const tile2 = parseTile(name2)
-    this.breakdown = calculateScore([makePung(name1)], [tile2, tile2, tile2])
+    const east: Tile = { type: 'wind', wind: 'east' }
+    // 11-tile in-hand portion (1 declared set): Pung(tile2) + 2 filler Chows + Pair(East Wind)
+    const hand: Tile[] = [
+      tile2,
+      tile2,
+      tile2,
+      { type: 'suit', suit: 'circles', value: 4 },
+      { type: 'suit', suit: 'circles', value: 5 },
+      { type: 'suit', suit: 'circles', value: 6 },
+      { type: 'suit', suit: 'characters', value: 7 },
+      { type: 'suit', suit: 'characters', value: 8 },
+      { type: 'suit', suit: 'characters', value: 9 },
+      east,
+      east,
+    ]
+    this.breakdown = calculateScore([makePung(name1)], hand)
+  }
+)
+
+When(
+  'I calculate the score for a winning hand of {string}',
+  function (this: ScoringWorld, tileList: string) {
+    const tiles = tileList.split(',').map((s) => parseTile(s.trim()))
+    this.breakdown = calculateScore([], tiles)
+  }
+)
+
+Then(
+  'the breakdown does not contain a line labelled {string}',
+  function (this: ScoringWorld, label: string) {
+    const found = this.breakdown.lines.some((l) => l.label === label)
+    assert.ok(!found, `Expected breakdown NOT to contain "${label}" but it did`)
   }
 )
 

@@ -1,5 +1,6 @@
 import type { Tile } from './tile'
 import type { DeclaredSet } from './match'
+import { decomposeWinningHand } from './winning-hand'
 
 export interface ScoreLine {
   label: string
@@ -77,24 +78,24 @@ export function calculateScore(
     lines.push({ label, points, tiles: set.tiles })
   }
 
-  // Score concealed Pungs remaining in the winner's hand (groups of exactly 3 identical tiles).
-  // Concealed Pungs score double vs melded: 4 pts for simples, 8 pts for terminals/honours.
-  const counts = new Map<string, { tile: Tile; count: number }>()
-  for (const tile of winnerHand) {
-    const key = tileIdentityKey(tile)
-    const entry = counts.get(key)
-    if (entry) entry.count++
-    else counts.set(key, { tile, count: 1 })
-  }
-  for (const { tile, count } of counts.values()) {
-    if (count === 3) {
-      const highValue = isTerminalOrHonour(tile)
-      const name = tileLabel(tile)
-      lines.push({
-        label: `Concealed Pung of ${name}`,
-        points: highValue ? 8 : 4,
-        tiles: [tile, tile, tile],
-      })
+  // Score concealed Pungs remaining in the winner's hand.
+  // Use the actual winning decomposition so tiles shared between a Chow and the pair
+  // are never mistaken for a Pung (e.g. Chow 7-9 + Pair 9 share three copies of 9).
+  if (winnerHand.length > 0) {
+    const decomposed = decomposeWinningHand(winnerHand)
+    if (decomposed) {
+      for (const meld of decomposed.melds) {
+        const tile = meld[0]
+        if (meld.every((t) => tilesMatch(t, tile))) {
+          const highValue = isTerminalOrHonour(tile)
+          const name = tileLabel(tile)
+          lines.push({
+            label: `Concealed Pung of ${name}`,
+            points: highValue ? 8 : 4,
+            tiles: meld,
+          })
+        }
+      }
     }
   }
 

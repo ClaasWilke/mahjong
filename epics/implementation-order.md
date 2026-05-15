@@ -76,7 +76,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 27. Losers pay the winner based on the score
 - [x] 28. Maintain a running total score across all matches in a session
 - [x] 83. Fix: concealed Pungs and Kongs in the winning hand are missing from the score breakdown and total
-- [ ] 89. Fix: score breakdown incorrectly counts a concealed Pong when the same tile appears in both a Chow and the pair (repro: Chow Circles 7–9 + Pair Circles 9 are scored as a hidden Pong of Circles 9)
+- [x] 89. Fix: score breakdown incorrectly counts a concealed Pong when the same tile appears in both a Chow and the pair (repro: Chow Circles 7–9 + Pair Circles 9 are scored as a hidden Pong of Circles 9)
 
 ---
 
