@@ -1,5 +1,0 @@
-- Animation for drawing: draw the human tiles in a random order as currently implemented, but sort them instantly.
-- Drawing animation: the number of remaining tiles on the wall should decrease during animation and should not instantly show a 83.
-- The number of remaining tiles on the wall should show a label on a mouse over efect explaing what this number means, e.g. `83 tiles remaining on the wall`.
-- The NPC players should get random names instead of "NPC1", "NPC2", "NPC3"
-- The human user should be able to enter its name (maybe via dialog if not set yet, then stored in the browser's cache, and also a menu option to change the name any time).
