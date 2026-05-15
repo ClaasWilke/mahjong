@@ -50,8 +50,10 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 21. Implement claim priority: Mahjong > Pung/Kong > Chow
 - [x] 22. NPCs claim discards when it benefits their hand
 - [x] 42. Fix: recognize a winning hand when claiming a Pung or Chow completes the hand
+- [ ] 85. Fix: the app incorrectly offers a Mahjong claim on a discard that does not complete a winning hand (repro: declared Pung of Bamboo 6, declared Pung of Bamboo 3, concealed Pung of Bamboo 4, concealed pair of Bamboo 5, concealed pair of Bamboo 8 — app wrongly allows claiming Bamboo 2 for Mahjong)
 - [x] 43. Fix: display NPC declared sets (claimed Pungs) face-up next to their hand
 - [x] 62. Fix: after the human player claims a Pung and discards, the turn incorrectly returns to the human player instead of passing to the NPCs
+- [ ] 86. Fix: the Draw button appears immediately after the human player declines a claim, before all NPCs have taken their turns
 - [x] 68. Fix: when claiming a Chow with multiple valid sequences, let the player choose which sequence to form
 
 ### Epic 6 — Kong (Quad)
@@ -131,6 +133,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 81. Human player can enter their name, stored in the browser
 - [ ] 82. Discard pile for the top player fills right-to-left; right-side player fills bottom-to-top
 - [x] 84. Display an NPC's winning hand grouped by sets (declared sets, then concealed sets/sequences, then pair) so the structure is clear at a glance
+- [ ] 87. Move the NPC difficulty setting from the inline dropdown into an app header menu (NPC → Difficulty)
 
 ### Epic 12 — Help & Rules
 

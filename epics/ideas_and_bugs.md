@@ -1,3 +1,0 @@
-- Bug: I had the following sets: Declared Pong of Bamboo 6; declared Pong of Bammboo 3; concealed Pong of Bamboo 4, concealed Pair of Bamboo 5, concealed Pair of Bamboo 8. The app allowed me to take a declined Bamboo 2 to complete a Mahjongg which is obviously wrong.
-- Bug: the button to draw a tile is immediately shown after declining a tile. It should appear only, if the user has its next turn. You can even click the button and draw a tile before all the NPCs have done their turn.
-- Move the NPC difficulty setting from the dropdown into a menu at the top, menu entry "NPC" -> "Difficulty".
