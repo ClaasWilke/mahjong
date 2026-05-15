@@ -54,6 +54,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 43. Fix: display NPC declared sets (claimed Pungs) face-up next to their hand
 - [x] 62. Fix: after the human player claims a Pung and discards, the turn incorrectly returns to the human player instead of passing to the NPCs
 - [x] 86. Fix: the Draw button appears immediately after the human player declines a claim, before all NPCs have taken their turns
+- [ ] 90. Fix: after the human player claims a discard and discards, subsequent NPC turns should restart from South (NPC1) rather than continuing from where the pre-claim NPC queue left off (repro: claiming NPC2's discard caused only NPC3 to play, skipping NPC1)
 - [x] 68. Fix: when claiming a Chow with multiple valid sequences, let the player choose which sequence to form
 
 ### Epic 6 — Kong (Quad)

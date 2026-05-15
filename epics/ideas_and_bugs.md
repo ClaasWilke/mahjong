@@ -1,0 +1,1 @@
+- The following action log sounds like a bug: "NPC2 discarded South Wind; You claimed a Pung; You discarded Bamboo 5; NPC3 drew a tile; NPC3 discarded Character 6". Why was it NPC3's turn after I discarded a tile?
