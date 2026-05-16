@@ -1169,6 +1169,24 @@ export function GameBoard() {
           winner: null,
         }))
       }
+      // 2 tiles each in West and North — enough to verify fill direction
+      w.__devPrefillNpcDiscardPiles = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [safeHumanHand as Match['hands'][0], ...safeNpcHands] as Match['hands'],
+          discardPiles: [
+            [],
+            [],
+            [overflowTile(0), overflowTile(1)], // West (top): 2 tiles
+            [overflowTile(0), overflowTile(1)], // North (right): 2 tiles
+          ],
+          declaredSets: [[], [], [], []],
+          pendingClaim: null,
+          humanMustDiscard: false,
+          status: 'playing',
+          winner: null,
+        }))
+      }
       return () => {
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -1195,6 +1213,7 @@ export function GameBoard() {
         delete w.__devSetHumanReadyToDraw
         delete w.__devSetDealingIndex
         delete w.__devPrefillDiscardPileOverflow
+        delete w.__devPrefillNpcDiscardPiles
       }
     }
   }, [])

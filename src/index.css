@@ -150,6 +150,15 @@ body {
   flex-wrap: wrap-reverse;
 }
 
+/* Top player fills right-to-left; right-side player fills bottom-to-top */
+.discard-pile[data-player='west'] {
+  flex-direction: row-reverse;
+}
+
+.discard-pile[data-player='north'] {
+  flex-direction: column-reverse;
+}
+
 .discard-gap {
   flex: 1;
   display: flex;

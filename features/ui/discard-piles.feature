@@ -39,3 +39,15 @@ Feature: Discard piles
     Given I open the game
     And the discard pile overflow layout is set up via the test hook
     Then the oldest tile in the right-side NPC player's discard pile is to the right of the newest tile
+
+  # Story 82: Top player fills right-to-left; right-side player fills bottom-to-top
+
+  Scenario: Top NPC player's discard pile fills right-to-left
+    Given I open the game
+    And the NPC discard pile directions are set up via the test hook
+    Then the oldest tile in the top NPC player's discard pile is to the right of the newest tile
+
+  Scenario: Right-side NPC player's discard pile fills bottom-to-top
+    Given I open the game
+    And the NPC discard pile directions are set up via the test hook
+    Then the oldest tile in the right-side NPC player's discard pile is below the newest tile
