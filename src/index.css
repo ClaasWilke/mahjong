@@ -545,14 +545,110 @@ body {
 
 /* ── Game layout (board + action log side-by-side) ────────────────────────── */
 
+/* ── App root & header ────────────────────────────────────────────────────── */
+
+.app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #1a4a1a;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.app-header-menu {
+  position: relative;
+}
+
+.menu-button {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: #a5d6a7;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 3px 10px;
+}
+
+.menu-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.menu-dropdown {
+  background: #1e3a1e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  left: 0;
+  list-style: none;
+  margin: 0;
+  min-width: 180px;
+  padding: 4px 0;
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 100;
+}
+
+.menu-item {
+  background: transparent;
+  border: none;
+  color: #e0e0e0;
+  cursor: pointer;
+  display: block;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  text-align: left;
+  width: 100%;
+}
+
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+/* ── Player name (inline editable) ───────────────────────────────────────── */
+
+.player-name {
+  cursor: pointer;
+  text-decoration: underline dotted rgba(165, 214, 167, 0.5);
+}
+
+.player-name:hover {
+  text-decoration: underline solid rgba(165, 214, 167, 0.8);
+}
+
+.player-name-input {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid #a5d6a7;
+  border-radius: 3px;
+  color: #a5d6a7;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 1px 4px;
+  width: 8em;
+}
+
+.player-name-input:focus {
+  outline: none;
+}
+
 .game-layout {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
   gap: 12px;
   padding: 8px;
-  min-height: 100vh;
-  background: #1a4a1a;
+  flex: 1;
 }
 
 /* ── Action log ───────────────────────────────────────────────────────────── */
