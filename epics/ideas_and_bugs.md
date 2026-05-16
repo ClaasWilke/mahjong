@@ -1,5 +1,0 @@
-- Add a menu option "Match" -> "Detailed Score" showing a table listing the scores of all games played in this match so far as well as a total score below. The score is shown as a closable dialog.
-- Next to the round indicator "East Round" also display, wether the 1st, 2nd, 3rd or 4th player is dealing
-- Can you suppress the "text marker" cursor typically used in browsers when hovering over text? I want the cursor to change only, if the app supports clickable actions on these items such as selecting a tile for discard or changing the human user's name.
-- Introduce a menu option "Language", supporting both "English" and "Deutsch". If "Deutsch" is selected, all labels, menus and banners should be shown is German instead of English. Maybe you could implement this feature by support for adding further languages later on (i.e. internationalization).
-- Possible Bug: when starting the "South" round, the dealer should play the South wind instead of the East wind, right?

@@ -86,6 +86,8 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ### Epic 8 — Full Game Session
 
 - [x] 29. Implement Wind Rounds (East → South → West → North); each player deals once per wind
+- [ ] 91. Add a "Detailed Score" entry to the Match menu showing a closable dialog with a table of all games played — one row per game with each player's score, and a totals row at the bottom
+- [ ] 92. Display the current dealer's position (1st, 2nd, 3rd, or 4th in the round) next to the round indicator in the header
 - [ ] 30. Dealer retains deal on a win (dealer's privilege)
 - [ ] 31. Display final total scores after all rounds to determine the game winner
 - [ ] 75. Add a "New Match" button that resets the board and starts a fresh match at any time
@@ -137,9 +139,14 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 84. Display an NPC's winning hand grouped by sets (declared sets, then concealed sets/sequences, then pair) so the structure is clear at a glance
 - [x] 88. Fix: when a left- or right-side NPC player wins, their winning hand sets are displayed horizontally instead of vertically, inconsistent with the rotated side-player layout
 - [x] 87. Move the NPC difficulty setting from the inline dropdown into an app header menu (NPC → Difficulty)
+- [ ] 93. Suppress the text-selection cursor when hovering over non-interactive UI text so the app feels like a game, not a document
 
 ### Epic 12 — Help & Rules
 
 - [ ] 71. Add a "Help" menu in the app header with a "Rules" entry
 - [ ] 72. Rules page: explain base Mahjong rules with illustrative tile examples
 - [ ] 73. Close the Rules page and return to the current match state unchanged
+
+### Epic 13 — Internationalization
+
+- [ ] 94. Add a Language menu to the header supporting English and Deutsch, applying the chosen language to all UI text, menus, and banners; designed to allow adding more languages later
