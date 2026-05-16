@@ -16,11 +16,11 @@ Feature: Deal position indicator in the header
     Then the deal position indicator shows "2nd"
 
   Scenario: After three completed games the deal position shows "4th"
-    Given NPC South has won via the test hook
+    Given NPC North has won via the test hook
     When I start a new match
-    And NPC South has won via the test hook
+    And NPC North has won via the test hook
     And I start a new match
-    And NPC South has won via the test hook
+    And NPC North has won via the test hook
     And I start a new match
     Then the deal position indicator shows "4th"
 

@@ -1556,9 +1556,11 @@ export function GameBoard() {
   }
 
   function handleNextGame() {
-    const nextDealer = (dealerIndex + 1) % 4
-    const nextWindRound = dealerIndex === 3 ? (windRound + 1) % 4 : windRound
-    const nextGameInRound = nextWindRound !== windRound ? 1 : gameInRound + 1
+    const dealerWon = match.winner !== null && match.winner === dealerIndex
+    const nextDealer = dealerWon ? dealerIndex : (dealerIndex + 1) % 4
+    const roundAdvances = !dealerWon && dealerIndex === 3
+    const nextWindRound = roundAdvances ? (windRound + 1) % 4 : windRound
+    const nextGameInRound = roundAdvances ? 1 : dealerWon ? gameInRound : gameInRound + 1
     startNewGame(nextDealer, nextWindRound, nextGameInRound)
   }
 
