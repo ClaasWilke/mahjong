@@ -594,6 +594,104 @@ body {
   justify-content: center;
 }
 
+/* ── Rules page ───────────────────────────────────────────────────────────── */
+
+.rules-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.rules-page {
+  background: #1b5e20;
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  color: #c8e6c9;
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  max-width: 680px;
+  width: 90vw;
+}
+
+.rules-page__header {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.rules-page__title {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.rules-page__body {
+  overflow-y: auto;
+  padding: 16px 20px 20px;
+}
+
+.rules-section {
+  margin-bottom: 20px;
+}
+
+.rules-section__heading {
+  font-size: 1rem;
+  font-weight: bold;
+  margin: 0 0 8px;
+  color: #a5d6a7;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding-bottom: 4px;
+}
+
+.rules-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.rules-tiles__group {
+  align-items: center;
+  display: flex;
+  gap: 2px;
+}
+
+.rules-tiles__label {
+  font-size: 0.75rem;
+  color: #a5d6a7;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.rules-tile {
+  height: 36px;
+  width: auto;
+}
+
+.rules-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.rules-list li {
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+
+.rules-inline-tiles {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
 .detailed-score-table {
   border-collapse: collapse;
   font-size: 0.9rem;

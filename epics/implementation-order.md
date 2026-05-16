@@ -152,9 +152,9 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 ### Epic 12 — Help & Rules
 
-- [ ] 71. Add a "Help" menu in the app header with a "Rules" entry
-- [ ] 72. Rules page: explain base Mahjong rules with illustrative tile examples
-- [ ] 73. Close the Rules page and return to the current match state unchanged
+- [x] 71. Add a "Help" menu in the app header with a "Rules" entry
+- [x] 72. Rules page: explain base Mahjong rules with illustrative tile examples
+- [x] 73. Close the Rules page and return to the current match state unchanged
 
 ### Epic 13 — Internationalization
 

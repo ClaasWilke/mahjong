@@ -438,6 +438,264 @@ function DetailedScoreDialog({
   )
 }
 
+// ── Rules page ───────────────────────────────────────────────────────────────
+
+function RulesPage({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="rules-overlay">
+      <div data-testid="rules-page" className="rules-page" role="dialog" aria-modal="true">
+        <div className="rules-page__header">
+          <span className="rules-page__title">Mahjong Rules</span>
+          <button
+            data-testid="btn-close-rules"
+            className="score-dialog__close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <div className="rules-page__body">
+          <section className="rules-section">
+            <h2 className="rules-section__heading">Tile Types</h2>
+            <p>
+              The standard set has 136 tiles across three suit families and two honour families.
+            </p>
+            <div className="rules-tiles">
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">Bamboo</span>
+                {[1, 2, 3].map((v) => (
+                  <img
+                    key={v}
+                    data-testid="tile"
+                    src={`/bricks/bamboo${v}n.gif`}
+                    alt={`Bamboo ${v}`}
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">Circles</span>
+                {[1, 2, 3].map((v) => (
+                  <img
+                    key={v}
+                    data-testid="tile"
+                    src={`/bricks/lotus${v}n.gif`}
+                    alt={`Circles ${v}`}
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">Characters</span>
+                {[1, 2, 3].map((v) => (
+                  <img
+                    key={v}
+                    data-testid="tile"
+                    src={`/bricks/letter${v}n.gif`}
+                    alt={`Characters ${v}`}
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">Winds</span>
+                {['e', 's', 'w', 'n'].map((w) => (
+                  <img
+                    key={w}
+                    data-testid="tile"
+                    src={`/bricks/wind${w}n.gif`}
+                    alt={`${w} wind`}
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">Dragons</span>
+                {['r', 'g', 'w'].map((d) => (
+                  <img
+                    key={d}
+                    data-testid="tile"
+                    src={`/bricks/dragon${d}n.gif`}
+                    alt={`${d} dragon`}
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="rules-section">
+            <h2 className="rules-section__heading">Turn Flow</h2>
+            <p>
+              On your turn: draw one tile from the wall, then discard one tile from your hand. The
+              other players may then claim your discard.
+            </p>
+          </section>
+
+          <section className="rules-section">
+            <h2 className="rules-section__heading">Claiming Discards</h2>
+            <ul className="rules-list">
+              <li>
+                <strong>Pung</strong> — claim any player's discard to complete a triplet (three
+                identical tiles). Example:
+                <span className="rules-inline-tiles">
+                  {[1, 1, 1].map((_, i) => (
+                    <img
+                      key={i}
+                      data-testid="tile"
+                      src="/bricks/bamboo5n.gif"
+                      alt="Bamboo 5"
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
+              </li>
+              <li>
+                <strong>Chow</strong> — claim the left-hand neighbor's discard to complete a
+                sequence of three consecutive suit tiles. Example:
+                <span className="rules-inline-tiles">
+                  {[3, 4, 5].map((v) => (
+                    <img
+                      key={v}
+                      data-testid="tile"
+                      src={`/bricks/bamboo${v}n.gif`}
+                      alt={`Bamboo ${v}`}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
+              </li>
+              <li>
+                <strong>Kong</strong> — claim any player's discard to complete a quad (four
+                identical tiles). Draw a replacement tile from the wall end.
+              </li>
+              <li>
+                <strong>Priority</strong>: Mahjong &gt; Pung / Kong &gt; Chow.
+              </li>
+            </ul>
+          </section>
+
+          <section className="rules-section">
+            <h2 className="rules-section__heading">Winning</h2>
+            <p>
+              Declare <strong>Mahjong</strong> when your hand forms four sets (Pungs, Kongs, or
+              Chows) plus one pair. You can win on a self-drawn tile or by claiming an opponent's
+              discard.
+            </p>
+            <div className="rules-tiles">
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">Pair</span>
+                {[1, 1].map((_, i) => (
+                  <img
+                    key={i}
+                    data-testid="tile"
+                    src="/bricks/dragonrn.gif"
+                    alt="Red Dragon"
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">Pung</span>
+                {[1, 2, 3].map((_, i) => (
+                  <img
+                    key={i}
+                    data-testid="tile"
+                    src="/bricks/bamboo1n.gif"
+                    alt="Bamboo 1"
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">Chow</span>
+                {[2, 3, 4].map((v) => (
+                  <img
+                    key={v}
+                    data-testid="tile"
+                    src={`/bricks/lotus${v}n.gif`}
+                    alt={`Circles ${v}`}
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="rules-section">
+            <h2 className="rules-section__heading">Scoring</h2>
+            <p>The winner scores points; each loser pays the winner the full score.</p>
+            <ul className="rules-list">
+              <li>
+                <strong>Base</strong>: every win starts at 8 points.
+              </li>
+              <li>
+                <strong>Pung of simples</strong> (tiles 2–8): +2 pts; terminal or honour: +4 pts.
+              </li>
+              <li>
+                <strong>Kong</strong>: double the Pung value (+4 / +8); concealed Kong doubles again
+                (+8 / +16).
+              </li>
+              <li>
+                <strong>All Concealed</strong> (no melded sets): +10 pts.
+              </li>
+              <li>
+                <strong>All Pungs</strong> (no Chows): +6 pts.
+              </li>
+              <li>
+                <strong>Full Flush</strong> (one suit, no honours): +12 pts.{' '}
+                <strong>Half Flush</strong> (one suit + honours): +4 pts.
+              </li>
+              <li>
+                <strong>Three Dragons</strong> / <strong>Four Winds</strong> (Pungs of all three
+                dragons or all four winds): +16 pts each.
+              </li>
+              <li>
+                <strong>Seat Wind Pung / Prevailing Wind Pung</strong>: +2 pts each.
+              </li>
+              <li>
+                <strong>Dragon, Seat Wind, or Prevailing Wind pair</strong>: +2 pts each.
+              </li>
+            </ul>
+          </section>
+
+          <section className="rules-section">
+            <h2 className="rules-section__heading">Session Structure</h2>
+            <p>A full session consists of four rounds — East, South, West, and North.</p>
+            <ul className="rules-list">
+              <li>
+                Each round has four games, one per player as dealer. The dealer sits East for that
+                game.
+              </li>
+              <li>
+                <strong>Dealer's privilege</strong>: if the dealer wins, they deal again (an extra
+                game in that round position).
+              </li>
+              <li>
+                Session scores accumulate across all games. The player with the highest total after
+                all four rounds wins the session.
+              </li>
+            </ul>
+            <div className="rules-tiles">
+              {(['e', 's', 'w', 'n'] as const).map((w) => (
+                <div key={w} className="rules-tiles__group">
+                  <img
+                    data-testid="tile"
+                    src={`/bricks/wind${w}n.gif`}
+                    alt={`${w} wind`}
+                    className="rules-tile"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function NewSessionConfirmDialog({
   onConfirm,
   onCancel,
@@ -562,6 +820,7 @@ export function GameBoard() {
   const [showScoreDialog, setShowScoreDialog] = useState(false)
   const [showDetailedScore, setShowDetailedScore] = useState(false)
   const [showNewSessionConfirm, setShowNewSessionConfirm] = useState(false)
+  const [showRules, setShowRules] = useState(false)
   const [sessionOver, setSessionOver] = useState(false)
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
   const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
@@ -572,6 +831,8 @@ export function GameBoard() {
   const menuRef = useRef<HTMLDivElement>(null)
   const [npcMenuOpen, setNpcMenuOpen] = useState(false)
   const npcMenuRef = useRef<HTMLDivElement>(null)
+  const [helpMenuOpen, setHelpMenuOpen] = useState(false)
+  const helpMenuRef = useRef<HTMLDivElement>(null)
   const hasAppliedPayment = useRef(false)
   const [actionLog, setActionLog] = useState<string[]>([])
   const actionLogBottomRef = useRef<HTMLLIElement>(null)
@@ -1598,6 +1859,17 @@ export function GameBoard() {
     return () => document.removeEventListener('mousedown', handler)
   }, [npcMenuOpen])
 
+  useEffect(() => {
+    if (!helpMenuOpen) return
+    const handler = (e: MouseEvent) => {
+      if (helpMenuRef.current && !helpMenuRef.current.contains(e.target as Node)) {
+        setHelpMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [helpMenuOpen])
+
   function handleNameSave(
     e: React.FocusEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>
   ) {
@@ -1915,6 +2187,31 @@ export function GameBoard() {
                 </select>
               </div>
             </div>
+          )}
+        </div>
+        <div className="app-header-menu" ref={helpMenuRef}>
+          <button
+            data-testid="help-menu-button"
+            className="menu-button"
+            onClick={() => setHelpMenuOpen((o) => !o)}
+          >
+            Help
+          </button>
+          {helpMenuOpen && (
+            <ul data-testid="help-menu-dropdown" className="menu-dropdown">
+              <li>
+                <button
+                  data-testid="help-menu-item-rules"
+                  className="menu-item"
+                  onClick={() => {
+                    setShowRules(true)
+                    setHelpMenuOpen(false)
+                  }}
+                >
+                  Rules
+                </button>
+              </li>
+            </ul>
           )}
         </div>
         <span data-testid="round-indicator" className="round-indicator">
@@ -2273,6 +2570,7 @@ export function GameBoard() {
               onCancel={() => setShowNewSessionConfirm(false)}
             />
           )}
+          {showRules && <RulesPage onClose={() => setShowRules(false)} />}
           {match.status === 'draw' && (
             <div data-testid="draw-banner" className="game-over-banner">
               Draw — wall exhausted
