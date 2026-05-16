@@ -1,0 +1,56 @@
+Feature: Detailed Score dialog
+
+  # Story 91: A "Detailed Score" entry in the Match menu opens a dialog showing
+  # one row per completed game in the current session with each player's score,
+  # and a totals row at the bottom.
+
+  Background:
+    Given I open the game
+
+  Scenario: The Match menu contains a "Detailed Score" entry
+    When I open the Match menu
+    Then the Match menu contains a "Detailed Score" entry
+
+  Scenario: Clicking "Detailed Score" opens a dialog
+    When I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then the Detailed Score dialog is visible
+
+  Scenario: The Detailed Score dialog can be closed
+    When I open the Match menu
+    And I click the "Detailed Score" menu item
+    And I close the Detailed Score dialog
+    Then the Detailed Score dialog is not visible
+
+  Scenario: Before any game is complete the table shows no rows
+    When I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then the Detailed Score table has 0 game rows
+
+  Scenario: After one completed game the table shows one row with correct scores
+    Given NPC South has won via the test hook
+    When I start a new match
+    And I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then the Detailed Score table has 1 game rows
+    And in game row 1 the score for wind "East" is -8
+    And in game row 1 the score for wind "South" is 24
+
+  Scenario: After two completed games the table shows two rows
+    Given NPC South has won via the test hook
+    When I start a new match
+    And NPC South has won via the test hook
+    And I start a new match
+    And I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then the Detailed Score table has 2 game rows
+
+  Scenario: The totals row shows the running sum across all games
+    Given NPC South has won via the test hook
+    When I start a new match
+    And NPC South has won via the test hook
+    And I start a new match
+    And I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then the Detailed Score totals row shows -16 for wind "East"
+    And the Detailed Score totals row shows 48 for wind "South"

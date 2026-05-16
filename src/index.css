@@ -506,6 +506,40 @@ body {
   text-align: center;
 }
 
+.detailed-score-dialog {
+  min-width: 420px;
+}
+
+.detailed-score-table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+.detailed-score-table th,
+.detailed-score-table td {
+  padding: 4px 10px;
+  text-align: right;
+}
+
+.detailed-score-table th:first-child,
+.detailed-score-table td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+
+.detailed-score-table thead th {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  font-weight: bold;
+  padding-bottom: 6px;
+}
+
+.detailed-score-table tfoot td {
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  font-weight: bold;
+  padding-top: 6px;
+}
+
 .player-area--won {
   filter: drop-shadow(0 0 8px rgba(255, 213, 79, 0.8));
 }

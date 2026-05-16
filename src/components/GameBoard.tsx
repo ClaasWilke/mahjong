@@ -329,6 +329,78 @@ function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
 
 // ── Score dialog ──────────────────────────────────────────────────────────────
 
+const PHYSICAL_WINDS = ['East', 'South', 'West', 'North']
+
+function DetailedScoreDialog({
+  gameHistory,
+  sessionScores,
+  playerNames,
+  onClose,
+}: {
+  gameHistory: [number, number, number, number][]
+  sessionScores: [number, number, number, number]
+  playerNames: string[]
+  onClose: () => void
+}) {
+  const fmt = (n: number) => (n > 0 ? `+${n}` : String(n))
+  return (
+    <div className="score-dialog-overlay">
+      <div
+        data-testid="detailed-score-dialog"
+        className="score-dialog detailed-score-dialog"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="score-dialog__header">
+          <span className="score-dialog__title">Detailed Score</span>
+          <button
+            data-testid="btn-close-detailed-score"
+            className="score-dialog__close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <table className="detailed-score-table" data-testid="detailed-score-table">
+          <thead>
+            <tr>
+              <th>Game</th>
+              {playerNames.map((name, i) => (
+                <th key={i} data-wind={PHYSICAL_WINDS[i]}>
+                  {name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {gameHistory.map((deltas, idx) => (
+              <tr key={idx} data-testid="game-row" data-game-index={idx}>
+                <td>{idx + 1}</td>
+                {deltas.map((delta, i) => (
+                  <td key={i} data-wind={PHYSICAL_WINDS[i]}>
+                    {fmt(delta)} pts
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr data-testid="totals-row">
+              <td>Total</td>
+              {sessionScores.map((total, i) => (
+                <td key={i} data-wind={PHYSICAL_WINDS[i]}>
+                  {fmt(total)} pts
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 function ScoreDialog({
   sets,
   hand,
@@ -413,7 +485,9 @@ export function GameBoard() {
   const [pendingNpcTurns, setPendingNpcTurns] = useState<number[] | null>(null)
   const [drawnTileIndex, setDrawnTileIndex] = useState<number | null>(null)
   const [showScoreDialog, setShowScoreDialog] = useState(false)
+  const [showDetailedScore, setShowDetailedScore] = useState(false)
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
+  const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
   const [humanName, setHumanName] = useState(() => localStorage.getItem('playerName') ?? '')
   const [npcNames] = useState<[string, string, string]>(pickNpcNames)
   const [editingName, setEditingName] = useState(false)
@@ -1334,6 +1408,7 @@ export function GameBoard() {
         prev[2] + deltas[2],
         prev[3] + deltas[3],
       ])
+      setGameHistory((prev) => [...prev, deltas as [number, number, number, number]])
     }
   }, [match.status, match.winner, match.declaredSets])
 
@@ -1669,6 +1744,18 @@ export function GameBoard() {
           </button>
           {menuOpen && (
             <ul data-testid="menu-dropdown" className="menu-dropdown">
+              <li>
+                <button
+                  data-testid="menu-item-detailed-score"
+                  className="menu-item"
+                  onClick={() => {
+                    setShowDetailedScore(true)
+                    setMenuOpen(false)
+                  }}
+                >
+                  Detailed Score
+                </button>
+              </li>
               <li>
                 <button
                   data-testid="menu-item-change-name"
@@ -2033,6 +2120,14 @@ export function GameBoard() {
               humanName={humanName}
               playerNames={playerNames}
               onClose={() => setShowScoreDialog(false)}
+            />
+          )}
+          {showDetailedScore && (
+            <DetailedScoreDialog
+              gameHistory={gameHistory}
+              sessionScores={sessionScores}
+              playerNames={playerNames}
+              onClose={() => setShowDetailedScore(false)}
             />
           )}
           {match.status === 'draw' && (

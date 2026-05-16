@@ -86,7 +86,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ### Epic 8 — Full Game Session
 
 - [x] 29. Implement Wind Rounds (East → South → West → North); each player deals once per wind
-- [ ] 91. Add a "Detailed Score" entry to the Match menu showing a closable dialog with a table of all games played — one row per game with each player's score, and a totals row at the bottom
+- [x] 91. Add a "Detailed Score" entry to the Match menu showing a closable dialog with a table of all games played — one row per game with each player's score, and a totals row at the bottom
 - [ ] 92. Display the current dealer's position (1st, 2nd, 3rd, or 4th in the round) next to the round indicator in the header
 - [ ] 30. Dealer retains deal on a win (dealer's privilege)
 - [ ] 31. Display final total scores after all rounds to determine the game winner
