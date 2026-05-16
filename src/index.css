@@ -620,6 +620,14 @@ body {
   margin-left: 8px;
 }
 
+.deal-position {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #a5d6a7;
+  pointer-events: none;
+  margin-left: 6px;
+}
+
 .dealer-indicator {
   display: inline-block;
   background: #b8860b;

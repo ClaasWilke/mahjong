@@ -475,6 +475,7 @@ export function GameBoard() {
       : Math.floor(Math.random() * 4)
   })
   const [windRound, setWindRound] = useState(0)
+  const [gameInRound, setGameInRound] = useState(1)
   const [match, setMatch] = useState<Match>(() => startMatch(dealerIndex))
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [dealingIndex, setDealingIndex] = useState(0)
@@ -1532,7 +1533,7 @@ export function GameBoard() {
     setSelectedIndex(selectedIndex === i ? null : i)
   }
 
-  function startNewGame(nextDealerIndex: number, nextWindRound: number) {
+  function startNewGame(nextDealerIndex: number, nextWindRound: number, nextGameInRound = 1) {
     const newMatch = startMatch(nextDealerIndex)
     const tiles = [...newMatch.hands[0]]
     for (let i = tiles.length - 1; i > 0; i--) {
@@ -1543,6 +1544,7 @@ export function GameBoard() {
     setMatch(newMatch)
     setDealerIndex(nextDealerIndex)
     setWindRound(nextWindRound)
+    setGameInRound(nextGameInRound)
     setDealingIndex(0)
     setSelectedIndex(null)
     setPendingNpcTurns(null)
@@ -1556,7 +1558,8 @@ export function GameBoard() {
   function handleNextGame() {
     const nextDealer = (dealerIndex + 1) % 4
     const nextWindRound = dealerIndex === 3 ? (windRound + 1) % 4 : windRound
-    startNewGame(nextDealer, nextWindRound)
+    const nextGameInRound = nextWindRound !== windRound ? 1 : gameInRound + 1
+    startNewGame(nextDealer, nextWindRound, nextGameInRound)
   }
 
   function handleDraw() {
@@ -1802,6 +1805,9 @@ export function GameBoard() {
         </div>
         <span data-testid="round-indicator" className="round-indicator">
           {roundName}
+        </span>
+        <span data-testid="deal-position" className="deal-position">
+          {['1st', '2nd', '3rd', '4th'][gameInRound - 1]}
         </span>
       </header>
       <div className="game-layout">
