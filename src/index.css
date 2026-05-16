@@ -711,13 +711,24 @@ body {
   align-self: unset;
 }
 
-/* ── Difficulty selector ──────────────────────────────────────────────────── */
+/* ── NPC menu difficulty row ──────────────────────────────────────────────── */
 
-.difficulty-selector {
+.npc-menu-dropdown {
+  min-width: 220px;
+}
+
+.npc-difficulty-row {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 200px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+}
+
+.npc-difficulty-label {
+  color: #a5d6a7;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .difficulty-label {

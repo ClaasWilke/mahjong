@@ -41,11 +41,8 @@ When('I reload the page', async function (this: E2EWorld) {
 Then(
   'I can see the app header menu button labelled {string}',
   async function (this: E2EWorld, label: string) {
-    const btn = this.page.locator('[data-testid="menu-button"]')
+    const btn = this.page.locator('.app-header').getByRole('button', { name: label })
     await btn.waitFor({ state: 'visible' })
-    const text = await btn.textContent()
-    if (!text?.includes(label))
-      throw new Error(`Expected menu button to contain "${label}", got: "${text}"`)
   }
 )
 

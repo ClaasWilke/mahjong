@@ -371,6 +371,8 @@ export function GameBoard() {
   const [editingName, setEditingName] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const [npcMenuOpen, setNpcMenuOpen] = useState(false)
+  const npcMenuRef = useRef<HTMLDivElement>(null)
   const hasAppliedPayment = useRef(false)
   const [actionLog, setActionLog] = useState<string[]>([])
   const actionLogBottomRef = useRef<HTMLLIElement>(null)
@@ -1323,6 +1325,17 @@ export function GameBoard() {
     return () => document.removeEventListener('mousedown', handler)
   }, [menuOpen])
 
+  useEffect(() => {
+    if (!npcMenuOpen) return
+    const handler = (e: MouseEvent) => {
+      if (npcMenuRef.current && !npcMenuRef.current.contains(e.target as Node)) {
+        setNpcMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [npcMenuOpen])
+
   function handleNameSave(
     e: React.FocusEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>
   ) {
@@ -1541,7 +1554,7 @@ export function GameBoard() {
             className="menu-button"
             onClick={() => setMenuOpen((o) => !o)}
           >
-            Menu
+            Match
           </button>
           {menuOpen && (
             <ul data-testid="menu-dropdown" className="menu-dropdown">
@@ -1558,6 +1571,35 @@ export function GameBoard() {
                 </button>
               </li>
             </ul>
+          )}
+        </div>
+        <div className="app-header-menu" ref={npcMenuRef}>
+          <button
+            data-testid="npc-menu-button"
+            className="menu-button"
+            onClick={() => setNpcMenuOpen((o) => !o)}
+          >
+            NPC
+          </button>
+          {npcMenuOpen && (
+            <div data-testid="npc-menu-dropdown" className="menu-dropdown npc-menu-dropdown">
+              <div className="npc-difficulty-row">
+                <label className="npc-difficulty-label" htmlFor="difficulty-select">
+                  Difficulty
+                </label>
+                <select
+                  id="difficulty-select"
+                  data-testid="difficulty-select"
+                  className="difficulty-select"
+                  value={match.difficulty}
+                  onChange={(e) => setMatch(setDifficulty(match, e.target.value as NpcDifficulty))}
+                >
+                  <option value="random">Random</option>
+                  <option value="defensive">Defensive</option>
+                  <option value="offensive">Offensive</option>
+                </select>
+              </div>
+            </div>
           )}
         </div>
       </header>
@@ -1952,22 +1994,6 @@ export function GameBoard() {
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="difficulty-selector">
-            <label className="difficulty-label" htmlFor="difficulty-select">
-              NPC difficulty
-            </label>
-            <select
-              id="difficulty-select"
-              data-testid="difficulty-select"
-              className="difficulty-select"
-              value={match.difficulty}
-              onChange={(e) => setMatch(setDifficulty(match, e.target.value as NpcDifficulty))}
-            >
-              <option value="random">Random</option>
-              <option value="defensive">Defensive</option>
-              <option value="offensive">Offensive</option>
-            </select>
           </div>
         </div>
       </div>
