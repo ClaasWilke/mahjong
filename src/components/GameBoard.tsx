@@ -254,6 +254,40 @@ function tileName(tile: Tile): string {
   return `${tile.dragon.charAt(0).toUpperCase()}${tile.dragon.slice(1)} Dragon`
 }
 
+const NPC_NAME_POOL = [
+  'Aria',
+  'Ben',
+  'Cleo',
+  'Diego',
+  'Elara',
+  'Felix',
+  'Gina',
+  'Hugo',
+  'Isla',
+  'Jiro',
+  'Kira',
+  'Leo',
+  'Mia',
+  'Nate',
+  'Ora',
+  'Petra',
+  'Quinn',
+  'Rafi',
+  'Sara',
+  'Theo',
+  'Uma',
+  'Vic',
+  'Wren',
+  'Xena',
+  'Yuki',
+  'Zara',
+]
+
+function pickNpcNames(): [string, string, string] {
+  const shuffled = [...NPC_NAME_POOL].sort(() => Math.random() - 0.5)
+  return [shuffled[0], shuffled[1], shuffled[2]]
+}
+
 function chowSequenceLabel(sequence: Tile[]): string {
   return sequence.map((t) => (t.type === 'suit' ? String(t.value) : tileName(t))).join('·')
 }
@@ -289,19 +323,19 @@ function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
 
 // ── Score dialog ──────────────────────────────────────────────────────────────
 
-const NPC_NAMES = ['East', 'South', 'West', 'North']
-
 function ScoreDialog({
   sets,
   hand,
   winnerIndex,
   humanName,
+  playerNames,
   onClose,
 }: {
   sets: DeclaredSet[]
   hand: Tile[]
   winnerIndex: number
   humanName: string
+  playerNames: string[]
   onClose: () => void
 }) {
   const { lines, total } = calculateScore(sets, hand)
@@ -309,7 +343,7 @@ function ScoreDialog({
   const paymentText =
     winnerIndex === 0
       ? `Each player pays ${displayName} ${total} pts`
-      : `${displayName} pays ${NPC_NAMES[winnerIndex]} ${total} pts`
+      : `${displayName} pays ${playerNames[winnerIndex]} ${total} pts`
   return (
     <div className="score-dialog-overlay">
       <div data-testid="score-dialog" className="score-dialog" role="dialog" aria-modal="true">
@@ -368,6 +402,7 @@ export function GameBoard() {
   const [showScoreDialog, setShowScoreDialog] = useState(false)
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
   const [humanName, setHumanName] = useState(() => localStorage.getItem('playerName') ?? '')
+  const [npcNames] = useState<[string, string, string]>(pickNpcNames)
   const [editingName, setEditingName] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -397,7 +432,7 @@ export function GameBoard() {
   const hasPendingChow = chowSequences.length > 0
   const isDeal = dealingIndex < DEAL_TOTAL
   const tileCount = isDeal ? 136 - dealingIndex : remainingWallTiles(match.wall).length
-  const playerNames = [humanName || 'You', 'NPC1', 'NPC2', 'NPC3']
+  const playerNames = [humanName || 'You', npcNames[0], npcNames[1], npcNames[2]]
   const dealStartIndex = (match.nextDrawIndex - DEAL_TOTAL + 136 * 2) % 136
   const displayWall = buildDisplayWall(match.wall, dealingIndex, dealStartIndex)
   const canMahjong = !isDeal && !isOver && (canDeclareWin(match) || hasPendingMahjong)
@@ -1654,7 +1689,7 @@ export function GameBoard() {
             {...(npcWinner === 2 ? { 'data-testid': 'winning-npc-hand' } : {})}
           >
             <div data-testid="player-label" data-wind="West" className="player-label">
-              NPC2 · West ·{' '}
+              <span data-testid="npc-name">{npcNames[1]}</span> · West ·{' '}
               <span data-testid="player-score" data-wind="West">
                 {sessionScores[2]} pts
               </span>
@@ -1705,7 +1740,7 @@ export function GameBoard() {
                 data-wind="South"
                 className="player-label player-label--side"
               >
-                <span>NPC1</span>
+                <span data-testid="npc-name">{npcNames[0]}</span>
                 <span>South</span>
                 <span data-testid="player-score" data-wind="South">
                   {sessionScores[1]} pts
@@ -1764,7 +1799,7 @@ export function GameBoard() {
                 data-wind="North"
                 className="player-label player-label--side"
               >
-                <span>NPC3</span>
+                <span data-testid="npc-name">{npcNames[2]}</span>
                 <span>North</span>
                 <span data-testid="player-score" data-wind="North">
                   {sessionScores[3]} pts
@@ -1899,9 +1934,7 @@ export function GameBoard() {
           )}
           {npcWinner !== null && (
             <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-              <div className="win-banner__title">
-                {['East', 'South', 'West', 'North'][npcWinner]} wins!
-              </div>
+              <div className="win-banner__title">{playerNames[npcWinner]} wins!</div>
               <div className="win-banner__score-row">
                 <span className="win-banner__total">
                   {calculateScore(match.declaredSets[npcWinner], match.hands[npcWinner]).total} pts
@@ -1925,6 +1958,7 @@ export function GameBoard() {
               hand={isHumanWinner ? match.hands[0] : match.hands[npcWinner ?? 0]}
               winnerIndex={npcWinner ?? 0}
               humanName={humanName}
+              playerNames={playerNames}
               onClose={() => setShowScoreDialog(false)}
             />
           )}

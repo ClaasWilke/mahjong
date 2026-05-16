@@ -131,7 +131,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 77. Each dealt tile slots immediately into its sorted position in the hand during deal animation
 - [x] 78. Wall tile count decreases in real time during the deal animation
 - [x] 79. Tooltip on the tile count showing "N tiles remaining on the wall"
-- [ ] 80. NPC players are assigned random names at session start
+- [x] 80. NPC players are assigned random names at session start
 - [x] 81. Human player can enter their name, stored in the browser
 - [x] 82. Discard pile for the top player fills right-to-left; right-side player fills bottom-to-top
 - [x] 84. Display an NPC's winning hand grouped by sets (declared sets, then concealed sets/sequences, then pair) so the structure is clear at a glance
