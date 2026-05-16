@@ -1067,6 +1067,22 @@ export function GameBoard() {
           winner: null,
         }))
       }
+      // Human Pung from mid-queue NPC: NPC2 (West) discarded circles-7; human holds 2×circles-7.
+      // remainingNpcTurns: [3] means NPC3 (North) still needs its regular turn from before the claim.
+      // After the human discards, all 3 NPCs should restart from NPC1 — not just NPC3.
+      w.__devSetHumanPungMidNpc = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [humanPungLastNpcHumanHand, ...safeNpcHands] as Match['hands'],
+          discardPiles: [[], [], [humanPungLastNpcTile], []],
+          declaredSets: [[], [], [], []],
+          lastDiscardPlayerIndex: 2,
+          pendingClaim: { npcPlayerIndex: 2, tile: humanPungLastNpcTile, remainingNpcTurns: [3] },
+          humanMustDiscard: false,
+          status: 'playing',
+          winner: null,
+        }))
+      }
       w.__devSetSafeDiscardGame = () => {
         setMatch((current) => ({
           ...current,
@@ -1330,7 +1346,6 @@ export function GameBoard() {
 
   function handleDiscard() {
     if (selectedIndex === null) return
-    const carryQueue = npcQueue !== null ? npcQueue : [1, 2, 3]
     setNpcQueue(null)
 
     // Compute post-discard state synchronously (NPC claims on the human discard are instant)
@@ -1339,7 +1354,7 @@ export function GameBoard() {
     // so a closure over `post.lastAction` would log the wrong (NPC's) entry.
     const humanDiscardEntry = formatAction(post.lastAction!)
     setActionLog((prev) => [...prev, humanDiscardEntry])
-    let nextQueue: number[] | null = carryQueue
+    let nextQueue: number[] | null = [1, 2, 3]
 
     for (const npcIdx of [1, 2, 3] as const) {
       if (npcCanClaimMahjong(post, npcIdx)) {

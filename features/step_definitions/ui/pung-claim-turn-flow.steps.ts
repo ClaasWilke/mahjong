@@ -30,3 +30,18 @@ Given(
       .waitFor({ state: 'visible' })
   }
 )
+
+Given(
+  "the game is set up for a human Pung claim on a mid-queue NPC's discard via the test hook",
+  async function (this: E2EWorld) {
+    await this.page.evaluate(() => {
+      ;(
+        window as Record<string, unknown> & { __devSetHumanPungMidNpc?: () => void }
+      ).__devSetHumanPungMidNpc?.()
+    })
+    await this.page
+      .locator('[data-testid="player-human"] [data-testid="tile-in-hand"]')
+      .first()
+      .waitFor({ state: 'visible' })
+  }
+)

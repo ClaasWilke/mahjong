@@ -35,3 +35,12 @@ Feature: Turn flow after human claims a Pung or Chow
     And I click the Discard button
     And I skip any pending claims
     Then I see the Draw button
+
+  # Story 90: after claiming a mid-queue NPC's discard, NPC turns restart from NPC1
+
+  Scenario: All NPCs take turns after the human claims a Pung on a mid-queue NPC's discard
+    Given the game is set up for a human Pung claim on a mid-queue NPC's discard via the test hook
+    When I click the Pung button
+    And I click on tile 1 in the human player's area
+    And I click the Discard button
+    Then the NPC discard piles together show 3 tiles
