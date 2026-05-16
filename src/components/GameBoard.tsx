@@ -1881,14 +1881,16 @@ export function GameBoard() {
           {['1st', '2nd', '3rd', '4th'][gameInRound - 1]}
         </span>
       </header>
-      {sessionOver && (
-        <SessionOverBanner
-          sessionScores={sessionScores}
-          playerNames={playerNames}
-          onNewSession={handleNewSession}
-        />
-      )}
       <div className="game-layout">
+        {sessionOver && (
+          <div data-testid="session-over-overlay" className="session-over-overlay">
+            <SessionOverBanner
+              sessionScores={sessionScores}
+              playerNames={playerNames}
+              onNewSession={handleNewSession}
+            />
+          </div>
+        )}
         <div
           data-testid="game-board"
           data-dealing={isDeal ? 'true' : 'false'}

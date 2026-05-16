@@ -43,3 +43,13 @@ Then('the Session Over banner announces a winner', async function (this: E2EWorl
   const text = await winner.textContent()
   assert.ok(text && text.trim().length > 0, 'Expected session winner text to be non-empty')
 })
+
+Then('the game board is visible', async function (this: E2EWorld) {
+  await this.page.locator('[data-testid="game-board"]').waitFor({ state: 'visible' })
+})
+
+Then('the Session Over overlay has a backdrop', async function (this: E2EWorld) {
+  await this.page
+    .locator('[data-testid="session-over-overlay"]')
+    .waitFor({ state: 'visible', timeout: 5000 })
+})
