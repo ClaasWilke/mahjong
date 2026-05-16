@@ -595,10 +595,12 @@ body {
 /* ── App root & header ────────────────────────────────────────────────────── */
 
 .app-root {
+  cursor: default;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   background: #1a4a1a;
+  user-select: none;
 }
 
 .app-header {
