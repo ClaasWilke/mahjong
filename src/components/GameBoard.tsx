@@ -463,6 +463,22 @@ export function GameBoard() {
           hands: [current.hands[0], knownWinningHand, current.hands[2], current.hands[3]],
         }))
       }
+      w.__devSetNpcWestWin = () => {
+        setMatch((current) => ({
+          ...current,
+          status: 'win',
+          winner: 2,
+          hands: [current.hands[0], current.hands[1], knownWinningHand, current.hands[3]],
+        }))
+      }
+      w.__devSetNpcNorthWin = () => {
+        setMatch((current) => ({
+          ...current,
+          status: 'win',
+          winner: 3,
+          hands: [current.hands[0], current.hands[1], current.hands[2], knownWinningHand],
+        }))
+      }
       const pungForScoreDialog = {
         type: 'suit',
         suit: 'bamboo',
@@ -1192,6 +1208,8 @@ export function GameBoard() {
         delete w.__devSetWinningHand
         delete w.__devSetSafeDiscardGame
         delete w.__devSetNpcWin
+        delete w.__devSetNpcWestWin
+        delete w.__devSetNpcNorthWin
         delete w.__devSetWinWithDeclaredPung
         delete w.__devSetPendingPung
         delete w.__devSetPendingClaimRemainingNpcs

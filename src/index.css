@@ -79,6 +79,10 @@ body {
   margin-top: 6px;
 }
 
+.player-side .hand-group {
+  flex-direction: column;
+}
+
 .player-top {
   flex-direction: row;
   justify-content: center;

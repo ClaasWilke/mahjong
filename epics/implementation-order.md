@@ -135,7 +135,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 81. Human player can enter their name, stored in the browser
 - [x] 82. Discard pile for the top player fills right-to-left; right-side player fills bottom-to-top
 - [x] 84. Display an NPC's winning hand grouped by sets (declared sets, then concealed sets/sequences, then pair) so the structure is clear at a glance
-- [ ] 88. Fix: when a left- or right-side NPC player wins, their winning hand sets are displayed horizontally instead of vertically, inconsistent with the rotated side-player layout
+- [x] 88. Fix: when a left- or right-side NPC player wins, their winning hand sets are displayed horizontally instead of vertically, inconsistent with the rotated side-player layout
 - [x] 87. Move the NPC difficulty setting from the inline dropdown into an app header menu (NPC → Difficulty)
 
 ### Epic 12 — Help & Rules

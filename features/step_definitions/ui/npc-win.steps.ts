@@ -9,6 +9,24 @@ Given('NPC South has won via the test hook', async function (this: E2EWorld) {
   await this.page.waitForSelector('[data-testid="win-banner"]')
 })
 
+Given('NPC West has won via the test hook', async function (this: E2EWorld) {
+  await this.page.evaluate(() => {
+    ;(
+      window as Record<string, unknown> & { __devSetNpcWestWin?: () => void }
+    ).__devSetNpcWestWin?.()
+  })
+  await this.page.waitForSelector('[data-testid="win-banner"]')
+})
+
+Given('NPC North has won via the test hook', async function (this: E2EWorld) {
+  await this.page.evaluate(() => {
+    ;(
+      window as Record<string, unknown> & { __devSetNpcNorthWin?: () => void }
+    ).__devSetNpcNorthWin?.()
+  })
+  await this.page.waitForSelector('[data-testid="win-banner"]')
+})
+
 Then(
   "I see the winning NPC's hand displayed with {int} face-up tiles",
   async function (this: E2EWorld, count: number) {
