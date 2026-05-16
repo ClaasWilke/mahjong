@@ -1451,6 +1451,9 @@ export function GameBoard() {
         prev[3] + deltas[3],
       ])
       setGameHistory((prev) => [...prev, deltas as [number, number, number, number]])
+    } else if (match.status === 'draw' && !hasAppliedPayment.current) {
+      hasAppliedPayment.current = true
+      setGameHistory((prev) => [...prev, [0, 0, 0, 0]])
     }
   }, [match.status, match.winner, match.declaredSets])
 

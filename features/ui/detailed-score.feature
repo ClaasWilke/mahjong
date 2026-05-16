@@ -54,3 +54,23 @@ Feature: Detailed Score dialog
     And I click the "Detailed Score" menu item
     Then the Detailed Score totals row shows -16 for wind "East"
     And the Detailed Score totals row shows 48 for wind "South"
+
+  Scenario: After a drawn game the table shows one row with all-zero scores
+    Given the wall has been exhausted via the test hook
+    When I start a new match
+    And I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then the Detailed Score table has 1 game rows
+    And in game row 1 the score for wind "East" is 0
+    And in game row 1 the score for wind "South" is 0
+    And in game row 1 the score for wind "West" is 0
+    And in game row 1 the score for wind "North" is 0
+
+  Scenario: A drawn game and a won game both appear as rows in the table
+    Given NPC South has won via the test hook
+    When I start a new match
+    And the wall has been exhausted via the test hook
+    And I start a new match
+    And I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then the Detailed Score table has 2 game rows
