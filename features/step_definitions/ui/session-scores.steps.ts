@@ -3,7 +3,7 @@ import assert from 'node:assert'
 import { E2EWorld } from '../../support/e2e-world'
 
 When('I start a new match', async function (this: E2EWorld) {
-  await this.page.locator('[data-testid="btn-new-match"]').click()
+  await this.page.locator('[data-testid="btn-next-game"]').click()
 })
 
 Then(

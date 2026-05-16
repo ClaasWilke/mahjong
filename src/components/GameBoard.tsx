@@ -56,13 +56,13 @@ function TileImg({ tile, faceUp, orientation }: TileImgProps) {
 const DEAL_TOTAL = 53
 const PLACEHOLDER_TILE: Tile = { type: 'suit', suit: 'bamboo', value: 1 }
 
-function tilesDealtByStep(playerIdx: number, n: number): number {
+function tilesDealtByStep(playerIdx: number, n: number, dealer: number): number {
   let count = 0
   for (let round = 0; round < 3; round++) {
     count += Math.min(4, Math.max(0, n - (round * 16 + playerIdx * 4)))
   }
   count += Math.min(1, Math.max(0, n - (48 + playerIdx)))
-  if (playerIdx === 0) count += Math.min(1, Math.max(0, n - 52))
+  if (playerIdx === dealer) count += Math.min(1, Math.max(0, n - 52))
   return count
 }
 
@@ -254,6 +254,12 @@ function tileName(tile: Tile): string {
   return `${tile.dragon.charAt(0).toUpperCase()}${tile.dragon.slice(1)} Dragon`
 }
 
+const WIND_NAMES = ['East', 'South', 'West', 'North']
+
+function seatWind(playerIndex: number, dealerIndex: number): string {
+  return WIND_NAMES[(playerIndex - dealerIndex + 4) % 4]
+}
+
 const NPC_NAME_POOL = [
   'Aria',
   'Ben',
@@ -390,7 +396,14 @@ function ScoreDialog({
 export function GameBoard() {
   const dealDelay =
     ((window as unknown as Record<string, unknown>).__devDealDelay as number | undefined) ?? 50
-  const [match, setMatch] = useState<Match>(startMatch)
+  const [dealerIndex, setDealerIndex] = useState(() => {
+    const w = window as unknown as Record<string, unknown>
+    return typeof w.__devInitialDealer === 'number'
+      ? w.__devInitialDealer
+      : Math.floor(Math.random() * 4)
+  })
+  const [windRound, setWindRound] = useState(0)
+  const [match, setMatch] = useState<Match>(() => startMatch(dealerIndex))
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [dealingIndex, setDealingIndex] = useState(0)
   const dealOrderRef = useRef<Tile[]>([])
@@ -414,6 +427,8 @@ export function GameBoard() {
   // Set to true in handleDiscard when an NPC claims (Pung/Kong) and immediately discards,
   // so the useEffect knows no draw preceded that discard and should omit the draw log entry.
   const skipNpcDrawBeforeDiscard = useRef(false)
+  // Prevents the post-deal NPC initial turn from firing more than once per game
+  const initialNpcTurnQueued = useRef(false)
   const matchRef = useRef(match)
   matchRef.current = match
   const [eastHand, southHand, westHand, northHand] = match.hands
@@ -433,6 +448,7 @@ export function GameBoard() {
   const isDeal = dealingIndex < DEAL_TOTAL
   const tileCount = isDeal ? 136 - dealingIndex : remainingWallTiles(match.wall).length
   const playerNames = [humanName || 'You', npcNames[0], npcNames[1], npcNames[2]]
+  const roundName = `${WIND_NAMES[windRound]} Round`
   const dealStartIndex = (match.nextDrawIndex - DEAL_TOTAL + 136 * 2) % 136
   const displayWall = buildDisplayWall(match.wall, dealingIndex, dealStartIndex)
   const canMahjong = !isDeal && !isOver && (canDeclareWin(match) || hasPendingMahjong)
@@ -1238,7 +1254,11 @@ export function GameBoard() {
           winner: null,
         }))
       }
+      w.__devSetInitialDealer = (idx: number) => {
+        startNewGame(idx, 0)
+      }
       return () => {
+        delete w.__devSetInitialDealer
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
         delete w.__devSetSafeDiscardGame
@@ -1285,6 +1305,16 @@ export function GameBoard() {
     const timer = setTimeout(() => setDealingIndex((i) => i + 1), dealDelay)
     return () => clearTimeout(timer)
   }, [dealingIndex, dealDelay])
+
+  // After the deal animation finishes, if an NPC is the dealer they go first
+  useEffect(() => {
+    if (dealingIndex !== DEAL_TOTAL) return
+    if (dealerIndex === 0) return
+    if (initialNpcTurnQueued.current) return
+    initialNpcTurnQueued.current = true
+    skipNpcDrawBeforeDiscard.current = true
+    setPendingNpcTurns([dealerIndex, ...[1, 2, 3].filter((n) => n > dealerIndex)])
+  }, [dealingIndex, dealerIndex])
 
   useEffect(() => {
     if (match.status === 'playing') {
@@ -1427,8 +1457,8 @@ export function GameBoard() {
     setSelectedIndex(selectedIndex === i ? null : i)
   }
 
-  function handleNewMatch() {
-    const newMatch = startMatch()
+  function startNewGame(nextDealerIndex: number, nextWindRound: number) {
+    const newMatch = startMatch(nextDealerIndex)
     const tiles = [...newMatch.hands[0]]
     for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
@@ -1436,6 +1466,8 @@ export function GameBoard() {
     }
     dealOrderRef.current = tiles
     setMatch(newMatch)
+    setDealerIndex(nextDealerIndex)
+    setWindRound(nextWindRound)
     setDealingIndex(0)
     setSelectedIndex(null)
     setPendingNpcTurns(null)
@@ -1443,6 +1475,13 @@ export function GameBoard() {
     setDrawnTileIndex(null)
     setShowScoreDialog(false)
     setActionLog([])
+    initialNpcTurnQueued.current = false
+  }
+
+  function handleNextGame() {
+    const nextDealer = (dealerIndex + 1) % 4
+    const nextWindRound = dealerIndex === 3 ? (windRound + 1) % 4 : windRound
+    startNewGame(nextDealer, nextWindRound)
   }
 
   function handleDraw() {
@@ -1674,6 +1713,9 @@ export function GameBoard() {
             </div>
           )}
         </div>
+        <span data-testid="round-indicator" className="round-indicator">
+          {roundName}
+        </span>
       </header>
       <div className="game-layout">
         <div
@@ -1689,10 +1731,15 @@ export function GameBoard() {
             {...(npcWinner === 2 ? { 'data-testid': 'winning-npc-hand' } : {})}
           >
             <div data-testid="player-label" data-wind="West" className="player-label">
-              <span data-testid="npc-name">{npcNames[1]}</span> · West ·{' '}
+              <span data-testid="npc-name">{npcNames[1]}</span> · {seatWind(2, dealerIndex)} ·{' '}
               <span data-testid="player-score" data-wind="West">
                 {sessionScores[2]} pts
               </span>
+              {dealerIndex === 2 && (
+                <span data-testid="dealer-indicator" className="dealer-indicator">
+                  Dealer
+                </span>
+              )}
             </div>
             <div className="player-npc-area">
               <div
@@ -1720,7 +1767,10 @@ export function GameBoard() {
                         </div>
                       ))
                   : westHand
-                      .slice(0, isDeal ? tilesDealtByStep(2, dealingIndex) : westHand.length)
+                      .slice(
+                        0,
+                        isDeal ? tilesDealtByStep(2, dealingIndex, dealerIndex) : westHand.length
+                      )
                       .map((tile, i) => (
                         <TileImg key={i} tile={tile} faceUp={false} orientation="s" />
                       ))}
@@ -1741,10 +1791,15 @@ export function GameBoard() {
                 className="player-label player-label--side"
               >
                 <span data-testid="npc-name">{npcNames[0]}</span>
-                <span>South</span>
+                <span>{seatWind(1, dealerIndex)}</span>
                 <span data-testid="player-score" data-wind="South">
                   {sessionScores[1]} pts
                 </span>
+                {dealerIndex === 1 && (
+                  <span data-testid="dealer-indicator" className="dealer-indicator">
+                    Dealer
+                  </span>
+                )}
               </div>
               <div className="player-npc-area player-npc-area--col">
                 <div
@@ -1772,7 +1827,10 @@ export function GameBoard() {
                           </div>
                         ))
                     : southHand
-                        .slice(0, isDeal ? tilesDealtByStep(1, dealingIndex) : southHand.length)
+                        .slice(
+                          0,
+                          isDeal ? tilesDealtByStep(1, dealingIndex, dealerIndex) : southHand.length
+                        )
                         .map((tile, i) => (
                           <TileImg key={i} tile={tile} faceUp={false} orientation="e" />
                         ))}
@@ -1800,10 +1858,15 @@ export function GameBoard() {
                 className="player-label player-label--side"
               >
                 <span data-testid="npc-name">{npcNames[2]}</span>
-                <span>North</span>
+                <span>{seatWind(3, dealerIndex)}</span>
                 <span data-testid="player-score" data-wind="North">
                   {sessionScores[3]} pts
                 </span>
+                {dealerIndex === 3 && (
+                  <span data-testid="dealer-indicator" className="dealer-indicator">
+                    Dealer
+                  </span>
+                )}
               </div>
               <div className="player-npc-area player-npc-area--col">
                 <div
@@ -1831,7 +1894,10 @@ export function GameBoard() {
                           </div>
                         ))
                     : northHand
-                        .slice(0, isDeal ? tilesDealtByStep(3, dealingIndex) : northHand.length)
+                        .slice(
+                          0,
+                          isDeal ? tilesDealtByStep(3, dealingIndex, dealerIndex) : northHand.length
+                        )
                         .map((tile, i) => (
                           <TileImg key={i} tile={tile} faceUp={false} orientation="w" />
                         ))}
@@ -1867,10 +1933,15 @@ export function GameBoard() {
                   {humanName || 'You'}
                 </span>
               )}{' '}
-              · East ·{' '}
+              · {seatWind(0, dealerIndex)} ·{' '}
               <span data-testid="player-score" data-wind="East">
                 {sessionScores[0]} pts
               </span>
+              {dealerIndex === 0 && (
+                <span data-testid="dealer-indicator" className="dealer-indicator">
+                  Dealer
+                </span>
+              )}
             </div>
             <div data-testid="player-human" className="player-human">
               <div data-testid="declared-sets" className="declared-sets">
@@ -1888,7 +1959,9 @@ export function GameBoard() {
                 ))}
               </div>
               {(isDeal
-                ? sortHand(dealOrderRef.current.slice(0, tilesDealtByStep(0, dealingIndex)))
+                ? sortHand(
+                    dealOrderRef.current.slice(0, tilesDealtByStep(0, dealingIndex, dealerIndex))
+                  )
                 : eastHand
               ).map((tile, i) => (
                 <span
@@ -1923,11 +1996,11 @@ export function GameBoard() {
                   Score Breakdown
                 </button>
                 <button
-                  data-testid="btn-new-match"
+                  data-testid="btn-next-game"
                   className="btn-view-score"
-                  onClick={handleNewMatch}
+                  onClick={handleNextGame}
                 >
-                  New Match
+                  Next Game
                 </button>
               </div>
             </div>
@@ -1943,11 +2016,11 @@ export function GameBoard() {
                   Score Breakdown
                 </button>
                 <button
-                  data-testid="btn-new-match"
+                  data-testid="btn-next-game"
                   className="btn-view-score"
-                  onClick={handleNewMatch}
+                  onClick={handleNextGame}
                 >
-                  New Match
+                  Next Game
                 </button>
               </div>
             </div>
@@ -1966,11 +2039,11 @@ export function GameBoard() {
             <div data-testid="draw-banner" className="game-over-banner">
               Draw — wall exhausted
               <button
-                data-testid="btn-new-match"
+                data-testid="btn-next-game"
                 className="btn-new-match-draw"
-                onClick={handleNewMatch}
+                onClick={handleNextGame}
               >
-                New Match
+                Next Game
               </button>
             </div>
           )}

@@ -577,6 +577,28 @@ body {
   flex-shrink: 0;
 }
 
+.round-indicator {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #c8e6c9;
+  pointer-events: none;
+  margin-left: 8px;
+}
+
+.dealer-indicator {
+  display: inline-block;
+  background: #b8860b;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
 .app-header-menu {
   position: relative;
 }

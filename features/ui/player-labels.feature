@@ -1,22 +1,18 @@
 Feature: Player name and wind direction labels
 
-  Each player area displays a label with the player's name and their wind direction so
-  the human player can tell who is who at a glance.
+  Each player area displays a label with the player's name and their current seat wind
+  so the human player can tell who is who at a glance.
+  Seat winds rotate with the dealer: the dealer is always East for that game.
 
   Background:
     Given I open the game
 
-  Scenario: Human player label shows their name and wind direction
+  Scenario: When the human is the dealer all players show the expected seat winds
+    Given the initial dealer is the human player via the test hook
     Then I can see the player label for wind "East" displaying the name "You"
-
-  Scenario Outline: Each player label includes the wind direction
-    Then the player label for wind "<wind>" includes the text "<wind>"
-
-    Examples:
-      | wind  |
-      | South |
-      | West  |
-      | North |
+    And the player label for wind "South" includes the text "South"
+    And the player label for wind "West" includes the text "West"
+    And the player label for wind "North" includes the text "North"
 
   # Story 80: NPC players are assigned random names at session start
   Scenario: Each NPC player label shows a random name, not the default placeholder

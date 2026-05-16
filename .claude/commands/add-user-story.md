@@ -2,6 +2,9 @@ Add a user story (or epic) to the project backlog based on the user's descriptio
 
 ## Steps
 
+If no user input is given, have a look into the file `epics/ideas_and_bugs.md` and use its bullet points as input for this 
+command. Treat each bullet point as one user input for a user story.
+
 ### 1. Read the current backlog
 
 Read `epics/implementation-order.md` in full so you know all existing phases, epics, and story numbers.

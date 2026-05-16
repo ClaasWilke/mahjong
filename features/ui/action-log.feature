@@ -18,7 +18,7 @@ Feature: Scrollable action log
     And the game is set up for safe discards via the test hook
     When I click on tile 1 in the human player's area
     And I click the Discard button
-    Then the action log contains "NPC"
+    Then the action log contains "drew a tile"
 
   Scenario: After the human draws, the action log shows the draw
     And the game is set up for safe discards via the test hook
@@ -58,10 +58,10 @@ Feature: Scrollable action log
     And the game is set up for safe discards via the test hook
     When I click on tile 1 in the human player's area
     And I click the Discard button
-    Then the action log contains "NPC1 drew a tile"
+    Then the action log contains "drew a tile"
 
   Scenario: The NPC draw entry appears before the NPC discard entry in the log
     And the game is set up for safe discards via the test hook
     When I click on tile 1 in the human player's area
     And I click the Discard button
-    Then in the action log "NPC1 drew a tile" appears before "NPC1 discarded"
+    Then the action log entry following "drew a tile" is "discarded"

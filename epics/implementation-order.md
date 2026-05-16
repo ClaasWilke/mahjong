@@ -85,7 +85,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 ### Epic 8 — Full Game Session
 
-- [ ] 29. Implement Wind Rounds (East → South → West → North); each player deals once per wind
+- [x] 29. Implement Wind Rounds (East → South → West → North); each player deals once per wind
 - [ ] 30. Dealer retains deal on a win (dealer's privilege)
 - [ ] 31. Display final total scores after all rounds to determine the game winner
 - [ ] 75. Add a "New Match" button that resets the board and starts a fresh match at any time

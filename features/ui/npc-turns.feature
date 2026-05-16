@@ -23,4 +23,4 @@ Feature: NPC turns (UI)
     And the game is set up for safe discards via the test hook
     When I click on tile 1 in the human player's area
     And I click the Discard button
-    Then the action summary contains "NPC"
+    Then the action summary contains "drew a tile"

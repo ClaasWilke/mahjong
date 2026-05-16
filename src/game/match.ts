@@ -467,7 +467,7 @@ export function drawTile(match: Match): { match: Match; drawnTile: Tile | null }
   }
 }
 
-export function startMatch(): Match {
+export function startMatch(dealerIndex = 0): Match {
   const wall = createWall(createTileSet())
   const diceTotal = rollDice()
   const pos = dealingPosition(diceTotal)
@@ -491,7 +491,7 @@ export function startMatch(): Match {
   for (let p = 0; p < 4; p++) {
     hands[p].push(tiles[idx++])
   }
-  hands[0].push(tiles[idx++])
+  hands[dealerIndex].push(tiles[idx++])
   hands[0] = sortHand(hands[0])
 
   return {
@@ -521,6 +521,37 @@ export function setDifficulty(match: Match, difficulty: NpcDifficulty): Match {
 }
 
 export function npcTurn(match: Match, playerIndex: number): Match {
+  // Dealer's first turn: already has 14 tiles, skip the draw and just discard
+  const nDeclared = match.declaredSets[playerIndex].length
+  if (match.hands[playerIndex].length >= 14 - 3 * nDeclared) {
+    const hand = match.hands[playerIndex]
+    const discardIdx = pickDiscardIndex(hand, match.difficulty)
+    const discardedTile = hand[discardIdx]
+    const finalHand = hand.filter((_, i) => i !== discardIdx)
+    const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+    newHands[playerIndex] = finalHand
+    const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+    newDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], discardedTile]
+    const newStatus = remainingWallTiles(match.wall).length === 0 ? 'draw' : match.status
+    return {
+      ...match,
+      hands: newHands,
+      discardPiles: newDiscardPiles,
+      status: newStatus,
+      winner: null,
+      pendingClaim:
+        newStatus === 'playing'
+          ? {
+              npcPlayerIndex: playerIndex,
+              tile: discardedTile,
+              remainingNpcTurns: [1, 2, 3].filter((n) => n > playerIndex),
+            }
+          : null,
+      lastDiscardPlayerIndex: playerIndex,
+      lastAction: { kind: 'discard', playerIndex, tile: discardedTile },
+    }
+  }
+
   if (remainingWallTiles(match.wall).length === 0) {
     return { ...match, status: 'draw' }
   }
