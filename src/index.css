@@ -578,6 +578,22 @@ body {
   min-width: 420px;
 }
 
+.new-session-confirm-dialog {
+  max-width: 360px;
+  text-align: center;
+}
+
+.new-session-confirm-dialog__message {
+  font-size: 1rem;
+  margin-bottom: 20px;
+}
+
+.new-session-confirm-dialog__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
 .detailed-score-table {
   border-collapse: collapse;
   font-size: 0.9rem;

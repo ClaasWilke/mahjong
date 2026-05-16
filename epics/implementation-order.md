@@ -93,7 +93,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 31. Display final total scores after all rounds to determine the game winner
 - [x] 96. Improvement: display the Session Over screen as a centered modal overlay above the game table instead of replacing the main layout
 - [x] 75. Add a "New Match" button that resets the board and starts a fresh match at any time
-- [ ] 98. Fix: clicking "New Session" resets the session without confirmation; prompt the player before discarding all session scores
+- [x] 98. Fix: clicking "New Session" resets the session without confirmation; prompt the player before discarding all session scores
 
 ---
 

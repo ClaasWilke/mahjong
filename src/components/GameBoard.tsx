@@ -438,6 +438,41 @@ function DetailedScoreDialog({
   )
 }
 
+function NewSessionConfirmDialog({
+  onConfirm,
+  onCancel,
+}: {
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  return (
+    <div className="score-dialog-overlay">
+      <div
+        data-testid="new-session-confirm-dialog"
+        className="score-dialog new-session-confirm-dialog"
+        role="dialog"
+        aria-modal="true"
+      >
+        <p className="new-session-confirm-dialog__message">
+          Start a new session? All current session scores will be lost.
+        </p>
+        <div className="new-session-confirm-dialog__actions">
+          <button data-testid="btn-cancel-new-session" className="btn-action" onClick={onCancel}>
+            Cancel
+          </button>
+          <button
+            data-testid="btn-confirm-new-session"
+            className="btn-action btn-mahjong"
+            onClick={onConfirm}
+          >
+            New Session
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function ScoreDialog({
   sets,
   hand,
@@ -526,6 +561,7 @@ export function GameBoard() {
   const [drawnTileIndex, setDrawnTileIndex] = useState<number | null>(null)
   const [showScoreDialog, setShowScoreDialog] = useState(false)
   const [showDetailedScore, setShowDetailedScore] = useState(false)
+  const [showNewSessionConfirm, setShowNewSessionConfirm] = useState(false)
   const [sessionOver, setSessionOver] = useState(false)
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
   const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
@@ -1616,13 +1652,19 @@ export function GameBoard() {
     startNewGame(nextDealer, nextWindRound, nextGameInRound)
   }
 
-  function handleNewSession() {
+  function executeNewSession() {
     const newDealer = Math.floor(Math.random() * 4)
     setSessionOver(false)
     setSessionScores([0, 0, 0, 0])
     setGameHistory([])
     setWindRound(0)
+    setShowNewSessionConfirm(false)
     startNewGame(newDealer, 0, 1)
+  }
+
+  function handleNewSession() {
+    setShowNewSessionConfirm(true)
+    setMenuOpen(false)
   }
 
   function handleDraw() {
@@ -1838,10 +1880,7 @@ export function GameBoard() {
                 <button
                   data-testid="menu-item-new-session"
                   className="menu-item"
-                  onClick={() => {
-                    handleNewSession()
-                    setMenuOpen(false)
-                  }}
+                  onClick={handleNewSession}
                 >
                   New Session
                 </button>
@@ -1891,7 +1930,7 @@ export function GameBoard() {
             <SessionOverBanner
               sessionScores={sessionScores}
               playerNames={playerNames}
-              onNewSession={handleNewSession}
+              onNewSession={executeNewSession}
             />
           </div>
         )}
@@ -2226,6 +2265,12 @@ export function GameBoard() {
               sessionScores={sessionScores}
               playerNames={playerNames}
               onClose={() => setShowDetailedScore(false)}
+            />
+          )}
+          {showNewSessionConfirm && (
+            <NewSessionConfirmDialog
+              onConfirm={executeNewSession}
+              onCancel={() => setShowNewSessionConfirm(false)}
             />
           )}
           {match.status === 'draw' && (
