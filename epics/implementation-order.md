@@ -90,7 +90,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 92. Display the current dealer's position (1st, 2nd, 3rd, or 4th in the round) next to the round indicator in the header
 - [x] 30. Dealer retains deal on a win (dealer's privilege)
 - [x] 31. Display final total scores after all rounds to determine the game winner
-- [ ] 75. Add a "New Match" button that resets the board and starts a fresh match at any time
+- [x] 75. Add a "New Match" button that resets the board and starts a fresh match at any time
 
 ---
 

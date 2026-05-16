@@ -80,6 +80,12 @@ Then('each side has {int} stack positions', async function (this: E2EWorld, coun
   }
 })
 
+Then('the game is dealing', async function (this: E2EWorld) {
+  await this.page.waitForSelector('[data-testid="game-board"][data-dealing="true"]', {
+    timeout: 5000,
+  })
+})
+
 Then('the wall has empty stack positions where tiles were dealt', async function (this: E2EWorld) {
   const emptyStacks = await this.page
     .locator('[data-testid="wall-stack"]:not(:has([data-testid="tile"]))')

@@ -1827,6 +1827,18 @@ export function GameBoard() {
                   Change Player's name
                 </button>
               </li>
+              <li>
+                <button
+                  data-testid="menu-item-new-session"
+                  className="menu-item"
+                  onClick={() => {
+                    handleNewSession()
+                    setMenuOpen(false)
+                  }}
+                >
+                  New Session
+                </button>
+              </li>
             </ul>
           )}
         </div>
