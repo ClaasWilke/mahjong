@@ -87,9 +87,11 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 - [x] 29. Implement Wind Rounds (East → South → West → North); each player deals once per wind
 - [x] 91. Add a "Detailed Score" entry to the Match menu showing a closable dialog with a table of all games played — one row per game with each player's score, and a totals row at the bottom
+- [ ] 95. Fix: a drawn game (wall exhausted) is not shown as a row in the Detailed Score dialog and does not affect the session totals
 - [x] 92. Display the current dealer's position (1st, 2nd, 3rd, or 4th in the round) next to the round indicator in the header
 - [x] 30. Dealer retains deal on a win (dealer's privilege)
 - [x] 31. Display final total scores after all rounds to determine the game winner
+- [ ] 96. Improvement: display the Session Over screen as a centered modal overlay above the game table instead of replacing the main layout
 - [x] 75. Add a "New Match" button that resets the board and starts a fresh match at any time
 
 ---
@@ -140,6 +142,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 88. Fix: when a left- or right-side NPC player wins, their winning hand sets are displayed horizontally instead of vertically, inconsistent with the rotated side-player layout
 - [x] 87. Move the NPC difficulty setting from the inline dropdown into an app header menu (NPC → Difficulty)
 - [x] 93. Suppress the text-selection cursor when hovering over non-interactive UI text so the app feels like a game, not a document
+- [ ] 97. Fix: standardize the game name spelling ("Mahjong" vs "Mahjongg") consistently across all UI text, menus, and banners
 
 ### Epic 12 — Help & Rules
 
