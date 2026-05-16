@@ -148,7 +148,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 88. Fix: when a left- or right-side NPC player wins, their winning hand sets are displayed horizontally instead of vertically, inconsistent with the rotated side-player layout
 - [x] 87. Move the NPC difficulty setting from the inline dropdown into an app header menu (NPC → Difficulty)
 - [x] 93. Suppress the text-selection cursor when hovering over non-interactive UI text so the app feels like a game, not a document
-- [ ] 97. Fix: standardize the game name spelling ("Mahjong" vs "Mahjongg") consistently across all UI text, menus, and banners
+- [x] 97. Fix: standardize the game name spelling ("Mahjong" vs "Mahjongg") consistently across all UI text, menus, and banners
 
 ### Epic 12 — Help & Rules
 
