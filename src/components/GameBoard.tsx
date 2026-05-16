@@ -35,6 +35,7 @@ import type { Tile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
 import { calculateScore, calculatePayments } from '../game/scoring'
+import type { ScoreContext } from '../game/scoring'
 import { sortHand } from '../game/hand'
 import { decomposeWinningHand } from '../game/winning-hand'
 
@@ -443,6 +444,7 @@ function ScoreDialog({
   winnerIndex,
   humanName,
   playerNames,
+  scoreContext,
   onClose,
 }: {
   sets: DeclaredSet[]
@@ -450,9 +452,10 @@ function ScoreDialog({
   winnerIndex: number
   humanName: string
   playerNames: string[]
+  scoreContext: ScoreContext
   onClose: () => void
 }) {
-  const { lines, total } = calculateScore(sets, hand)
+  const { lines, total } = calculateScore(sets, hand, scoreContext)
   const displayName = humanName || 'You'
   const paymentText =
     winnerIndex === 0
@@ -1439,10 +1442,11 @@ export function GameBoard() {
     }
     if (match.status === 'win' && match.winner !== null && !hasAppliedPayment.current) {
       hasAppliedPayment.current = true
-      const score = calculateScore(
-        match.declaredSets[match.winner],
-        match.hands[match.winner]
-      ).total
+      const winds = ['east', 'south', 'west', 'north'] as const
+      const score = calculateScore(match.declaredSets[match.winner], match.hands[match.winner], {
+        seatWind: winds[(match.winner - dealerIndex + 4) % 4],
+        prevailingWind: winds[windRound],
+      }).total
       const deltas = calculatePayments(score, match.winner)
       setSessionScores((prev) => [
         prev[0] + deltas[0],
@@ -2205,6 +2209,14 @@ export function GameBoard() {
               winnerIndex={npcWinner ?? 0}
               humanName={humanName}
               playerNames={playerNames}
+              scoreContext={{
+                seatWind: WIND_NAMES[
+                  ((npcWinner ?? 0) - dealerIndex + 4) % 4
+                ].toLowerCase() as ScoreContext['seatWind'],
+                prevailingWind: WIND_NAMES[
+                  windRound
+                ].toLowerCase() as ScoreContext['prevailingWind'],
+              }}
               onClose={() => setShowScoreDialog(false)}
             />
           )}

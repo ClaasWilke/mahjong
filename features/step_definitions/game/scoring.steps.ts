@@ -1,13 +1,18 @@
-import { When, Then } from '@cucumber/cucumber'
+import { Before, Given, When, Then } from '@cucumber/cucumber'
 import assert from 'node:assert'
 import { calculateScore } from '../../../src/game/scoring'
-import type { ScoreBreakdown } from '../../../src/game/scoring'
+import type { ScoreBreakdown, ScoreContext } from '../../../src/game/scoring'
 import type { DeclaredSet } from '../../../src/game/match'
 import type { Tile } from '../../../src/game/tile'
 
 interface ScoringWorld {
   breakdown: ScoreBreakdown
+  context: ScoreContext
 }
+
+Before(function (this: ScoringWorld) {
+  this.context = {}
+})
 
 function parseTile(name: string): Tile {
   const suitMatch = name.match(/^(bamboo|circles|characters)-([1-9])$/)
@@ -48,41 +53,41 @@ function makeChow(name: string): DeclaredSet {
 }
 
 When('I calculate the score for a hand with no declared sets', function (this: ScoringWorld) {
-  this.breakdown = calculateScore([])
+  this.breakdown = calculateScore([], [], this.context)
 })
 
 When(
   'I calculate the score for a hand with a declared Pung of {string}',
   function (this: ScoringWorld, name: string) {
-    this.breakdown = calculateScore([makePung(name)])
+    this.breakdown = calculateScore([makePung(name)], [], this.context)
   }
 )
 
 When(
   'I calculate the score for a hand with a melded Kong of {string}',
   function (this: ScoringWorld, name: string) {
-    this.breakdown = calculateScore([makeKong(name, false)])
+    this.breakdown = calculateScore([makeKong(name, false)], [], this.context)
   }
 )
 
 When(
   'I calculate the score for a hand with a concealed Kong of {string}',
   function (this: ScoringWorld, name: string) {
-    this.breakdown = calculateScore([makeKong(name, true)])
+    this.breakdown = calculateScore([makeKong(name, true)], [], this.context)
   }
 )
 
 When(
   'I calculate the score for a hand with a declared Chow of {string}',
   function (this: ScoringWorld, name: string) {
-    this.breakdown = calculateScore([makeChow(name)])
+    this.breakdown = calculateScore([makeChow(name)], [], this.context)
   }
 )
 
 When(
   'I calculate the score for a hand with a declared Pung of {string} and a declared Pung of {string}',
   function (this: ScoringWorld, name1: string, name2: string) {
-    this.breakdown = calculateScore([makePung(name1), makePung(name2)])
+    this.breakdown = calculateScore([makePung(name1), makePung(name2)], [], this.context)
   }
 )
 
@@ -109,7 +114,7 @@ When(
       east,
       east,
     ]
-    this.breakdown = calculateScore([], hand)
+    this.breakdown = calculateScore([], hand, this.context)
   }
 )
 
@@ -132,7 +137,7 @@ When(
       east,
       east,
     ]
-    this.breakdown = calculateScore([makePung(name1)], hand)
+    this.breakdown = calculateScore([makePung(name1)], hand, this.context)
   }
 )
 
@@ -140,7 +145,39 @@ When(
   'I calculate the score for a winning hand of {string}',
   function (this: ScoringWorld, tileList: string) {
     const tiles = tileList.split(',').map((s) => parseTile(s.trim()))
-    this.breakdown = calculateScore([], tiles)
+    this.breakdown = calculateScore([], tiles, this.context)
+  }
+)
+
+function parseDeclaredSets(str: string): DeclaredSet[] {
+  return str.split(',').map((s) => {
+    const colonIdx = s.indexOf(':')
+    const type = s.slice(0, colonIdx).trim()
+    const tileName = s.slice(colonIdx + 1).trim()
+    if (type === 'Pung') return makePung(tileName)
+    if (type === 'Kong') return makeKong(tileName, false)
+    if (type === 'ConcealedKong') return makeKong(tileName, true)
+    if (type === 'Chow') return makeChow(tileName)
+    throw new Error(`Unknown set type: "${type}"`)
+  })
+}
+
+Given(
+  'my seat wind is {string} and the prevailing wind is {string}',
+  function (this: ScoringWorld, seatWind: string, prevailingWind: string) {
+    this.context = {
+      seatWind: seatWind.toLowerCase() as ScoreContext['seatWind'],
+      prevailingWind: prevailingWind.toLowerCase() as ScoreContext['prevailingWind'],
+    }
+  }
+)
+
+When(
+  'I calculate the score for declared sets {string} and winning hand tiles {string}',
+  function (this: ScoringWorld, setsStr: string, tilesStr: string) {
+    const sets = parseDeclaredSets(setsStr)
+    const hand = tilesStr.split(',').map((s) => parseTile(s.trim()))
+    this.breakdown = calculateScore(sets, hand, this.context)
   }
 )
 

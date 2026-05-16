@@ -106,7 +106,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 ### Epic 10 — Advanced Scoring & Special Hands
 
-- [ ] 35. Score special hands (all-concealed, all-pungs, dragon sets, wind sets, etc.)
+- [x] 35. Score special hands (all-concealed, all-pungs, dragon sets, wind sets, etc.)
 - [ ] 36. Show a detailed score breakdown after each match
 - [ ] 37. _(optional)_ Add 16 bonus tiles (flowers/seasons) to the tile set and scoring
 

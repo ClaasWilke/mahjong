@@ -1,4 +1,4 @@
-import type { Tile } from './tile'
+import type { Tile, SuitTile } from './tile'
 import type { DeclaredSet } from './match'
 import { decomposeWinningHand } from './winning-hand'
 
@@ -11,6 +11,11 @@ export interface ScoreLine {
 export interface ScoreBreakdown {
   lines: ScoreLine[]
   total: number
+}
+
+export interface ScoreContext {
+  seatWind?: 'east' | 'south' | 'west' | 'north'
+  prevailingWind?: 'east' | 'south' | 'west' | 'north'
 }
 
 function tileLabel(tile: Tile): string {
@@ -39,18 +44,23 @@ function tilesMatch(a: Tile, b: Tile): boolean {
   return false
 }
 
-function tileIdentityKey(tile: Tile): string {
-  if (tile.type === 'suit') return `${tile.suit}-${tile.value}`
-  if (tile.type === 'wind') return `wind-${tile.wind}`
-  return `dragon-${tile.dragon}`
+function isPung(meldOrSet: Tile[]): boolean {
+  const tile = meldOrSet[0]
+  return meldOrSet.length >= 3 && meldOrSet.every((t) => tilesMatch(t, tile))
+}
+
+function allTiles(declaredSets: DeclaredSet[], winnerHand: Tile[]): Tile[] {
+  return [...declaredSets.flatMap((s) => s.tiles), ...winnerHand]
 }
 
 export function calculateScore(
   declaredSets: DeclaredSet[],
-  winnerHand: Tile[] = []
+  winnerHand: Tile[] = [],
+  context: ScoreContext = {}
 ): ScoreBreakdown {
   const lines: ScoreLine[] = [{ label: 'Base', points: 8 }]
 
+  // ── Per-set scoring ──────────────────────────────────────────────────────────
   for (const set of declaredSets) {
     const tile = set.tiles[0]
     // Chows (sequences) score 0 in basic scoring
@@ -78,24 +88,100 @@ export function calculateScore(
     lines.push({ label, points, tiles: set.tiles })
   }
 
-  // Score concealed Pungs remaining in the winner's hand.
+  // ── Concealed Pungs in hand ──────────────────────────────────────────────────
   // Use the actual winning decomposition so tiles shared between a Chow and the pair
   // are never mistaken for a Pung (e.g. Chow 7-9 + Pair 9 share three copies of 9).
-  if (winnerHand.length > 0) {
-    const decomposed = decomposeWinningHand(winnerHand)
-    if (decomposed) {
-      for (const meld of decomposed.melds) {
-        const tile = meld[0]
-        if (meld.every((t) => tilesMatch(t, tile))) {
-          const highValue = isTerminalOrHonour(tile)
-          const name = tileLabel(tile)
-          lines.push({
-            label: `Concealed Pung of ${name}`,
-            points: highValue ? 8 : 4,
-            tiles: meld,
-          })
-        }
+  const decomposed = winnerHand.length > 0 ? decomposeWinningHand(winnerHand) : null
+  if (decomposed) {
+    for (const meld of decomposed.melds) {
+      const tile = meld[0]
+      if (isPung(meld)) {
+        const highValue = isTerminalOrHonour(tile)
+        const name = tileLabel(tile)
+        lines.push({
+          label: `Concealed Pung of ${name}`,
+          points: highValue ? 8 : 4,
+          tiles: meld,
+        })
       }
+    }
+  }
+
+  // ── Special hand bonuses (only meaningful for a complete winning hand) ────────
+  if (winnerHand.length > 0) {
+    // All Concealed: no melded (non-concealed) declared sets
+    if (!declaredSets.some((s) => !(s.concealed ?? false)))
+      lines.push({ label: 'All Concealed', points: 10 })
+
+    // All Pungs: every meld (declared + hand) is a triplet or quad — no sequences
+    const hasDeclaredChow = declaredSets.some((s) => !isPung(s.tiles) && s.tiles.length < 4)
+    const handAllPungs = decomposed !== null && decomposed.melds.every((m) => isPung(m))
+    if (!hasDeclaredChow && handAllPungs) lines.push({ label: 'All Pungs', points: 6 })
+
+    // Full Flush / Half Flush
+    const tiles = allTiles(declaredSets, winnerHand)
+    const suitTiles = tiles.filter((t) => t.type === 'suit') as SuitTile[]
+    const honorTiles = tiles.filter((t) => t.type !== 'suit')
+    const suits = new Set(suitTiles.map((t) => t.suit))
+    if (suits.size === 1 && honorTiles.length === 0) {
+      lines.push({ label: 'Full Flush', points: 12 })
+    } else if (suits.size === 1 && honorTiles.length > 0 && suitTiles.length > 0) {
+      lines.push({ label: 'Half Flush', points: 4 })
+    }
+
+    // Three Dragons: Pungs of all three dragon types
+    const allPungMelds = [
+      ...declaredSets.filter((s) => isPung(s.tiles)).map((s) => s.tiles),
+      ...(decomposed?.melds.filter((m) => isPung(m)) ?? []),
+    ]
+    const allPungTiles = allPungMelds.map((m) => m[0])
+    const dragonTypes = ['red', 'green', 'white'] as const
+    if (dragonTypes.every((d) => allPungTiles.some((t) => t.type === 'dragon' && t.dragon === d)))
+      lines.push({
+        label: 'Three Dragons',
+        points: 16,
+        tiles: dragonTypes.map(
+          (d) => allPungTiles.find((t) => t.type === 'dragon' && t.dragon === d)!
+        ),
+      })
+
+    // Four Winds: Pungs of all four wind types
+    const windTypes = ['east', 'south', 'west', 'north'] as const
+    if (windTypes.every((w) => allPungTiles.some((t) => t.type === 'wind' && t.wind === w)))
+      lines.push({
+        label: 'Four Winds',
+        points: 16,
+        tiles: windTypes.map((w) => allPungTiles.find((t) => t.type === 'wind' && t.wind === w)!),
+      })
+
+    // Seat Wind Pung / Prevailing Wind Pung
+    const { seatWind, prevailingWind } = context
+    if (seatWind) {
+      const meld = allPungMelds.find(
+        (m) => m[0].type === 'wind' && (m[0] as { wind: string }).wind === seatWind
+      )
+      if (meld) lines.push({ label: 'Seat Wind', points: 2, tiles: meld })
+    }
+    if (prevailingWind) {
+      const meld = allPungMelds.find(
+        (m) => m[0].type === 'wind' && (m[0] as { wind: string }).wind === prevailingWind
+      )
+      if (meld) lines.push({ label: 'Prevailing Wind', points: 2, tiles: meld })
+    }
+
+    // Pair bonuses: Dragon Pair, Seat Wind Pair, Prevailing Wind Pair
+    const pair = decomposed?.pair ?? null
+    if (pair && pair.length === 2) {
+      const pairTile = pair[0]
+      if (pairTile.type === 'dragon') lines.push({ label: 'Dragon Pair', points: 2, tiles: pair })
+      if (seatWind && pairTile.type === 'wind' && (pairTile as { wind: string }).wind === seatWind)
+        lines.push({ label: 'Seat Wind Pair', points: 2, tiles: pair })
+      if (
+        prevailingWind &&
+        pairTile.type === 'wind' &&
+        (pairTile as { wind: string }).wind === prevailingWind
+      )
+        lines.push({ label: 'Prevailing Wind Pair', points: 2, tiles: pair })
     }
   }
 

@@ -11,14 +11,14 @@ Feature: Running session score shown in player labels
   Scenario: Session scores are updated when an NPC wins
     Given I open the game
     And NPC South has won via the test hook
-    Then the session score shown for "East" is -8
-    And the session score shown for "South" is 24
+    Then the session score shown for "East" is -18
+    And the session score shown for "South" is 54
 
   Scenario: Session scores persist when a new game is started
     Given I open the game
     And NPC South has won via the test hook
     When I start a new match
-    Then the session score shown for "East" is -8
+    Then the session score shown for "East" is -18
     And the match is in the playing state
 
   Scenario: Session scores accumulate across two games
@@ -26,5 +26,5 @@ Feature: Running session score shown in player labels
     And NPC South has won via the test hook
     When I start a new match
     And NPC South has won via the test hook
-    Then the session score shown for "East" is -16
-    And the session score shown for "South" is 48
+    Then the session score shown for "East" is -36
+    And the session score shown for "South" is 108
