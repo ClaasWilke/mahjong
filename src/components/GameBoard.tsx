@@ -331,6 +331,42 @@ function findInsertedIndex(oldHand: Tile[], newHand: Tile[]): number {
 
 const PHYSICAL_WINDS = ['East', 'South', 'West', 'North']
 
+function SessionOverBanner({
+  sessionScores,
+  playerNames,
+  onNewSession,
+}: {
+  sessionScores: [number, number, number, number]
+  playerNames: string[]
+  onNewSession: () => void
+}) {
+  const maxScore = Math.max(...sessionScores)
+  const winners = playerNames.filter((_, i) => sessionScores[i] === maxScore)
+  return (
+    <div data-testid="session-over-banner" className="session-over-banner">
+      <h2 className="session-over-banner__title">Session Over</h2>
+      <p data-testid="session-winner" className="session-over-banner__winner">
+        {winners.join(' & ')} wins!
+      </p>
+      <table className="session-over-scores">
+        <tbody>
+          {playerNames.map((name, i) => (
+            <tr key={i}>
+              <td>{name}</td>
+              <td data-wind={PHYSICAL_WINDS[i]} data-testid="session-final-score">
+                {sessionScores[i]} pts
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <button data-testid="btn-new-session" className="btn-new-session" onClick={onNewSession}>
+        New Session
+      </button>
+    </div>
+  )
+}
+
 function DetailedScoreDialog({
   gameHistory,
   sessionScores,
@@ -487,6 +523,7 @@ export function GameBoard() {
   const [drawnTileIndex, setDrawnTileIndex] = useState<number | null>(null)
   const [showScoreDialog, setShowScoreDialog] = useState(false)
   const [showDetailedScore, setShowDetailedScore] = useState(false)
+  const [sessionOver, setSessionOver] = useState(false)
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
   const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
   const [humanName, setHumanName] = useState(() => localStorage.getItem('playerName') ?? '')
@@ -1332,8 +1369,12 @@ export function GameBoard() {
       w.__devSetInitialDealer = (idx: number) => {
         startNewGame(idx, 0)
       }
+      w.__devSetNorthRoundLastDeal = () => {
+        startNewGame(3, 3, 4)
+      }
       return () => {
         delete w.__devSetInitialDealer
+        delete w.__devSetNorthRoundLastDeal
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
         delete w.__devSetSafeDiscardGame
@@ -1561,7 +1602,20 @@ export function GameBoard() {
     const roundAdvances = !dealerWon && dealerIndex === 3
     const nextWindRound = roundAdvances ? (windRound + 1) % 4 : windRound
     const nextGameInRound = roundAdvances ? 1 : dealerWon ? gameInRound : gameInRound + 1
+    if (roundAdvances && windRound === 3) {
+      setSessionOver(true)
+      return
+    }
     startNewGame(nextDealer, nextWindRound, nextGameInRound)
+  }
+
+  function handleNewSession() {
+    const newDealer = Math.floor(Math.random() * 4)
+    setSessionOver(false)
+    setSessionScores([0, 0, 0, 0])
+    setGameHistory([])
+    setWindRound(0)
+    startNewGame(newDealer, 0, 1)
   }
 
   function handleDraw() {
@@ -1812,6 +1866,13 @@ export function GameBoard() {
           {['1st', '2nd', '3rd', '4th'][gameInRound - 1]}
         </span>
       </header>
+      {sessionOver && (
+        <SessionOverBanner
+          sessionScores={sessionScores}
+          playerNames={playerNames}
+          onNewSession={handleNewSession}
+        />
+      )}
       <div className="game-layout">
         <div
           data-testid="game-board"

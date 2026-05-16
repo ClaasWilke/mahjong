@@ -65,9 +65,12 @@ Then('the win banner shows a {string} button', async function (this: E2EWorld, l
 
 When('I click the {string} button', async function (this: E2EWorld, label: string) {
   await this.page.getByRole('button', { name: label }).click()
-  await this.page.waitForSelector('[data-testid="game-board"][data-dealing="true"]', {
-    timeout: 3000,
-  })
+  await this.page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="game-board"][data-dealing="true"]') !== null ||
+      document.querySelector('[data-testid="session-over-banner"]') !== null,
+    { timeout: 5000 }
+  )
 })
 
 Given('the initial dealer is the human player via the test hook', async function (this: E2EWorld) {
