@@ -160,4 +160,4 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 ### Epic 13 — Internationalization
 
-- [ ] 94. Add a Language menu to the header supporting English and Deutsch, applying the chosen language to all UI text, menus, and banners; designed to allow adding more languages later
+- [x] 94. Add a Language menu to the header supporting English and Deutsch, applying the chosen language to all UI text, menus, and banners; designed to allow adding more languages later

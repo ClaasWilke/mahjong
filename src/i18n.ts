@@ -1,0 +1,529 @@
+export type Lang = 'en' | 'de'
+
+const STRINGS = {
+  en: {
+    // ── Header menus ──────────────────────────────────────────────────────────
+    menuMatch: 'Match',
+    menuNpc: 'NPC',
+    menuHelp: 'Help',
+    menuLanguage: 'Language',
+    menuDetailedScore: 'Detailed Score',
+    menuChangeName: "Change Player's name",
+    menuNewSession: 'New Session',
+    menuDifficulty: 'Difficulty',
+    menuRules: 'Rules',
+
+    // ── Difficulty options ────────────────────────────────────────────────────
+    diffRandom: 'Random',
+    diffDefensive: 'Defensive',
+    diffOffensive: 'Offensive',
+
+    // ── Round / deal position ─────────────────────────────────────────────────
+    roundEast: 'East Round',
+    roundSouth: 'South Round',
+    roundWest: 'West Round',
+    roundNorth: 'North Round',
+    deal1st: '1st',
+    deal2nd: '2nd',
+    deal3rd: '3rd',
+    deal4th: '4th',
+    dealer: 'Dealer',
+
+    // ── Wind display names ────────────────────────────────────────────────────
+    windEast: 'East',
+    windSouth: 'South',
+    windWest: 'West',
+    windNorth: 'North',
+
+    // ── Default player name ───────────────────────────────────────────────────
+    you: 'You',
+
+    // ── Banners ───────────────────────────────────────────────────────────────
+    humanWinBanner: 'Mahjong! {name} wins!',
+    npcWinBanner: '{name} wins!',
+    drawBanner: 'Draw — wall exhausted',
+    pts: 'pts',
+
+    // ── Action buttons ────────────────────────────────────────────────────────
+    btnScoreBreakdown: 'Score Breakdown',
+    btnNextGame: 'Next Game',
+    btnMahjong: 'Mahjong!',
+    btnConcealedKong: 'Concealed Kong',
+    btnPromoteKong: 'Promote to Kong',
+    btnKong: 'Kong',
+    btnPung: 'Pung',
+    btnChow: 'Chow',
+    btnSkip: 'Skip',
+    btnDiscard: 'Discard',
+    btnDraw: 'Draw',
+    btnNewSession: 'New Session',
+    btnCancel: 'Cancel',
+
+    // ── Wall ──────────────────────────────────────────────────────────────────
+    wallTilesRemaining: '{count} tiles remaining on the wall',
+
+    // ── Score dialog ──────────────────────────────────────────────────────────
+    scoreBreakdownTitle: 'Score Breakdown',
+    scoreTotal: 'Total',
+    paymentHumanWins: 'Each player pays {name} {pts} pts',
+    paymentHumanLoses: '{you} pays {winner} {pts} pts',
+
+    // ── Score line labels ─────────────────────────────────────────────────────
+    scoreLabelBase: 'Base',
+    scoreLabelPungOf: 'Pung of {name}',
+    scoreLabelKongOf: 'Kong of {name}',
+    scoreLabelConcealedPungOf: 'Concealed Pung of {name}',
+    scoreLabelConcealedKongOf: 'Concealed Kong of {name}',
+    scoreLabelAllConcealed: 'All Concealed',
+    scoreLabelAllPungs: 'All Pungs',
+    scoreLabelFullFlush: 'Full Flush',
+    scoreLabelHalfFlush: 'Half Flush',
+    scoreLabelThreeDragons: 'Three Dragons',
+    scoreLabelFourWinds: 'Four Winds',
+    scoreLabelSeatWind: 'Seat Wind',
+    scoreLabelPrevailingWind: 'Prevailing Wind',
+    scoreLabelDragonPair: 'Dragon Pair',
+    scoreLabelSeatWindPair: 'Seat Wind Pair',
+    scoreLabelPrevailingWindPair: 'Prevailing Wind Pair',
+
+    // ── Tile names (used in score labels) ─────────────────────────────────────
+    tileBamboo: 'Bamboo',
+    tileCircle: 'Circle',
+    tileCharacter: 'Character',
+    tileEastWind: 'East Wind',
+    tileSouthWind: 'South Wind',
+    tileWestWind: 'West Wind',
+    tileNorthWind: 'North Wind',
+    tileRedDragon: 'Red Dragon',
+    tileGreenDragon: 'Green Dragon',
+    tileWhiteDragon: 'White Dragon',
+
+    // ── Detailed score dialog ─────────────────────────────────────────────────
+    detailedScoreTitle: 'Detailed Score',
+    detailedScoreGame: 'Game',
+    detailedScoreTotal: 'Total',
+
+    // ── Session over ──────────────────────────────────────────────────────────
+    sessionOver: 'Session Over',
+    sessionWins: '{name} wins!',
+
+    // ── New session confirm ───────────────────────────────────────────────────
+    confirmNewSessionMsg: 'Start a new session? All current session scores will be lost.',
+
+    // ── Action log ────────────────────────────────────────────────────────────
+    actionLogHeader: 'Action log',
+    actionDrew: '{name} drew a tile',
+    actionDiscarded: '{name} discarded {tile}',
+    actionPung: '{name} claimed a Pung',
+    actionChow: '{name} claimed a Chow',
+    actionKong: '{name} claimed a Kong',
+    actionMahjong: '{name} declared Mahjong!',
+
+    // ── Rules page ────────────────────────────────────────────────────────────
+    rulesTitle: 'Mahjong Rules',
+
+    rulesTileTypesHeading: 'Tile Types',
+    rulesTileTypesBody:
+      'The standard set has 136 tiles across three suit families and two honour families.',
+
+    rulesTurnFlowHeading: 'Turn Flow',
+    rulesTurnFlowBody:
+      'On your turn: draw one tile from the wall, then discard one tile from your hand. The other players may then claim your discard.',
+
+    rulesClaimingHeading: 'Claiming Discards',
+    rulesClaimPung: "claim any player's discard to complete a triplet (three identical tiles).",
+    rulesClaimChow:
+      "claim the left-hand neighbor's discard to complete a sequence of three consecutive suit tiles.",
+    rulesClaimKong:
+      "claim any player's discard to complete a quad (four identical tiles). Draw a replacement tile from the wall end.",
+    rulesClaimPriority: 'Mahjong > Pung / Kong > Chow.',
+    rulesClaimPriorityLabel: 'Priority',
+
+    rulesWinningHeading: 'Winning',
+    rulesWinningBody:
+      "Declare Mahjong when your hand forms four sets (Pungs, Kongs, or Chows) plus one pair. You can win on a self-drawn tile or by claiming an opponent's discard.",
+    rulesPair: 'Pair',
+    rulesPung: 'Pung',
+    rulesChow: 'Chow',
+
+    rulesScoringHeading: 'Scoring',
+    rulesScoringIntro: 'The winner scores points; each loser pays the winner the full score.',
+
+    rulesKeyTermsHeading: 'Key Terms',
+    rulesTermSimples: 'Simples',
+    rulesTermSimplesDesc:
+      'suit tiles numbered 2–8. They score fewer points but are easier to form sets with.',
+    rulesTermTerminals: 'Terminals',
+    rulesTermTerminalsDesc:
+      'suit tiles numbered 1 or 9. They score more points and cannot be part of a Chow that extends beyond the suit boundaries.',
+    rulesTermHonours: 'Honours',
+    rulesTermHonoursDesc:
+      'wind tiles (East, South, West, North) and dragon tiles (Red, Green, White). Honours cannot form Chows — only Pungs or Kongs.',
+    rulesTermConcealed: 'Concealed',
+    rulesTermConcealedDesc:
+      'a set built entirely from drawn tiles, never claimed from a discard. Concealed Pungs and Kongs score double the melded value because the opponent had no warning.',
+    rulesTermMelded: 'Melded (Declared)',
+    rulesTermMeldedDesc:
+      "a set claimed from another player's discard and placed face-up on the table. Melded sets score the base value without doubling.",
+
+    rulesBaseScoreHeading: 'Base Score',
+    rulesBaseScoreBody: 'Every winning hand starts at 8 points.',
+
+    rulesSetScoresHeading: 'Set Scores',
+    rulesPungSimples: 'Pung of simples',
+    rulesPungSimplesDesc: '(2–8): +2 pts melded, +4 pts concealed.',
+    rulesPungSimplesLabel: 'melded',
+    rulesPungHonours: 'Pung of terminals or honours',
+    rulesPungHonoursDesc: '(1, 9, wind, dragon): +4 pts melded, +8 pts concealed.',
+    rulesLabelTerminal: 'terminal',
+    rulesLabelWind: 'wind',
+    rulesLabelDragon: 'dragon',
+    rulesKong: 'Kong',
+    rulesKongDesc:
+      'four identical tiles. Scores double the equivalent Pung value: +4 pts (simples melded), +8 pts (terminals/honours melded). A concealed Kong doubles again: +8 pts / +16 pts.',
+    rulesLabelKong: 'Kong',
+
+    rulesHandBonusesHeading: 'Hand Bonuses',
+    rulesAllConcealed: 'All Concealed',
+    rulesAllConcealedDesc: 'all four sets formed from drawn tiles (no melded sets): +10 pts.',
+    rulesAllPungs: 'All Pungs',
+    rulesAllPungsDesc: 'four Pungs or Kongs, no Chows in the hand: +6 pts.',
+    rulesFullFlush: 'Full Flush',
+    rulesFullFlushDesc:
+      'every tile (including the pair) belongs to one suit, no honour tiles: +12 pts.',
+    rulesHalfFlush: 'Half Flush',
+    rulesHalfFlushDesc: 'all suit tiles from one suit, mixed with honour tiles: +4 pts.',
+    rulesThreeDragons: 'Three Dragons',
+    rulesThreeDragonsDesc:
+      'Pungs (or Kongs) of all three dragon types (Red, Green, White): +16 pts.',
+    rulesFourWinds: 'Four Winds',
+    rulesFourWindsDesc:
+      'Pungs (or Kongs) of all four wind types (East, South, West, North): +16 pts.',
+
+    rulesWindBonusesHeading: 'Wind Bonuses',
+    rulesSeatWindPung: 'Seat Wind Pung',
+    rulesSeatWindPungDesc:
+      'a Pung or Kong of your own current wind (e.g. East Wind Pung when you are East): +2 pts.',
+    rulesPrevailingWindPung: 'Prevailing Wind Pung',
+    rulesPrevailingWindPungDesc:
+      'a Pung or Kong of the round’s wind (e.g. East Wind Pung during the East Round): +2 pts. Stacks with the seat wind bonus if both apply.',
+    rulesSpecialPair: 'Special pair',
+    rulesSpecialPairDesc: 'a pair of a dragon, your seat wind, or the prevailing wind: +2 pts.',
+
+    rulesSessionHeading: 'Session Structure',
+    rulesSessionBody: 'A full session consists of four rounds — East, South, West, and North.',
+    rulesSessionRounds:
+      'Each round has four games, one per player as dealer. The dealer sits East for that game.',
+    rulesSessionDealer:
+      'Dealer’s privilege: if the dealer wins, they deal again (an extra game in that round position).',
+    rulesSessionScores:
+      'Session scores accumulate across all games. The player with the highest total after all four rounds wins the session.',
+    rulesDealerPrivilege: "Dealer's privilege",
+  },
+
+  de: {
+    // ── Header menus ──────────────────────────────────────────────────────────
+    menuMatch: 'Partie',
+    menuNpc: 'Computer',
+    menuHelp: 'Hilfe',
+    menuLanguage: 'Sprache',
+    menuDetailedScore: 'Gesamtübersicht',
+    menuChangeName: 'Namen ändern',
+    menuNewSession: 'Neue Sitzung',
+    menuDifficulty: 'Schwierigkeit',
+    menuRules: 'Regeln',
+
+    // ── Difficulty options ────────────────────────────────────────────────────
+    diffRandom: 'Zufällig',
+    diffDefensive: 'Defensiv',
+    diffOffensive: 'Offensiv',
+
+    // ── Round / deal position ─────────────────────────────────────────────────
+    roundEast: 'Ostrunde',
+    roundSouth: 'Südrunde',
+    roundWest: 'Westrunde',
+    roundNorth: 'Nordrunde',
+    deal1st: '1.',
+    deal2nd: '2.',
+    deal3rd: '3.',
+    deal4th: '4.',
+    dealer: 'Geber',
+
+    // ── Wind display names ────────────────────────────────────────────────────
+    windEast: 'Ost',
+    windSouth: 'Süd',
+    windWest: 'West',
+    windNorth: 'Nord',
+
+    // ── Default player name ───────────────────────────────────────────────────
+    you: 'Du',
+
+    // ── Banners ───────────────────────────────────────────────────────────────
+    humanWinBanner: 'Mahjong! {name} gewinnt!',
+    npcWinBanner: '{name} gewinnt!',
+    drawBanner: 'Unentschieden — Mauer erschöpft',
+    pts: 'Pkt.',
+
+    // ── Action buttons ────────────────────────────────────────────────────────
+    btnScoreBreakdown: 'Punkteaufschlüsselung',
+    btnNextGame: 'Nächstes Spiel',
+    btnMahjong: 'Mahjong!',
+    btnConcealedKong: 'Verdeckter Kong',
+    btnPromoteKong: 'Zu Kong aufwerten',
+    btnKong: 'Kong',
+    btnPung: 'Pung',
+    btnChow: 'Chow',
+    btnSkip: 'Überspringen',
+    btnDiscard: 'Ablegen',
+    btnDraw: 'Ziehen',
+    btnNewSession: 'Neue Sitzung',
+    btnCancel: 'Abbrechen',
+
+    // ── Wall ──────────────────────────────────────────────────────────────────
+    wallTilesRemaining: '{count} Steine verbleiben auf der Mauer',
+
+    // ── Score dialog ──────────────────────────────────────────────────────────
+    scoreBreakdownTitle: 'Punkteaufschlüsselung',
+    scoreTotal: 'Gesamt',
+    paymentHumanWins: 'Jeder Spieler zahlt {name} {pts} Pkt.',
+    paymentHumanLoses: '{you} zahlt {winner} {pts} Pkt.',
+
+    // ── Score line labels ─────────────────────────────────────────────────────
+    scoreLabelBase: 'Basis',
+    scoreLabelPungOf: 'Pung von {name}',
+    scoreLabelKongOf: 'Kong von {name}',
+    scoreLabelConcealedPungOf: 'Verdeckter Pung von {name}',
+    scoreLabelConcealedKongOf: 'Verdeckter Kong von {name}',
+    scoreLabelAllConcealed: 'Alle verdeckt',
+    scoreLabelAllPungs: 'Alle Pungs',
+    scoreLabelFullFlush: 'Full Flush',
+    scoreLabelHalfFlush: 'Half Flush',
+    scoreLabelThreeDragons: 'Drei Drachen',
+    scoreLabelFourWinds: 'Vier Winde',
+    scoreLabelSeatWind: 'Sitzwind',
+    scoreLabelPrevailingWind: 'Rundwind',
+    scoreLabelDragonPair: 'Drachen-Paar',
+    scoreLabelSeatWindPair: 'Sitzwind-Paar',
+    scoreLabelPrevailingWindPair: 'Rundwind-Paar',
+
+    // ── Tile names (used in score labels) ─────────────────────────────────────
+    tileBamboo: 'Bambus',
+    tileCircle: 'Kreis',
+    tileCharacter: 'Zeichen',
+    tileEastWind: 'Ostwind',
+    tileSouthWind: 'Südwind',
+    tileWestWind: 'Westwind',
+    tileNorthWind: 'Nordwind',
+    tileRedDragon: 'Roter Drache',
+    tileGreenDragon: 'Grüner Drache',
+    tileWhiteDragon: 'Weißer Drache',
+
+    // ── Detailed score dialog ─────────────────────────────────────────────────
+    detailedScoreTitle: 'Gesamtübersicht',
+    detailedScoreGame: 'Spiel',
+    detailedScoreTotal: 'Gesamt',
+
+    // ── Session over ──────────────────────────────────────────────────────────
+    sessionOver: 'Spielende',
+    sessionWins: '{name} gewinnt!',
+
+    // ── New session confirm ───────────────────────────────────────────────────
+    confirmNewSessionMsg: 'Neue Sitzung starten? Alle aktuellen Sitzungspunkte gehen verloren.',
+
+    // ── Action log ────────────────────────────────────────────────────────────
+    actionLogHeader: 'Aktionsprotokoll',
+    actionDrew: '{name} zog einen Stein',
+    actionDiscarded: '{name} legte {tile} ab',
+    actionPung: '{name} beanspruchte ein Pung',
+    actionChow: '{name} beanspruchte ein Chow',
+    actionKong: '{name} beanspruchte ein Kong',
+    actionMahjong: '{name} erklärte Mahjong!',
+
+    // ── Rules page ────────────────────────────────────────────────────────────
+    rulesTitle: 'Mahjong-Regeln',
+
+    rulesTileTypesHeading: 'Steinarten',
+    rulesTileTypesBody:
+      'Das Standardset enthält 136 Steine aus drei Farbfamilien und zwei Ehrenfamilien.',
+
+    rulesTurnFlowHeading: 'Spielablauf',
+    rulesTurnFlowBody:
+      'An Ihrem Zug: Ziehen Sie einen Stein von der Mauer, dann legen Sie einen Stein aus Ihrer Hand ab. Die anderen Spieler können Ihren abgelegten Stein beanspruchen.',
+
+    rulesClaimingHeading: 'Steine beanspruchen',
+    rulesClaimPung:
+      'Beanspruchen Sie den Abwurf eines beliebigen Spielers, um ein Pung (drei identische Steine) zu vervollständigen.',
+    rulesClaimChow:
+      'Beanspruchen Sie den Abwurf Ihres linken Nachbarn, um eine Sequenz aus drei aufeinanderfolgenden Steinen zu vervollständigen.',
+    rulesClaimKong:
+      'Beanspruchen Sie den Abwurf eines beliebigen Spielers, um ein Kong (vier identische Steine) zu vervollständigen. Ziehen Sie einen Ersatzstein vom Mauerend.',
+    rulesClaimPriority: 'Mahjong > Pung / Kong > Chow.',
+    rulesClaimPriorityLabel: 'Priorität',
+
+    rulesWinningHeading: 'Gewinnen',
+    rulesWinningBody:
+      'Erklären Sie Mahjong, wenn Ihre Hand vier Sätze (Pungs, Kongs oder Chows) plus ein Paar bildet. Sie können auf einen selbst gezogenen Stein oder durch Beanspruchen des Abwurfs eines Gegners gewinnen.',
+    rulesPair: 'Paar',
+    rulesPung: 'Pung',
+    rulesChow: 'Chow',
+
+    rulesScoringHeading: 'Punktwertung',
+    rulesScoringIntro:
+      'Der Gewinner erhält Punkte; jeder Verlierer zahlt dem Gewinner den vollen Betrag.',
+
+    rulesKeyTermsHeading: 'Schlüsselbegriffe',
+    rulesTermSimples: 'Einfache Steine',
+    rulesTermSimplesDesc:
+      'Farbsteine mit den Zahlen 2–8. Sie erzielen weniger Punkte, lassen sich aber leichter zu Sätzen kombinieren.',
+    rulesTermTerminals: 'Terminalsteine',
+    rulesTermTerminalsDesc:
+      'Farbsteine mit der Zahl 1 oder 9. Sie erzielen mehr Punkte und können nicht Teil eines Chows sein, das über die Suitgrenzen hinausgeht.',
+    rulesTermHonours: 'Ehrensteine',
+    rulesTermHonoursDesc:
+      'Windsteine (Ost, Süd, West, Nord) und Drachensteine (Rot, Grün, Weiß). Ehrensteine können keine Chows bilden — nur Pungs oder Kongs.',
+    rulesTermConcealed: 'Verdeckt',
+    rulesTermConcealedDesc:
+      'Ein Satz, der ausschließlich aus gezogenen Steinen besteht und nie aus einem Abwurf beansprucht wurde. Verdeckte Pungs und Kongs erzielen den doppelten Wert, da der Gegner keine Warnung hatte.',
+    rulesTermMelded: 'Offen (Deklariert)',
+    rulesTermMeldedDesc:
+      'Ein Satz, der aus dem Abwurf eines anderen Spielers beansprucht und offen auf den Tisch gelegt wurde. Offene Sätze erhalten den Grundwert ohne Verdoppelung.',
+
+    rulesBaseScoreHeading: 'Grundpunkte',
+    rulesBaseScoreBody: 'Jede gewinnende Hand beginnt mit 8 Punkten.',
+
+    rulesSetScoresHeading: 'Satzpunkte',
+    rulesPungSimples: 'Pung aus einfachen Steinen',
+    rulesPungSimplesDesc: '(2–8): +2 Pkt. offen, +4 Pkt. verdeckt.',
+    rulesPungSimplesLabel: 'offen',
+    rulesPungHonours: 'Pung aus Terminal- oder Ehrensteinen',
+    rulesPungHonoursDesc: '(1, 9, Wind, Drache): +4 Pkt. offen, +8 Pkt. verdeckt.',
+    rulesLabelTerminal: 'Terminal',
+    rulesLabelWind: 'Wind',
+    rulesLabelDragon: 'Drache',
+    rulesKong: 'Kong',
+    rulesKongDesc:
+      'Vier identische Steine. Erzielt den doppelten Pung-Wert: +4 Pkt. (einfache offen), +8 Pkt. (Terminals/Ehrensteine offen). Ein verdeckter Kong verdoppelt erneut: +8 Pkt. / +16 Pkt.',
+    rulesLabelKong: 'Kong',
+
+    rulesHandBonusesHeading: 'Handboni',
+    rulesAllConcealed: 'Vollständig verdeckt',
+    rulesAllConcealedDesc: 'Alle vier Sätze aus gezogenen Steinen (keine offenen Sätze): +10 Pkt.',
+    rulesAllPungs: 'Nur Pungs',
+    rulesAllPungsDesc: 'Vier Pungs oder Kongs, keine Chows in der Hand: +6 Pkt.',
+    rulesFullFlush: 'Volle Farbe',
+    rulesFullFlushDesc:
+      'Alle Steine (einschließlich Paar) einer einzigen Farbe, keine Ehrensteine: +12 Pkt.',
+    rulesHalfFlush: 'Halbe Farbe',
+    rulesHalfFlushDesc: 'Alle Farbsteine einer Farbe, gemischt mit Ehrensteinen: +4 Pkt.',
+    rulesThreeDragons: 'Drei Drachen',
+    rulesThreeDragonsDesc: 'Pungs (oder Kongs) aller drei Drachenarten (Rot, Grün, Weiß): +16 Pkt.',
+    rulesFourWinds: 'Vier Winde',
+    rulesFourWindsDesc: 'Pungs (oder Kongs) aller vier Windarten (Ost, Süd, West, Nord): +16 Pkt.',
+
+    rulesWindBonusesHeading: 'Windboni',
+    rulesSeatWindPung: 'Eigener Wind (Pung)',
+    rulesSeatWindPungDesc:
+      'Ein Pung oder Kong Ihres eigenen aktuellen Winds (z. B. Ostwind-Pung, wenn Sie Ost sind): +2 Pkt.',
+    rulesPrevailingWindPung: 'Rundwind (Pung)',
+    rulesPrevailingWindPungDesc:
+      'Ein Pung oder Kong des Rundwinds (z. B. Ostwind-Pung in der Ostrunde): +2 Pkt. Stapelt sich mit dem eigenen Wind-Bonus, wenn beides zutrifft.',
+    rulesSpecialPair: 'Sonderpaar',
+    rulesSpecialPairDesc:
+      'Ein Paar aus einem Drachen, Ihrem eigenen Wind oder dem Rundwind: +2 Pkt.',
+
+    rulesSessionHeading: 'Sitzungsstruktur',
+    rulesSessionBody:
+      'Eine vollständige Sitzung besteht aus vier Runden — Ost, Süd, West und Nord.',
+    rulesSessionRounds:
+      'Jede Runde hat vier Spiele, eines pro Spieler als Geber. Der Geber sitzt in dieser Runde im Osten.',
+    rulesSessionDealer:
+      'Geberprivileg: Wenn der Geber gewinnt, gibt er erneut (ein zusätzliches Spiel in dieser Rundenposition).',
+    rulesSessionScores:
+      'Sitzungspunkte werden über alle Spiele hinweg aufaddiert. Der Spieler mit dem höchsten Gesamtpunkt nach allen vier Runden gewinnt die Sitzung.',
+    rulesDealerPrivilege: 'Geberprivileg',
+  },
+} satisfies Record<string, Record<string, string>>
+
+export type StringKey = keyof (typeof STRINGS)['en']
+
+function interpolate(template: string, params?: Record<string, string | number>): string {
+  if (!params) return template
+  return Object.entries(params).reduce(
+    (s, [k, v]) => s.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v)),
+    template
+  )
+}
+
+export function translate(
+  lang: Lang,
+  key: StringKey,
+  params?: Record<string, string | number>
+): string {
+  const dict = STRINGS[lang] as Record<string, string>
+  const template = dict[key] ?? (STRINGS['en'] as Record<string, string>)[key] ?? key
+  return interpolate(template, params)
+}
+
+export function makeT(lang: Lang) {
+  return (key: StringKey, params?: Record<string, string | number>) => translate(lang, key, params)
+}
+
+export function localiseScoreLabel(label: string, t: ReturnType<typeof makeT>): string {
+  const translateTileName = (name: string): string => {
+    const suit = name.match(/^(Bamboo|Circle|Character) (\d+)$/)
+    if (suit) {
+      const key = { Bamboo: 'tileBamboo', Circle: 'tileCircle', Character: 'tileCharacter' }[
+        suit[1]
+      ] as StringKey
+      return `${t(key)} ${suit[2]}`
+    }
+    const wind = name.match(/^(East|South|West|North) Wind$/)
+    if (wind) {
+      const key = {
+        East: 'tileEastWind',
+        South: 'tileSouthWind',
+        West: 'tileWestWind',
+        North: 'tileNorthWind',
+      }[wind[1]] as StringKey
+      return t(key)
+    }
+    const dragon = name.match(/^(Red|Green|White) Dragon$/)
+    if (dragon) {
+      const key = {
+        Red: 'tileRedDragon',
+        Green: 'tileGreenDragon',
+        White: 'tileWhiteDragon',
+      }[dragon[1]] as StringKey
+      return t(key)
+    }
+    return name
+  }
+
+  const static_: Record<string, StringKey> = {
+    Base: 'scoreLabelBase',
+    'All Concealed': 'scoreLabelAllConcealed',
+    'All Pungs': 'scoreLabelAllPungs',
+    'Full Flush': 'scoreLabelFullFlush',
+    'Half Flush': 'scoreLabelHalfFlush',
+    'Three Dragons': 'scoreLabelThreeDragons',
+    'Four Winds': 'scoreLabelFourWinds',
+    'Seat Wind': 'scoreLabelSeatWind',
+    'Prevailing Wind': 'scoreLabelPrevailingWind',
+    'Dragon Pair': 'scoreLabelDragonPair',
+    'Seat Wind Pair': 'scoreLabelSeatWindPair',
+    'Prevailing Wind Pair': 'scoreLabelPrevailingWindPair',
+  }
+  if (static_[label]) return t(static_[label])
+
+  const patterns: [RegExp, StringKey][] = [
+    [/^Concealed Kong of (.+)$/, 'scoreLabelConcealedKongOf'],
+    [/^Concealed Pung of (.+)$/, 'scoreLabelConcealedPungOf'],
+    [/^Kong of (.+)$/, 'scoreLabelKongOf'],
+    [/^Pung of (.+)$/, 'scoreLabelPungOf'],
+  ]
+  for (const [re, key] of patterns) {
+    const m = label.match(re)
+    if (m) return t(key, { name: translateTileName(m[1]) })
+  }
+  return label
+}

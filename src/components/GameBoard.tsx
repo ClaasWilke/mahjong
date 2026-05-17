@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
+import { makeT, localiseScoreLabel } from '../i18n'
+import type { Lang } from '../i18n'
 import {
   startMatch,
   drawTile,
@@ -133,6 +135,7 @@ interface DiscardCenterProps {
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
   tileCount: number
   lastDiscardPlayerIndex: number | null
+  lang: Lang
 }
 
 function discardedTileProps(
@@ -148,7 +151,13 @@ function discardedTileProps(
   }
 }
 
-function DiscardCenter({ discardPiles, tileCount, lastDiscardPlayerIndex }: DiscardCenterProps) {
+function DiscardCenter({
+  discardPiles,
+  tileCount,
+  lastDiscardPlayerIndex,
+  lang,
+}: DiscardCenterProps) {
+  const t = makeT(lang)
   const [eastPile, southPile, westPile, northPile] = discardPiles
   return (
     <div className="discard-center">
@@ -175,7 +184,7 @@ function DiscardCenter({ discardPiles, tileCount, lastDiscardPlayerIndex }: Disc
           <span
             data-testid="tile-count"
             className="tile-count"
-            title={`${tileCount} tiles remaining on the wall`}
+            title={t('wallTilesRemaining', { count: tileCount })}
           >
             {tileCount}
           </span>
@@ -210,9 +219,16 @@ interface WallDisplayProps {
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
   tileCount: number
   lastDiscardPlayerIndex: number | null
+  lang: Lang
 }
 
-function WallDisplay({ wall, discardPiles, tileCount, lastDiscardPlayerIndex }: WallDisplayProps) {
+function WallDisplay({
+  wall,
+  discardPiles,
+  tileCount,
+  lastDiscardPlayerIndex,
+  lang,
+}: WallDisplayProps) {
   const [eastSide, southSide, westSide, northSide] = wall
   return (
     <div data-testid="wall" className="wall-rectangle">
@@ -232,6 +248,7 @@ function WallDisplay({ wall, discardPiles, tileCount, lastDiscardPlayerIndex }: 
           discardPiles={discardPiles}
           tileCount={tileCount}
           lastDiscardPlayerIndex={lastDiscardPlayerIndex}
+          lang={lang}
         />
 
         {/* right strip — North wall faces West */}
@@ -257,8 +274,12 @@ function tileName(tile: Tile): string {
 
 const WIND_NAMES = ['East', 'South', 'West', 'North']
 
-function seatWind(playerIndex: number, dealerIndex: number): string {
-  return WIND_NAMES[(playerIndex - dealerIndex + 4) % 4]
+const WIND_KEYS = ['windEast', 'windSouth', 'windWest', 'windNorth'] as const
+const ROUND_KEYS = ['roundEast', 'roundSouth', 'roundWest', 'roundNorth'] as const
+const DEAL_KEYS = ['deal1st', 'deal2nd', 'deal3rd', 'deal4th'] as const
+
+function seatWind(playerIndex: number, dealerIndex: number, t: ReturnType<typeof makeT>): string {
+  return t(WIND_KEYS[(playerIndex - dealerIndex + 4) % 4])
 }
 
 const NPC_NAME_POOL = [
@@ -299,21 +320,25 @@ function chowSequenceLabel(sequence: Tile[]): string {
   return sequence.map((t) => (t.type === 'suit' ? String(t.value) : tileName(t))).join('·')
 }
 
-function formatAction(action: LastAction, playerNames: string[]): string {
+function formatAction(
+  action: LastAction,
+  playerNames: string[],
+  t: ReturnType<typeof makeT>
+): string {
   const name = playerNames[action.playerIndex]
   switch (action.kind) {
     case 'draw':
-      return `${name} drew a tile`
+      return t('actionDrew', { name })
     case 'discard':
-      return `${name} discarded ${tileName(action.tile)}`
+      return t('actionDiscarded', { name, tile: tileName(action.tile) })
     case 'pung':
-      return `${name} claimed a Pung`
+      return t('actionPung', { name })
     case 'chow':
-      return `${name} claimed a Chow`
+      return t('actionChow', { name })
     case 'kong':
-      return `${name} claimed a Kong`
+      return t('actionKong', { name })
     case 'mahjong':
-      return `${name} declared Mahjong!`
+      return t('actionMahjong', { name })
   }
 }
 
@@ -335,19 +360,22 @@ const PHYSICAL_WINDS = ['East', 'South', 'West', 'North']
 function SessionOverBanner({
   sessionScores,
   playerNames,
+  lang,
   onNewSession,
 }: {
   sessionScores: [number, number, number, number]
   playerNames: string[]
+  lang: Lang
   onNewSession: () => void
 }) {
+  const t = makeT(lang)
   const maxScore = Math.max(...sessionScores)
   const winners = playerNames.filter((_, i) => sessionScores[i] === maxScore)
   return (
     <div data-testid="session-over-banner" className="session-over-banner">
-      <h2 className="session-over-banner__title">Session Over</h2>
+      <h2 className="session-over-banner__title">{t('sessionOver')}</h2>
       <p data-testid="session-winner" className="session-over-banner__winner">
-        {winners.join(' & ')} wins!
+        {t('sessionWins', { name: winners.join(' & ') })}
       </p>
       <table className="session-over-scores">
         <tbody>
@@ -355,14 +383,14 @@ function SessionOverBanner({
             <tr key={i}>
               <td>{name}</td>
               <td data-wind={PHYSICAL_WINDS[i]} data-testid="session-final-score">
-                {sessionScores[i]} pts
+                {sessionScores[i]} {t('pts')}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
       <button data-testid="btn-new-session" className="btn-new-session" onClick={onNewSession}>
-        New Session
+        {t('btnNewSession')}
       </button>
     </div>
   )
@@ -372,13 +400,16 @@ function DetailedScoreDialog({
   gameHistory,
   sessionScores,
   playerNames,
+  lang,
   onClose,
 }: {
   gameHistory: [number, number, number, number][]
   sessionScores: [number, number, number, number]
   playerNames: string[]
+  lang: Lang
   onClose: () => void
 }) {
+  const t = makeT(lang)
   const fmt = (n: number) => (n > 0 ? `+${n}` : String(n))
   return (
     <div className="score-dialog-overlay">
@@ -389,7 +420,7 @@ function DetailedScoreDialog({
         aria-modal="true"
       >
         <div className="score-dialog__header">
-          <span className="score-dialog__title">Detailed Score</span>
+          <span className="score-dialog__title">{t('detailedScoreTitle')}</span>
           <button
             data-testid="btn-close-detailed-score"
             className="score-dialog__close"
@@ -402,7 +433,7 @@ function DetailedScoreDialog({
         <table className="detailed-score-table" data-testid="detailed-score-table">
           <thead>
             <tr>
-              <th>Game</th>
+              <th>{t('detailedScoreGame')}</th>
               {playerNames.map((name, i) => (
                 <th key={i} data-wind={PHYSICAL_WINDS[i]}>
                   {name}
@@ -416,7 +447,7 @@ function DetailedScoreDialog({
                 <td>{idx + 1}</td>
                 {deltas.map((delta, i) => (
                   <td key={i} data-wind={PHYSICAL_WINDS[i]}>
-                    {fmt(delta)} pts
+                    {fmt(delta)} {t('pts')}
                   </td>
                 ))}
               </tr>
@@ -424,10 +455,10 @@ function DetailedScoreDialog({
           </tbody>
           <tfoot>
             <tr data-testid="totals-row">
-              <td>Total</td>
+              <td>{t('detailedScoreTotal')}</td>
               {sessionScores.map((total, i) => (
                 <td key={i} data-wind={PHYSICAL_WINDS[i]}>
-                  {fmt(total)} pts
+                  {fmt(total)} {t('pts')}
                 </td>
               ))}
             </tr>
@@ -440,12 +471,13 @@ function DetailedScoreDialog({
 
 // ── Rules page ───────────────────────────────────────────────────────────────
 
-function RulesPage({ onClose }: { onClose: () => void }) {
+function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
+  const t = makeT(lang)
   return (
     <div className="rules-overlay">
       <div data-testid="rules-page" className="rules-page" role="dialog" aria-modal="true">
         <div className="rules-page__header">
-          <span className="rules-page__title">Mahjong Rules</span>
+          <span className="rules-page__title">{t('rulesTitle')}</span>
           <button
             data-testid="btn-close-rules"
             className="score-dialog__close"
@@ -457,10 +489,8 @@ function RulesPage({ onClose }: { onClose: () => void }) {
         </div>
         <div className="rules-page__body">
           <section className="rules-section">
-            <h2 className="rules-section__heading">Tile Types</h2>
-            <p>
-              The standard set has 136 tiles across three suit families and two honour families.
-            </p>
+            <h2 className="rules-section__heading">{t('rulesTileTypesHeading')}</h2>
+            <p>{t('rulesTileTypesBody')}</p>
             <div className="rules-tiles">
               <div className="rules-tiles__group">
                 <span className="rules-tiles__label">Bamboo</span>
@@ -526,19 +556,15 @@ function RulesPage({ onClose }: { onClose: () => void }) {
           </section>
 
           <section className="rules-section">
-            <h2 className="rules-section__heading">Turn Flow</h2>
-            <p>
-              On your turn: draw one tile from the wall, then discard one tile from your hand. The
-              other players may then claim your discard.
-            </p>
+            <h2 className="rules-section__heading">{t('rulesTurnFlowHeading')}</h2>
+            <p>{t('rulesTurnFlowBody')}</p>
           </section>
 
           <section className="rules-section">
-            <h2 className="rules-section__heading">Claiming Discards</h2>
+            <h2 className="rules-section__heading">{t('rulesClaimingHeading')}</h2>
             <ul className="rules-list">
               <li>
-                <strong>Pung</strong> — claim any player's discard to complete a triplet (three
-                identical tiles). Example:
+                <strong>Pung</strong> — {t('rulesClaimPung')}
                 <span className="rules-inline-tiles">
                   {[1, 1, 1].map((_, i) => (
                     <img
@@ -552,8 +578,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </span>
               </li>
               <li>
-                <strong>Chow</strong> — claim the left-hand neighbor's discard to complete a
-                sequence of three consecutive suit tiles. Example:
+                <strong>Chow</strong> — {t('rulesClaimChow')}
                 <span className="rules-inline-tiles">
                   {[3, 4, 5].map((v) => (
                     <img
@@ -567,25 +592,20 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </span>
               </li>
               <li>
-                <strong>Kong</strong> — claim any player's discard to complete a quad (four
-                identical tiles). Draw a replacement tile from the wall end.
+                <strong>Kong</strong> — {t('rulesClaimKong')}
               </li>
               <li>
-                <strong>Priority</strong>: Mahjong &gt; Pung / Kong &gt; Chow.
+                <strong>{t('rulesClaimPriorityLabel')}</strong>: {t('rulesClaimPriority')}
               </li>
             </ul>
           </section>
 
           <section className="rules-section">
-            <h2 className="rules-section__heading">Winning</h2>
-            <p>
-              Declare <strong>Mahjong</strong> when your hand forms four sets (Pungs, Kongs, or
-              Chows) plus one pair. You can win on a self-drawn tile or by claiming an opponent's
-              discard.
-            </p>
+            <h2 className="rules-section__heading">{t('rulesWinningHeading')}</h2>
+            <p>{t('rulesWinningBody')}</p>
             <div className="rules-tiles">
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">Pair</span>
+                <span className="rules-tiles__label">{t('rulesPair')}</span>
                 {[1, 1].map((_, i) => (
                   <img
                     key={i}
@@ -597,7 +617,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 ))}
               </div>
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">Pung</span>
+                <span className="rules-tiles__label">{t('rulesPung')}</span>
                 {[1, 2, 3].map((_, i) => (
                   <img
                     key={i}
@@ -609,7 +629,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 ))}
               </div>
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">Chow</span>
+                <span className="rules-tiles__label">{t('rulesChow')}</span>
                 {[2, 3, 4].map((v) => (
                   <img
                     key={v}
@@ -624,14 +644,13 @@ function RulesPage({ onClose }: { onClose: () => void }) {
           </section>
 
           <section className="rules-section">
-            <h2 className="rules-section__heading">Scoring</h2>
-            <p>The winner scores points; each loser pays the winner the full score.</p>
+            <h2 className="rules-section__heading">{t('rulesScoringHeading')}</h2>
+            <p>{t('rulesScoringIntro')}</p>
 
-            <h3 className="rules-section__subheading">Key Terms</h3>
+            <h3 className="rules-section__subheading">{t('rulesKeyTermsHeading')}</h3>
             <ul className="rules-list">
               <li>
-                <strong>Simples</strong> — suit tiles numbered 2–8. They score fewer points but are
-                easier to form sets with.
+                <strong>{t('rulesTermSimples')}</strong> — {t('rulesTermSimplesDesc')}
                 <span className="rules-inline-tiles">
                   {[3, 5, 7].map((v) => (
                     <img
@@ -645,8 +664,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </span>
               </li>
               <li>
-                <strong>Terminals</strong> — suit tiles numbered 1 or 9. They score more points and
-                cannot be part of a Chow that extends beyond the suit boundaries.
+                <strong>{t('rulesTermTerminals')}</strong> — {t('rulesTermTerminalsDesc')}
                 <span className="rules-inline-tiles">
                   {[1, 9].map((v) => (
                     <img
@@ -660,8 +678,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </span>
               </li>
               <li>
-                <strong>Honours</strong> — wind tiles (East, South, West, North) and dragon tiles
-                (Red, Green, White). Honours cannot form Chows — only Pungs or Kongs.
+                <strong>{t('rulesTermHonours')}</strong> — {t('rulesTermHonoursDesc')}
                 <span className="rules-inline-tiles">
                   {['e', 's', 'w', 'n'].map((w) => (
                     <img
@@ -684,30 +701,25 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </span>
               </li>
               <li>
-                <strong>Concealed</strong> — a set built entirely from drawn tiles, never claimed
-                from a discard. Concealed Pungs and Kongs score <em>double</em> the melded value
-                because the opponent had no warning.
+                <strong>{t('rulesTermConcealed')}</strong> — {t('rulesTermConcealedDesc')}
               </li>
               <li>
-                <strong>Melded (Declared)</strong> — a set claimed from another player's discard and
-                placed face-up on the table. Melded sets score the base value without doubling.
+                <strong>{t('rulesTermMelded')}</strong> — {t('rulesTermMeldedDesc')}
               </li>
             </ul>
 
-            <h3 className="rules-section__subheading">Base Score</h3>
+            <h3 className="rules-section__subheading">{t('rulesBaseScoreHeading')}</h3>
             <ul className="rules-list">
-              <li>
-                Every winning hand starts at <strong>8 points</strong>.
-              </li>
+              <li>{t('rulesBaseScoreBody')}</li>
             </ul>
 
-            <h3 className="rules-section__subheading">Set Scores</h3>
+            <h3 className="rules-section__subheading">{t('rulesSetScoresHeading')}</h3>
             <ul className="rules-list">
               <li>
-                <strong>Pung of simples</strong> (2–8): +2 pts melded, +4 pts concealed.
+                <strong>{t('rulesPungSimples')}</strong> {t('rulesPungSimplesDesc')}
                 <div className="rules-tiles" style={{ marginTop: 4 }}>
                   <div className="rules-tiles__group">
-                    <span className="rules-tiles__label">melded</span>
+                    <span className="rules-tiles__label">{t('rulesPungSimplesLabel')}</span>
                     {[5, 5, 5].map((_, i) => (
                       <img
                         key={i}
@@ -721,11 +733,10 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </div>
               </li>
               <li>
-                <strong>Pung of terminals or honours</strong> (1, 9, wind, dragon): +4 pts melded,
-                +8 pts concealed.
+                <strong>{t('rulesPungHonours')}</strong> {t('rulesPungHonoursDesc')}
                 <div className="rules-tiles" style={{ marginTop: 4 }}>
                   <div className="rules-tiles__group">
-                    <span className="rules-tiles__label">terminal</span>
+                    <span className="rules-tiles__label">{t('rulesLabelTerminal')}</span>
                     {[9, 9, 9].map((_, i) => (
                       <img
                         key={i}
@@ -737,7 +748,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                     ))}
                   </div>
                   <div className="rules-tiles__group">
-                    <span className="rules-tiles__label">wind</span>
+                    <span className="rules-tiles__label">{t('rulesLabelWind')}</span>
                     {[1, 2, 3].map((_, i) => (
                       <img
                         key={i}
@@ -749,7 +760,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                     ))}
                   </div>
                   <div className="rules-tiles__group">
-                    <span className="rules-tiles__label">dragon</span>
+                    <span className="rules-tiles__label">{t('rulesLabelDragon')}</span>
                     {[1, 2, 3].map((_, i) => (
                       <img
                         key={i}
@@ -763,12 +774,10 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </div>
               </li>
               <li>
-                <strong>Kong</strong> — four identical tiles. Scores double the equivalent Pung
-                value: +4 pts (simples melded), +8 pts (terminals/honours melded). A{' '}
-                <em>concealed</em> Kong doubles again: +8 pts / +16 pts.
+                <strong>{t('rulesKong')}</strong> — {t('rulesKongDesc')}
                 <div className="rules-tiles" style={{ marginTop: 4 }}>
                   <div className="rules-tiles__group">
-                    <span className="rules-tiles__label">Kong</span>
+                    <span className="rules-tiles__label">{t('rulesLabelKong')}</span>
                     {[3, 3, 3, 3].map((_, i) => (
                       <img
                         key={i}
@@ -783,18 +792,16 @@ function RulesPage({ onClose }: { onClose: () => void }) {
               </li>
             </ul>
 
-            <h3 className="rules-section__subheading">Hand Bonuses</h3>
+            <h3 className="rules-section__subheading">{t('rulesHandBonusesHeading')}</h3>
             <ul className="rules-list">
               <li>
-                <strong>All Concealed</strong> — all four sets formed from drawn tiles (no melded
-                sets): +10 pts.
+                <strong>{t('rulesAllConcealed')}</strong> — {t('rulesAllConcealedDesc')}
               </li>
               <li>
-                <strong>All Pungs</strong> — four Pungs or Kongs, no Chows in the hand: +6 pts.
+                <strong>{t('rulesAllPungs')}</strong> — {t('rulesAllPungsDesc')}
               </li>
               <li>
-                <strong>Full Flush</strong> — every tile (including the pair) belongs to one suit,
-                no honour tiles: +12 pts.
+                <strong>{t('rulesFullFlush')}</strong> — {t('rulesFullFlushDesc')}
                 <span className="rules-inline-tiles">
                   {[1, 2, 3, 4, 5].map((v) => (
                     <img
@@ -808,8 +815,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </span>
               </li>
               <li>
-                <strong>Half Flush</strong> — all suit tiles from one suit, mixed with honour tiles:
-                +4 pts.
+                <strong>{t('rulesHalfFlush')}</strong> — {t('rulesHalfFlushDesc')}
                 <span className="rules-inline-tiles">
                   {[2, 4, 6].map((v) => (
                     <img
@@ -829,8 +835,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </span>
               </li>
               <li>
-                <strong>Three Dragons</strong> — Pungs (or Kongs) of all three dragon types (Red,
-                Green, White): +16 pts.
+                <strong>{t('rulesThreeDragons')}</strong> — {t('rulesThreeDragonsDesc')}
                 <span className="rules-inline-tiles">
                   {['r', 'g', 'w'].map((d) => (
                     <img
@@ -844,8 +849,7 @@ function RulesPage({ onClose }: { onClose: () => void }) {
                 </span>
               </li>
               <li>
-                <strong>Four Winds</strong> — Pungs (or Kongs) of all four wind types (East, South,
-                West, North): +16 pts.
+                <strong>{t('rulesFourWinds')}</strong> — {t('rulesFourWindsDesc')}
                 <span className="rules-inline-tiles">
                   {['e', 's', 'w', 'n'].map((w) => (
                     <img
@@ -860,40 +864,29 @@ function RulesPage({ onClose }: { onClose: () => void }) {
               </li>
             </ul>
 
-            <h3 className="rules-section__subheading">Wind Bonuses</h3>
+            <h3 className="rules-section__subheading">{t('rulesWindBonusesHeading')}</h3>
             <ul className="rules-list">
               <li>
-                <strong>Seat Wind Pung</strong> — a Pung or Kong of your own current wind (e.g. East
-                Wind Pung when you are East): +2 pts.
+                <strong>{t('rulesSeatWindPung')}</strong> — {t('rulesSeatWindPungDesc')}
               </li>
               <li>
-                <strong>Prevailing Wind Pung</strong> — a Pung or Kong of the round's wind (e.g.
-                East Wind Pung during the East Round): +2 pts. Stacks with the seat wind bonus if
-                both apply.
+                <strong>{t('rulesPrevailingWindPung')}</strong> — {t('rulesPrevailingWindPungDesc')}
               </li>
               <li>
-                <strong>Special pair</strong> — a pair of a dragon, your seat wind, or the
-                prevailing wind: +2 pts.
+                <strong>{t('rulesSpecialPair')}</strong> — {t('rulesSpecialPairDesc')}
               </li>
             </ul>
           </section>
 
           <section className="rules-section">
-            <h2 className="rules-section__heading">Session Structure</h2>
-            <p>A full session consists of four rounds — East, South, West, and North.</p>
+            <h2 className="rules-section__heading">{t('rulesSessionHeading')}</h2>
+            <p>{t('rulesSessionBody')}</p>
             <ul className="rules-list">
+              <li>{t('rulesSessionRounds')}</li>
               <li>
-                Each round has four games, one per player as dealer. The dealer sits East for that
-                game.
+                <strong>{t('rulesDealerPrivilege')}</strong>: {t('rulesSessionDealer')}
               </li>
-              <li>
-                <strong>Dealer's privilege</strong>: if the dealer wins, they deal again (an extra
-                game in that round position).
-              </li>
-              <li>
-                Session scores accumulate across all games. The player with the highest total after
-                all four rounds wins the session.
-              </li>
+              <li>{t('rulesSessionScores')}</li>
             </ul>
             <div className="rules-tiles">
               {(['e', 's', 'w', 'n'] as const).map((w) => (
@@ -915,12 +908,15 @@ function RulesPage({ onClose }: { onClose: () => void }) {
 }
 
 function NewSessionConfirmDialog({
+  lang,
   onConfirm,
   onCancel,
 }: {
+  lang: Lang
   onConfirm: () => void
   onCancel: () => void
 }) {
+  const t = makeT(lang)
   return (
     <div className="score-dialog-overlay">
       <div
@@ -929,19 +925,17 @@ function NewSessionConfirmDialog({
         role="dialog"
         aria-modal="true"
       >
-        <p className="new-session-confirm-dialog__message">
-          Start a new session? All current session scores will be lost.
-        </p>
+        <p className="new-session-confirm-dialog__message">{t('confirmNewSessionMsg')}</p>
         <div className="new-session-confirm-dialog__actions">
           <button data-testid="btn-cancel-new-session" className="btn-action" onClick={onCancel}>
-            Cancel
+            {t('btnCancel')}
           </button>
           <button
             data-testid="btn-confirm-new-session"
             className="btn-action btn-mahjong"
             onClick={onConfirm}
           >
-            New Session
+            {t('btnNewSession')}
           </button>
         </div>
       </div>
@@ -956,6 +950,7 @@ function ScoreDialog({
   humanName,
   playerNames,
   scoreContext,
+  lang,
   onClose,
 }: {
   sets: DeclaredSet[]
@@ -964,19 +959,21 @@ function ScoreDialog({
   humanName: string
   playerNames: string[]
   scoreContext: ScoreContext
+  lang: Lang
   onClose: () => void
 }) {
+  const t = makeT(lang)
   const { lines, total } = calculateScore(sets, hand, scoreContext)
-  const displayName = humanName || 'You'
+  const displayName = humanName || t('you')
   const paymentText =
     winnerIndex === 0
-      ? `Each player pays ${displayName} ${total} pts`
-      : `${displayName} pays ${playerNames[winnerIndex]} ${total} pts`
+      ? t('paymentHumanWins', { name: displayName, pts: total })
+      : t('paymentHumanLoses', { you: displayName, winner: playerNames[winnerIndex], pts: total })
   return (
     <div className="score-dialog-overlay">
       <div data-testid="score-dialog" className="score-dialog" role="dialog" aria-modal="true">
         <div className="score-dialog__header">
-          <span className="score-dialog__title">Score Breakdown</span>
+          <span className="score-dialog__title">{t('scoreBreakdownTitle')}</span>
           <button
             data-testid="score-dialog-close"
             className="score-dialog__close"
@@ -996,14 +993,18 @@ function ScoreDialog({
                       <TileImg key={j} tile={tile} faceUp={true} orientation="n" />
                     ))}
                 </td>
-                <td>{line.label}</td>
-                <td>{line.points} pts</td>
+                <td>{localiseScoreLabel(line.label, t)}</td>
+                <td>
+                  {line.points} {t('pts')}
+                </td>
               </tr>
             ))}
             <tr className="score-breakdown__total">
               <td />
-              <td>Total</td>
-              <td data-testid="score-total">{total} pts</td>
+              <td>{t('scoreTotal')}</td>
+              <td data-testid="score-total">
+                {total} {t('pts')}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -1044,6 +1045,10 @@ export function GameBoard() {
   const [sessionOver, setSessionOver] = useState(false)
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
   const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
+  const [lang, setLang] = useState<Lang>(
+    () => (localStorage.getItem('lang') as Lang | null) ?? 'en'
+  )
+  const t = makeT(lang)
   const [humanName, setHumanName] = useState(() => localStorage.getItem('playerName') ?? '')
   const [npcNames, setNpcNames] = useState<[string, string, string]>(pickNpcNames)
   const [editingName, setEditingName] = useState(false)
@@ -1054,6 +1059,8 @@ export function GameBoard() {
   const npcMenuRef = useRef<HTMLDivElement>(null)
   const [helpMenuOpen, setHelpMenuOpen] = useState(false)
   const helpMenuRef = useRef<HTMLDivElement>(null)
+  const [langMenuOpen, setLangMenuOpen] = useState(false)
+  const langMenuRef = useRef<HTMLDivElement>(null)
   const hasAppliedPayment = useRef(false)
   const [actionLog, setActionLog] = useState<string[]>([])
   const actionLogBottomRef = useRef<HTMLLIElement>(null)
@@ -1080,8 +1087,8 @@ export function GameBoard() {
   const hasPendingChow = chowSequences.length > 0
   const isDeal = dealingIndex < DEAL_TOTAL
   const tileCount = isDeal ? 136 - dealingIndex : remainingWallTiles(match.wall).length
-  const playerNames = [humanName || 'You', npcNames[0], npcNames[1], npcNames[2]]
-  const roundName = `${WIND_NAMES[windRound]} Round`
+  const playerNames = [humanName || t('you'), npcNames[0], npcNames[1], npcNames[2]]
+  const roundName = t(ROUND_KEYS[windRound])
   const dealStartIndex = (match.nextDrawIndex - DEAL_TOTAL + 136 * 2) % 136
   const displayWall = buildDisplayWall(match.wall, dealingIndex, dealStartIndex)
   const canMahjong = !isDeal && !isOver && (canDeclareWin(match) || hasPendingMahjong)
@@ -1137,6 +1144,18 @@ export function GameBoard() {
         setMatch((current) => ({
           ...current,
           hands: [knownWinningHand, current.hands[1], current.hands[2], current.hands[3]],
+        }))
+      }
+      w.__devGiveHuman13Tiles = () => {
+        setMatch((current) => ({
+          ...current,
+          hands: [
+            current.hands[0].slice(0, 13) as Match['hands'][0],
+            current.hands[1],
+            current.hands[2],
+            current.hands[3],
+          ],
+          humanMustDiscard: false,
         }))
       }
       w.__devSetNpcWin = () => {
@@ -2058,21 +2077,26 @@ export function GameBoard() {
       if (skipNpcDrawBeforeDiscard.current) {
         // Post-claim discard (Pung/Kong): the NPC claimed, not drew — no draw entry
         skipNpcDrawBeforeDiscard.current = false
-        setActionLog((prev) => [...prev, formatAction(match.lastAction!, playerNames)])
+        setActionLog((prev) => [...prev, formatAction(match.lastAction!, playerNames, t)])
       } else {
         // Regular NPC turn: draw preceded the discard
         const drawEntry = formatAction(
           { kind: 'draw', playerIndex: match.lastAction.playerIndex },
-          playerNames
+          playerNames,
+          t
         )
-        setActionLog((prev) => [...prev, drawEntry, formatAction(match.lastAction!, playerNames)])
+        setActionLog((prev) => [
+          ...prev,
+          drawEntry,
+          formatAction(match.lastAction!, playerNames, t),
+        ])
       }
     } else if (match.lastAction.kind === 'kong' && match.lastAction.playerIndex === 0) {
       // Human Kong (claimed, concealed, or promoted) is always followed by a replacement draw
-      const drawEntry = formatAction({ kind: 'draw', playerIndex: 0 }, playerNames)
-      setActionLog((prev) => [...prev, formatAction(match.lastAction!, playerNames), drawEntry])
+      const drawEntry = formatAction({ kind: 'draw', playerIndex: 0 }, playerNames, t)
+      setActionLog((prev) => [...prev, formatAction(match.lastAction!, playerNames, t), drawEntry])
     } else {
-      setActionLog((prev) => [...prev, formatAction(match.lastAction!, playerNames)])
+      setActionLog((prev) => [...prev, formatAction(match.lastAction!, playerNames, t)])
     }
   }, [match.lastAction])
 
@@ -2122,6 +2146,23 @@ export function GameBoard() {
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [helpMenuOpen])
+
+  useEffect(() => {
+    if (!langMenuOpen) return
+    const handler = (e: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [langMenuOpen])
+
+  function handleSetLang(newLang: Lang) {
+    setLang(newLang)
+    localStorage.setItem('lang', newLang)
+    setLangMenuOpen(false)
+  }
 
   function handleNameSave(
     e: React.FocusEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>
@@ -2235,7 +2276,7 @@ export function GameBoard() {
     let post = discardTile(match, selectedIndex)
     // Capture the text value immediately — the `post` variable is reassigned below for NPC claims,
     // so a closure over `post.lastAction` would log the wrong (NPC's) entry.
-    const humanDiscardEntry = formatAction(post.lastAction!, playerNames)
+    const humanDiscardEntry = formatAction(post.lastAction!, playerNames, t)
     setActionLog((prev) => [...prev, humanDiscardEntry])
     let nextQueue: number[] | null = [1, 2, 3]
 
@@ -2251,7 +2292,7 @@ export function GameBoard() {
         if (npcCanClaimKong(post, npcIdx)) {
           setActionLog((prev) => [
             ...prev,
-            formatAction({ kind: 'kong', playerIndex: npcIdx }, playerNames),
+            formatAction({ kind: 'kong', playerIndex: npcIdx }, playerNames, t),
           ])
           post = npcClaimKong(post, npcIdx)
           skipNpcDrawBeforeDiscard.current = true
@@ -2280,7 +2321,7 @@ export function GameBoard() {
         if (npcCanClaimPung(post, npcIdx)) {
           setActionLog((prev) => [
             ...prev,
-            formatAction({ kind: 'pung', playerIndex: npcIdx }, playerNames),
+            formatAction({ kind: 'pung', playerIndex: npcIdx }, playerNames, t),
           ])
           post = npcClaimPung(post, npcIdx)
           skipNpcDrawBeforeDiscard.current = true
@@ -2391,7 +2432,7 @@ export function GameBoard() {
             className="menu-button"
             onClick={() => setMenuOpen((o) => !o)}
           >
-            Match
+            {t('menuMatch')}
           </button>
           {menuOpen && (
             <ul data-testid="menu-dropdown" className="menu-dropdown">
@@ -2404,7 +2445,7 @@ export function GameBoard() {
                     setMenuOpen(false)
                   }}
                 >
-                  Detailed Score
+                  {t('menuDetailedScore')}
                 </button>
               </li>
               <li>
@@ -2416,7 +2457,7 @@ export function GameBoard() {
                     setMenuOpen(false)
                   }}
                 >
-                  Change Player's name
+                  {t('menuChangeName')}
                 </button>
               </li>
               <li>
@@ -2425,7 +2466,7 @@ export function GameBoard() {
                   className="menu-item"
                   onClick={handleNewSession}
                 >
-                  New Session
+                  {t('menuNewSession')}
                 </button>
               </li>
             </ul>
@@ -2437,13 +2478,13 @@ export function GameBoard() {
             className="menu-button"
             onClick={() => setNpcMenuOpen((o) => !o)}
           >
-            NPC
+            {t('menuNpc')}
           </button>
           {npcMenuOpen && (
             <div data-testid="npc-menu-dropdown" className="menu-dropdown npc-menu-dropdown">
               <div className="npc-difficulty-row">
                 <label className="npc-difficulty-label" htmlFor="difficulty-select">
-                  Difficulty
+                  {t('menuDifficulty')}
                 </label>
                 <select
                   id="difficulty-select"
@@ -2452,9 +2493,9 @@ export function GameBoard() {
                   value={match.difficulty}
                   onChange={(e) => setMatch(setDifficulty(match, e.target.value as NpcDifficulty))}
                 >
-                  <option value="random">Random</option>
-                  <option value="defensive">Defensive</option>
-                  <option value="offensive">Offensive</option>
+                  <option value="random">{t('diffRandom')}</option>
+                  <option value="defensive">{t('diffDefensive')}</option>
+                  <option value="offensive">{t('diffOffensive')}</option>
                 </select>
               </div>
             </div>
@@ -2466,7 +2507,7 @@ export function GameBoard() {
             className="menu-button"
             onClick={() => setHelpMenuOpen((o) => !o)}
           >
-            Help
+            {t('menuHelp')}
           </button>
           {helpMenuOpen && (
             <ul data-testid="help-menu-dropdown" className="menu-dropdown">
@@ -2479,7 +2520,38 @@ export function GameBoard() {
                     setHelpMenuOpen(false)
                   }}
                 >
-                  Rules
+                  {t('menuRules')}
+                </button>
+              </li>
+            </ul>
+          )}
+        </div>
+        <div className="app-header-menu" ref={langMenuRef}>
+          <button
+            data-testid="language-menu-button"
+            className="menu-button"
+            onClick={() => setLangMenuOpen((o) => !o)}
+          >
+            {t('menuLanguage')}
+          </button>
+          {langMenuOpen && (
+            <ul data-testid="language-menu-dropdown" className="menu-dropdown">
+              <li>
+                <button
+                  data-testid="language-option-en"
+                  className="menu-item"
+                  onClick={() => handleSetLang('en')}
+                >
+                  English
+                </button>
+              </li>
+              <li>
+                <button
+                  data-testid="language-option-de"
+                  className="menu-item"
+                  onClick={() => handleSetLang('de')}
+                >
+                  Deutsch
                 </button>
               </li>
             </ul>
@@ -2489,7 +2561,7 @@ export function GameBoard() {
           {roundName}
         </span>
         <span data-testid="deal-position" className="deal-position">
-          {['1st', '2nd', '3rd', '4th'][gameInRound - 1]}
+          {t(DEAL_KEYS[gameInRound - 1])}
         </span>
       </header>
       <div className="game-layout">
@@ -2499,6 +2571,7 @@ export function GameBoard() {
               sessionScores={sessionScores}
               playerNames={playerNames}
               onNewSession={executeNewSession}
+              lang={lang}
             />
           </div>
         )}
@@ -2535,13 +2608,13 @@ export function GameBoard() {
                   {npcNames[1]}
                 </span>
               )}{' '}
-              · {seatWind(2, dealerIndex)} ·{' '}
+              · {seatWind(2, dealerIndex, t)} ·{' '}
               <span data-testid="player-score" data-wind="West">
-                {sessionScores[2]} pts
+                {sessionScores[2]} {t('pts')}
               </span>
               {dealerIndex === 2 && (
                 <span data-testid="dealer-indicator" className="dealer-indicator">
-                  Dealer
+                  {t('dealer')}
                 </span>
               )}
             </div>
@@ -2614,9 +2687,9 @@ export function GameBoard() {
                     {npcNames[0]}
                   </span>
                 )}
-                <span>{seatWind(1, dealerIndex)}</span>
+                <span>{seatWind(1, dealerIndex, t)}</span>
                 <span data-testid="player-score" data-wind="South">
-                  {sessionScores[1]} pts
+                  {sessionScores[1]} {t('pts')}
                 </span>
                 {dealerIndex === 1 && (
                   <span data-testid="dealer-indicator" className="dealer-indicator">
@@ -2667,6 +2740,7 @@ export function GameBoard() {
               discardPiles={match.discardPiles}
               tileCount={tileCount}
               lastDiscardPlayerIndex={match.lastDiscardPlayerIndex}
+              lang={lang}
             />
 
             {/* Right: North NPC */}
@@ -2700,9 +2774,9 @@ export function GameBoard() {
                     {npcNames[2]}
                   </span>
                 )}
-                <span>{seatWind(3, dealerIndex)}</span>
+                <span>{seatWind(3, dealerIndex, t)}</span>
                 <span data-testid="player-score" data-wind="North">
-                  {sessionScores[3]} pts
+                  {sessionScores[3]} {t('pts')}
                 </span>
                 {dealerIndex === 3 && (
                   <span data-testid="dealer-indicator" className="dealer-indicator">
@@ -2772,16 +2846,16 @@ export function GameBoard() {
                   className="player-name"
                   onClick={() => setEditingName(true)}
                 >
-                  {humanName || 'You'}
+                  {humanName || t('you')}
                 </span>
               )}{' '}
-              · {seatWind(0, dealerIndex)} ·{' '}
+              · {seatWind(0, dealerIndex, t)} ·{' '}
               <span data-testid="player-score" data-wind="East">
-                {sessionScores[0]} pts
+                {sessionScores[0]} {t('pts')}
               </span>
               {dealerIndex === 0 && (
                 <span data-testid="dealer-indicator" className="dealer-indicator">
-                  Dealer
+                  {t('dealer')}
                 </span>
               )}
             </div>
@@ -2829,7 +2903,9 @@ export function GameBoard() {
 
           {isHumanWinner && (
             <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-              <div className="win-banner__title">Mahjong! {humanName || 'You'} wins!</div>
+              <div className="win-banner__title">
+                {t('humanWinBanner', { name: humanName || t('you') })}
+              </div>
               <div className="win-banner__score-row">
                 <span data-testid="banner-score" className="win-banner__total">
                   {
@@ -2842,24 +2918,26 @@ export function GameBoard() {
                       ].toLowerCase() as ScoreContext['prevailingWind'],
                     }).total
                   }{' '}
-                  pts
+                  {t('pts')}
                 </span>
                 <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
-                  Score Breakdown
+                  {t('btnScoreBreakdown')}
                 </button>
                 <button
                   data-testid="btn-next-game"
                   className="btn-view-score"
                   onClick={handleNextGame}
                 >
-                  Next Game
+                  {t('btnNextGame')}
                 </button>
               </div>
             </div>
           )}
           {npcWinner !== null && (
             <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
-              <div className="win-banner__title">{playerNames[npcWinner]} wins!</div>
+              <div className="win-banner__title">
+                {t('npcWinBanner', { name: playerNames[npcWinner] })}
+              </div>
               <div className="win-banner__score-row">
                 <span data-testid="banner-score" className="win-banner__total">
                   {
@@ -2872,17 +2950,17 @@ export function GameBoard() {
                       ].toLowerCase() as ScoreContext['prevailingWind'],
                     }).total
                   }{' '}
-                  pts
+                  {t('pts')}
                 </span>
                 <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
-                  Score Breakdown
+                  {t('btnScoreBreakdown')}
                 </button>
                 <button
                   data-testid="btn-next-game"
                   className="btn-view-score"
                   onClick={handleNextGame}
                 >
-                  Next Game
+                  {t('btnNextGame')}
                 </button>
               </div>
             </div>
@@ -2903,6 +2981,7 @@ export function GameBoard() {
                 ].toLowerCase() as ScoreContext['prevailingWind'],
               }}
               onClose={() => setShowScoreDialog(false)}
+              lang={lang}
             />
           )}
           {showDetailedScore && (
@@ -2911,24 +2990,26 @@ export function GameBoard() {
               sessionScores={sessionScores}
               playerNames={playerNames}
               onClose={() => setShowDetailedScore(false)}
+              lang={lang}
             />
           )}
           {showNewSessionConfirm && (
             <NewSessionConfirmDialog
               onConfirm={executeNewSession}
               onCancel={() => setShowNewSessionConfirm(false)}
+              lang={lang}
             />
           )}
-          {showRules && <RulesPage onClose={() => setShowRules(false)} />}
+          {showRules && <RulesPage onClose={() => setShowRules(false)} lang={lang} />}
           {match.status === 'draw' && (
             <div data-testid="draw-banner" className="game-over-banner">
-              Draw — wall exhausted
+              {t('drawBanner')}
               <button
                 data-testid="btn-next-game"
                 className="btn-new-match-draw"
                 onClick={handleNextGame}
               >
-                Next Game
+                {t('btnNextGame')}
               </button>
             </div>
           )}
@@ -2940,7 +3021,7 @@ export function GameBoard() {
                   className="btn-action btn-mahjong"
                   onClick={handleMahjong}
                 >
-                  Mahjong!
+                  {t('btnMahjong')}
                 </button>
               )}
               {hasConcealedKong && (
@@ -2949,7 +3030,7 @@ export function GameBoard() {
                   className="btn-action btn-kong"
                   onClick={handleDeclareConcealedKong}
                 >
-                  Concealed Kong
+                  {t('btnConcealedKong')}
                 </button>
               )}
               {hasPromotedKong && (
@@ -2958,7 +3039,7 @@ export function GameBoard() {
                   className="btn-action btn-kong"
                   onClick={handleDeclarePromotedKong}
                 >
-                  Promote to Kong
+                  {t('btnPromoteKong')}
                 </button>
               )}
               {hasPendingKong && (
@@ -2967,7 +3048,7 @@ export function GameBoard() {
                   className="btn-action btn-kong"
                   onClick={handleClaimKong}
                 >
-                  Kong
+                  {t('btnKong')}
                 </button>
               )}
               {hasPendingPung && (
@@ -2976,7 +3057,7 @@ export function GameBoard() {
                   className="btn-action btn-pung"
                   onClick={handleClaimPung}
                 >
-                  Pung
+                  {t('btnPung')}
                 </button>
               )}
               {chowSequences.map((seq, idx) => (
@@ -2987,22 +3068,24 @@ export function GameBoard() {
                   className="btn-action btn-chow"
                   onClick={() => handleClaimChow(idx)}
                 >
-                  {chowSequences.length > 1 ? `Chow ${chowSequenceLabel(seq)}` : 'Chow'}
+                  {chowSequences.length > 1
+                    ? `${t('btnChow')} ${chowSequenceLabel(seq)}`
+                    : t('btnChow')}
                 </button>
               ))}
               {(hasPendingKong || hasPendingPung || hasPendingChow || hasPendingMahjong) && (
                 <button data-testid="btn-skip" className="btn-action" onClick={handleSkipClaim}>
-                  Skip
+                  {t('btnSkip')}
                 </button>
               )}
               {showDiscard && (
                 <button data-testid="btn-discard" className="btn-action" onClick={handleDiscard}>
-                  Discard
+                  {t('btnDiscard')}
                 </button>
               )}
               {canDraw && (
                 <button data-testid="btn-draw" className="btn-action btn-draw" onClick={handleDraw}>
-                  Draw
+                  {t('btnDraw')}
                 </button>
               )}
             </div>
@@ -3010,7 +3093,7 @@ export function GameBoard() {
         </div>
         <div className="action-log-panel">
           <div data-testid="action-log" className="action-log">
-            <div className="action-log-header">Action log</div>
+            <div className="action-log-header">{t('actionLogHeader')}</div>
             <ul className="action-log-list">
               {actionLog.map((entry, i) => (
                 <li
