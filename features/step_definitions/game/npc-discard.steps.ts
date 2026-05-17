@@ -8,6 +8,7 @@ interface NpcDiscardWorld {
   npcHand: Tile[]
   discardedTile: Tile
   npcDifficulty?: NpcDifficulty
+  knownDiscards?: Tile[]
 }
 
 function parseTile(name: string): Tile {
@@ -37,8 +38,19 @@ Given('an NPC hand of {string}', function (this: NpcDiscardWorld, tileList: stri
   this.npcHand = tileList.split(',').map((s) => parseTile(s.trim()))
 })
 
+Given(
+  'these tiles have already been discarded: {string}',
+  function (this: NpcDiscardWorld, tileList: string) {
+    this.knownDiscards = tileList.split(',').map((s) => parseTile(s.trim()))
+  }
+)
+
 When('the NPC picks a tile to discard', function (this: NpcDiscardWorld) {
-  const idx = pickDiscardIndex(this.npcHand, this.npcDifficulty ?? 'offensive')
+  const idx = pickDiscardIndex(
+    this.npcHand,
+    this.npcDifficulty ?? 'offensive',
+    this.knownDiscards ?? []
+  )
   this.discardedTile = this.npcHand[idx]
 })
 

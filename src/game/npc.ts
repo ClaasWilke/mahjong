@@ -58,6 +58,12 @@ export function shouldClaimPung(
   return connectedCount >= threshold
 }
 
+function tileKey(tile: Tile): string {
+  if (tile.type === 'suit') return `${tile.suit}-${tile.value}`
+  if (tile.type === 'wind') return `wind-${tile.wind}`
+  return `dragon-${tile.dragon}`
+}
+
 function isSimple(tile: Tile): boolean {
   return tile.type === 'suit' && tile.value >= 2 && tile.value <= 8
 }
@@ -67,11 +73,21 @@ function isTerminalOrHonour(tile: Tile): boolean {
   return tile.value === 1 || tile.value === 9
 }
 
+function isSafe(tile: Tile, knownDiscards: Tile[]): boolean {
+  const key = tileKey(tile)
+  return knownDiscards.filter((t) => tileKey(t) === key).length >= 3
+}
+
 // Returns the index of the tile the NPC should discard.
-// Offensive/Defensive: least-connected tile (most isolated); among ties, simples
-// are discarded before terminals/honours (which have higher Pung-scoring potential).
+// Offensive/Defensive: least-connected tile (most isolated); among ties:
+//   1. safe tiles (3 copies already discarded — dead, no Pung/pair possible) first
+//   2. then simples before terminals/honours (higher Pung-scoring potential)
 // Random: any tile chosen at random.
-export function pickDiscardIndex(hand: Tile[], difficulty: NpcDifficulty = 'offensive'): number {
+export function pickDiscardIndex(
+  hand: Tile[],
+  difficulty: NpcDifficulty = 'offensive',
+  knownDiscards: Tile[] = []
+): number {
   if (difficulty === 'random') {
     return Math.floor(Math.random() * hand.length)
   }
@@ -81,7 +97,9 @@ export function pickDiscardIndex(hand: Tile[], difficulty: NpcDifficulty = 'offe
     if (c === min) acc.push(i)
     return acc
   }, [])
-  const simpleCandidates = candidates.filter((i) => isSimple(hand[i]))
-  const finalCandidates = simpleCandidates.length > 0 ? simpleCandidates : candidates
+  const safeCandidates = candidates.filter((i) => isSafe(hand[i], knownDiscards))
+  const afterSafety = safeCandidates.length > 0 ? safeCandidates : candidates
+  const simpleCandidates = afterSafety.filter((i) => isSimple(hand[i]))
+  const finalCandidates = simpleCandidates.length > 0 ? simpleCandidates : afterSafety
   return finalCandidates[Math.floor(Math.random() * finalCandidates.length)]
 }

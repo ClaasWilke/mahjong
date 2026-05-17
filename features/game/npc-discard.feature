@@ -22,6 +22,26 @@ Feature: NPC discard strategy
     When the NPC picks a tile to discard
     Then the discarded tile is "circles-9"
 
+  # Story 101: prefer tiles of which three copies have already been discarded
+
+  Scenario: A tile with three copies already discarded is preferred over an equally-isolated simple
+    Given an NPC hand of "bamboo-1, bamboo-2, circles-5, East Wind"
+    And these tiles have already been discarded: "East Wind, East Wind, East Wind"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "East Wind"
+
+  Scenario: A safe tile is not preferred when it is more connected than another isolated tile
+    Given an NPC hand of "bamboo-3, bamboo-4, circles-7"
+    And these tiles have already been discarded: "bamboo-3, bamboo-3, bamboo-3"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "circles-7"
+
+  Scenario: Fewer than three discarded copies do not trigger the safety preference
+    Given an NPC hand of "circles-5, East Wind"
+    And these tiles have already been discarded: "East Wind, East Wind"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "circles-5"
+
   # Story 99: NPC discards: prefer simples over terminals/honours when equally isolated
 
   Scenario: A simple is preferred over an equally-isolated terminal for discard
