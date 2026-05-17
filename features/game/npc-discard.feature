@@ -21,3 +21,15 @@ Feature: NPC discard strategy
     Given an NPC hand of "bamboo-3, bamboo-5, circles-9"
     When the NPC picks a tile to discard
     Then the discarded tile is "circles-9"
+
+  # Story 99: NPC discards: prefer simples over terminals/honours when equally isolated
+
+  Scenario: A simple is preferred over an equally-isolated terminal for discard
+    Given an NPC hand of "characters-3, characters-4, bamboo-1, circles-5"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "circles-5"
+
+  Scenario: A simple is preferred over an equally-isolated honour for discard
+    Given an NPC hand of "bamboo-7, bamboo-8, Green Dragon, circles-4"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "circles-4"

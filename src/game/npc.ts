@@ -56,8 +56,13 @@ export function shouldClaimPung(
   return connectedCount >= 4
 }
 
+function isSimple(tile: Tile): boolean {
+  return tile.type === 'suit' && tile.value >= 2 && tile.value <= 8
+}
+
 // Returns the index of the tile the NPC should discard.
-// Offensive/Defensive: least-connected tile (most isolated), ties broken randomly.
+// Offensive/Defensive: least-connected tile (most isolated); among ties, simples
+// are discarded before terminals/honours (which have higher Pung-scoring potential).
 // Random: any tile chosen at random.
 export function pickDiscardIndex(hand: Tile[], difficulty: NpcDifficulty = 'offensive'): number {
   if (difficulty === 'random') {
@@ -69,5 +74,7 @@ export function pickDiscardIndex(hand: Tile[], difficulty: NpcDifficulty = 'offe
     if (c === min) acc.push(i)
     return acc
   }, [])
-  return candidates[Math.floor(Math.random() * candidates.length)]
+  const simpleCandidates = candidates.filter((i) => isSimple(hand[i]))
+  const finalCandidates = simpleCandidates.length > 0 ? simpleCandidates : candidates
+  return finalCandidates[Math.floor(Math.random() * finalCandidates.length)]
 }
