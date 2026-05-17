@@ -105,7 +105,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 33. NPCs evaluate whether claiming a discard is worth it based on hand progress
 - [x] 34. _(stretch)_ NPC difficulty levels: random / defensive / offensive
 - [x] 99. NPC discards: prefer simples over terminals/honours when equally isolated
-- [ ] 100. NPC claims: weight Pung claim threshold by tile scoring value
+- [x] 100. NPC claims: weight Pung claim threshold by tile scoring value
 - [ ] 101. NPC discards: prefer tiles of which three copies have already been discarded (the NPC's copy is the last one remaining, making it safe to discard)
 - [ ] 102. NPC strategy: pursue All Pungs or Full Flush when within reach
 - [ ] 103. NPC discards: retain seat-wind and prevailing-wind tiles longer

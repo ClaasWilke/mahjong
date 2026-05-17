@@ -53,11 +53,18 @@ export function shouldClaimPung(
     return true
   })
   const connectedCount = remaining.filter((_, i) => countConnections(remaining, i) > 0).length
-  return connectedCount >= 4
+  // High-value Pungs (terminal/honour, worth 4 pts) use a lower threshold than simples (worth 2 pts)
+  const threshold = isTerminalOrHonour(tile) ? 3 : 4
+  return connectedCount >= threshold
 }
 
 function isSimple(tile: Tile): boolean {
   return tile.type === 'suit' && tile.value >= 2 && tile.value <= 8
+}
+
+function isTerminalOrHonour(tile: Tile): boolean {
+  if (tile.type !== 'suit') return true
+  return tile.value === 1 || tile.value === 9
 }
 
 // Returns the index of the tile the NPC should discard.
