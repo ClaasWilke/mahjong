@@ -827,8 +827,9 @@ export function GameBoard() {
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
   const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
   const [humanName, setHumanName] = useState(() => localStorage.getItem('playerName') ?? '')
-  const [npcNames] = useState<[string, string, string]>(pickNpcNames)
+  const [npcNames, setNpcNames] = useState<[string, string, string]>(pickNpcNames)
   const [editingName, setEditingName] = useState(false)
+  const [editingNpcIndex, setEditingNpcIndex] = useState<0 | 1 | 2 | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const [npcMenuOpen, setNpcMenuOpen] = useState(false)
@@ -1917,6 +1918,21 @@ export function GameBoard() {
     setEditingName(false)
   }
 
+  function handleNpcNameSave(
+    index: 0 | 1 | 2,
+    e: React.FocusEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>
+  ) {
+    const value = (e.target as HTMLInputElement).value.trim()
+    if (value) {
+      setNpcNames((prev) => {
+        const next = [...prev] as [string, string, string]
+        next[index] = value
+        return next
+      })
+    }
+    setEditingNpcIndex(null)
+  }
+
   function handleTileClick(i: number) {
     if (isOver || match.pendingClaim) return
     if (!match.humanMustDiscard && eastHand.length !== 14 - 3 * nDeclaredSets) return
@@ -2281,7 +2297,27 @@ export function GameBoard() {
             {...(npcWinner === 2 ? { 'data-testid': 'winning-npc-hand' } : {})}
           >
             <div data-testid="player-label" data-wind="West" className="player-label">
-              <span data-testid="npc-name">{npcNames[1]}</span> · {seatWind(2, dealerIndex)} ·{' '}
+              {editingNpcIndex === 1 ? (
+                <input
+                  data-testid="npc-name-input"
+                  className="player-name-input"
+                  defaultValue={npcNames[1]}
+                  autoFocus
+                  onBlur={(e) => handleNpcNameSave(1, e)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur()
+                  }}
+                />
+              ) : (
+                <span
+                  data-testid="npc-name"
+                  className="player-name"
+                  onClick={() => setEditingNpcIndex(1)}
+                >
+                  {npcNames[1]}
+                </span>
+              )}{' '}
+              · {seatWind(2, dealerIndex)} ·{' '}
               <span data-testid="player-score" data-wind="West">
                 {sessionScores[2]} pts
               </span>
@@ -2340,7 +2376,26 @@ export function GameBoard() {
                 data-wind="South"
                 className="player-label player-label--side"
               >
-                <span data-testid="npc-name">{npcNames[0]}</span>
+                {editingNpcIndex === 0 ? (
+                  <input
+                    data-testid="npc-name-input"
+                    className="player-name-input"
+                    defaultValue={npcNames[0]}
+                    autoFocus
+                    onBlur={(e) => handleNpcNameSave(0, e)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.currentTarget.blur()
+                    }}
+                  />
+                ) : (
+                  <span
+                    data-testid="npc-name"
+                    className="player-name"
+                    onClick={() => setEditingNpcIndex(0)}
+                  >
+                    {npcNames[0]}
+                  </span>
+                )}
                 <span>{seatWind(1, dealerIndex)}</span>
                 <span data-testid="player-score" data-wind="South">
                   {sessionScores[1]} pts
@@ -2407,7 +2462,26 @@ export function GameBoard() {
                 data-wind="North"
                 className="player-label player-label--side"
               >
-                <span data-testid="npc-name">{npcNames[2]}</span>
+                {editingNpcIndex === 2 ? (
+                  <input
+                    data-testid="npc-name-input"
+                    className="player-name-input"
+                    defaultValue={npcNames[2]}
+                    autoFocus
+                    onBlur={(e) => handleNpcNameSave(2, e)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.currentTarget.blur()
+                    }}
+                  />
+                ) : (
+                  <span
+                    data-testid="npc-name"
+                    className="player-name"
+                    onClick={() => setEditingNpcIndex(2)}
+                  >
+                    {npcNames[2]}
+                  </span>
+                )}
                 <span>{seatWind(3, dealerIndex)}</span>
                 <span data-testid="player-score" data-wind="North">
                   {sessionScores[3]} pts

@@ -144,7 +144,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 79. Tooltip on the tile count showing "N tiles remaining on the wall"
 - [x] 80. NPC players are assigned random names at session start
 - [x] 81. Human player can enter their name, stored in the browser
-- [ ] 104. NPC players' names can be edited by clicking on them, similar to the human player's name
+- [x] 104. NPC players' names can be edited by clicking on them, similar to the human player's name
 - [x] 82. Discard pile for the top player fills right-to-left; right-side player fills bottom-to-top
 - [x] 84. Display an NPC's winning hand grouped by sets (declared sets, then concealed sets/sequences, then pair) so the structure is clear at a glance
 - [x] 88. Fix: when a left- or right-side NPC player wins, their winning hand sets are displayed horizontally instead of vertically, inconsistent with the rotated side-player layout
