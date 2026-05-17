@@ -78,6 +78,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 28. Maintain a running total score across all matches in a session
 - [x] 83. Fix: concealed Pungs and Kongs in the winning hand are missing from the score breakdown and total
 - [x] 89. Fix: score breakdown incorrectly counts a concealed Pong when the same tile appears in both a Chow and the pair (repro: Chow Circles 7–9 + Pair Circles 9 are scored as a hidden Pong of Circles 9)
+- [ ] 105. Fix: the score shown in the winning banner does not match the total in the score breakdown (repro: declared Kong of Characters 3, declared Pung of Circles 2, declared Pung of East Wind, concealed Pung of Bamboo 5, pair of Bamboo 1; East is the prevailing wind — banner shows 28, breakdown shows 30)
 
 ---
 
@@ -143,6 +144,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 79. Tooltip on the tile count showing "N tiles remaining on the wall"
 - [x] 80. NPC players are assigned random names at session start
 - [x] 81. Human player can enter their name, stored in the browser
+- [ ] 104. NPC players' names can be edited by clicking on them, similar to the human player's name
 - [x] 82. Discard pile for the top player fills right-to-left; right-side player fills bottom-to-top
 - [x] 84. Display an NPC's winning hand grouped by sets (declared sets, then concealed sets/sequences, then pair) so the structure is clear at a glance
 - [x] 88. Fix: when a left- or right-side NPC player wins, their winning hand sets are displayed horizontally instead of vertically, inconsistent with the rotated side-player layout
