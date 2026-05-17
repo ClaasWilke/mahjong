@@ -67,3 +67,37 @@ Then('the score dialog contains at least one tile image', async function (this: 
   const count = await images.count()
   assert.ok(count > 0, `Expected at least one tile image in the score dialog, found ${count}`)
 })
+
+Given(
+  'the human player has won with a declared East Wind Pung via the test hook',
+  async function (this: E2EWorld) {
+    await this.page.evaluate(() => {
+      const w = window as unknown as Record<string, unknown>
+      if (typeof w.__devSetWinWithEastWindPung === 'function') {
+        ;(w.__devSetWinWithEastWindPung as () => void)()
+      }
+    })
+  }
+)
+
+Then('the banner score matches the breakdown total', async function (this: E2EWorld) {
+  const bannerScore = this.page.locator('[data-testid="banner-score"]')
+  await bannerScore.waitFor({ state: 'visible' })
+  const bannerText = await bannerScore.innerText()
+  const bannerValue = parseInt(bannerText.replace(/\D/g, ''), 10)
+
+  const dialog = this.page.locator('[data-testid="score-dialog"]')
+  await dialog.waitFor({ state: 'visible' })
+  const breakdownTotal = this.page.locator(
+    '[data-testid="score-dialog"] [data-testid="score-total"]'
+  )
+  await breakdownTotal.waitFor({ state: 'visible' })
+  const breakdownText = await breakdownTotal.innerText()
+  const breakdownValue = parseInt(breakdownText.replace(/\D/g, ''), 10)
+
+  assert.strictEqual(
+    bannerValue,
+    breakdownValue,
+    `Banner shows ${bannerValue} pts but breakdown total is ${breakdownValue} pts`
+  )
+})

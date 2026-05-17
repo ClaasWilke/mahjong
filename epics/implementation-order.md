@@ -78,7 +78,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 28. Maintain a running total score across all matches in a session
 - [x] 83. Fix: concealed Pungs and Kongs in the winning hand are missing from the score breakdown and total
 - [x] 89. Fix: score breakdown incorrectly counts a concealed Pong when the same tile appears in both a Chow and the pair (repro: Chow Circles 7–9 + Pair Circles 9 are scored as a hidden Pong of Circles 9)
-- [ ] 105. Fix: the score shown in the winning banner does not match the total in the score breakdown (repro: declared Kong of Characters 3, declared Pung of Circles 2, declared Pung of East Wind, concealed Pung of Bamboo 5, pair of Bamboo 1; East is the prevailing wind — banner shows 28, breakdown shows 30)
+- [x] 105. Fix: the score shown in the winning banner does not match the total in the score breakdown (repro: declared Kong of Characters 3, declared Pung of Circles 2, declared Pung of East Wind, concealed Pung of Bamboo 5, pair of Bamboo 1; East is the prevailing wind — banner shows 28, breakdown shows 30)
 
 ---
 

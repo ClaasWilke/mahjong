@@ -23,3 +23,11 @@ Feature: Score display at match end
     When I click "Score Breakdown"
     Then the score dialog contains a "Base" line
     And the score dialog shows the total score
+
+  # Story 105: Fix: banner score matches the breakdown total when wind tiles score
+
+  Scenario: The banner score matches the breakdown total when the player holds a wind Pung
+    Given I open the game
+    And the human player has won with a declared East Wind Pung via the test hook
+    When I click "Score Breakdown"
+    Then the banner score matches the breakdown total

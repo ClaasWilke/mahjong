@@ -980,6 +980,38 @@ export function GameBoard() {
           ] as Match['declaredSets'],
         }))
       }
+      const eastWindTile = { type: 'wind', wind: 'east' } as Match['hands'][0][0]
+      w.__devSetWinWithEastWindPung = () => {
+        setMatch((current) => ({
+          ...current,
+          status: 'win',
+          winner: 0,
+          hands: [
+            [
+              { type: 'suit', suit: 'bamboo', value: 1 },
+              { type: 'suit', suit: 'bamboo', value: 2 },
+              { type: 'suit', suit: 'bamboo', value: 3 },
+              { type: 'suit', suit: 'bamboo', value: 4 },
+              { type: 'suit', suit: 'bamboo', value: 5 },
+              { type: 'suit', suit: 'bamboo', value: 6 },
+              { type: 'suit', suit: 'bamboo', value: 7 },
+              { type: 'suit', suit: 'bamboo', value: 8 },
+              { type: 'suit', suit: 'bamboo', value: 9 },
+              { type: 'suit', suit: 'circles', value: 1 },
+              { type: 'suit', suit: 'circles', value: 1 },
+            ] as Match['hands'][0],
+            current.hands[1],
+            current.hands[2],
+            current.hands[3],
+          ],
+          declaredSets: [
+            [{ tiles: [eastWindTile, eastWindTile, eastWindTile] }],
+            current.declaredSets[1],
+            current.declaredSets[2],
+            current.declaredSets[3],
+          ] as Match['declaredSets'],
+        }))
+      }
       const pungTile = { type: 'suit', suit: 'circles', value: 4 } as Match['hands'][0][0]
       const pungHand = [
         { type: 'suit', suit: 'bamboo', value: 1 },
@@ -2507,8 +2539,18 @@ export function GameBoard() {
             <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
               <div className="win-banner__title">Mahjong! {humanName || 'You'} wins!</div>
               <div className="win-banner__score-row">
-                <span className="win-banner__total">
-                  {calculateScore(match.declaredSets[0], match.hands[0]).total} pts
+                <span data-testid="banner-score" className="win-banner__total">
+                  {
+                    calculateScore(match.declaredSets[0], match.hands[0], {
+                      seatWind: WIND_NAMES[
+                        (0 - dealerIndex + 4) % 4
+                      ].toLowerCase() as ScoreContext['seatWind'],
+                      prevailingWind: WIND_NAMES[
+                        windRound
+                      ].toLowerCase() as ScoreContext['prevailingWind'],
+                    }).total
+                  }{' '}
+                  pts
                 </span>
                 <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
                   Score Breakdown
@@ -2527,8 +2569,18 @@ export function GameBoard() {
             <div data-testid="win-banner" className="game-over-banner game-over-banner--win">
               <div className="win-banner__title">{playerNames[npcWinner]} wins!</div>
               <div className="win-banner__score-row">
-                <span className="win-banner__total">
-                  {calculateScore(match.declaredSets[npcWinner], match.hands[npcWinner]).total} pts
+                <span data-testid="banner-score" className="win-banner__total">
+                  {
+                    calculateScore(match.declaredSets[npcWinner], match.hands[npcWinner], {
+                      seatWind: WIND_NAMES[
+                        (npcWinner - dealerIndex + 4) % 4
+                      ].toLowerCase() as ScoreContext['seatWind'],
+                      prevailingWind: WIND_NAMES[
+                        windRound
+                      ].toLowerCase() as ScoreContext['prevailingWind'],
+                    }).total
+                  }{' '}
+                  pts
                 </span>
                 <button className="btn-view-score" onClick={() => setShowScoreDialog(true)}>
                   Score Breakdown
