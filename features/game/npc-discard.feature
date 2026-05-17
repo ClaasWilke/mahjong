@@ -42,6 +42,18 @@ Feature: NPC discard strategy
     When the NPC picks a tile to discard
     Then the discarded tile is "circles-5"
 
+  # Story 102: pursue All Pungs or Full Flush when within reach
+
+  Scenario: NPC discards a non-pair tile when pursuing All Pungs
+    Given an NPC hand of "bamboo-3, bamboo-3, circles-7, circles-7, East Wind, East Wind, characters-5, characters-5, Green Dragon, Green Dragon, bamboo-5, bamboo-6"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "bamboo-6"
+
+  Scenario: NPC discards an off-suit tile when pursuing Full Flush
+    Given an NPC hand of "bamboo-1, bamboo-1, bamboo-2, bamboo-2, bamboo-8, bamboo-8, bamboo-9, bamboo-9, bamboo-5, East Wind"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "East Wind"
+
   # Story 99: NPC discards: prefer simples over terminals/honours when equally isolated
 
   Scenario: A simple is preferred over an equally-isolated terminal for discard

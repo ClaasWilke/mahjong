@@ -78,6 +78,30 @@ function isSafe(tile: Tile, knownDiscards: Tile[]): boolean {
   return knownDiscards.filter((t) => tileKey(t) === key).length >= 3
 }
 
+// Returns the dominant suit if ≥9 tiles of one suit are in the hand (Full Flush threshold).
+function dominantSuit(hand: Tile[]): string | null {
+  const counts: Record<string, number> = {}
+  for (const tile of hand) {
+    if (tile.type === 'suit') counts[tile.suit] = (counts[tile.suit] ?? 0) + 1
+  }
+  for (const [suit, n] of Object.entries(counts)) {
+    if (n >= 9) return suit
+  }
+  return null
+}
+
+// Counts tile types that appear ≥2 times in the hand (pairs/triplets).
+function pairGroupCount(hand: Tile[]): number {
+  const counts: Record<string, number> = {}
+  for (const tile of hand) counts[tileKey(tile)] = (counts[tileKey(tile)] ?? 0) + 1
+  return Object.values(counts).filter((n) => n >= 2).length
+}
+
+function hasPairInHand(hand: Tile[], index: number): boolean {
+  const tile = hand[index]
+  return hand.some((other, i) => i !== index && tilesMatch(tile, other))
+}
+
 // Returns the index of the tile the NPC should discard.
 // Offensive/Defensive: least-connected tile (most isolated); among ties:
 //   1. safe tiles (3 copies already discarded — dead, no Pung/pair possible) first
@@ -99,7 +123,22 @@ export function pickDiscardIndex(
   }, [])
   const safeCandidates = candidates.filter((i) => isSafe(hand[i], knownDiscards))
   const afterSafety = safeCandidates.length > 0 ? safeCandidates : candidates
-  const simpleCandidates = afterSafety.filter((i) => isSimple(hand[i]))
-  const finalCandidates = simpleCandidates.length > 0 ? simpleCandidates : afterSafety
+
+  // Full Flush pursuit: if ≥9 tiles of one suit, discard off-suit tiles first
+  const suit = dominantSuit(hand)
+  const flushCandidates = suit
+    ? afterSafety.filter(
+        (i) => hand[i].type !== 'suit' || (hand[i] as { suit: string }).suit !== suit
+      )
+    : []
+  const afterFlush = flushCandidates.length > 0 ? flushCandidates : afterSafety
+
+  // All Pungs pursuit: if ≥4 pairs/triplets, discard non-pair tiles first
+  const allPungsCandidates =
+    pairGroupCount(hand) >= 4 ? afterFlush.filter((i) => !hasPairInHand(hand, i)) : []
+  const afterAllPungs = allPungsCandidates.length > 0 ? allPungsCandidates : afterFlush
+
+  const simpleCandidates = afterAllPungs.filter((i) => isSimple(hand[i]))
+  const finalCandidates = simpleCandidates.length > 0 ? simpleCandidates : afterAllPungs
   return finalCandidates[Math.floor(Math.random() * finalCandidates.length)]
 }
