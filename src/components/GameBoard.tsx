@@ -626,36 +626,254 @@ function RulesPage({ onClose }: { onClose: () => void }) {
           <section className="rules-section">
             <h2 className="rules-section__heading">Scoring</h2>
             <p>The winner scores points; each loser pays the winner the full score.</p>
+
+            <h3 className="rules-section__subheading">Key Terms</h3>
             <ul className="rules-list">
               <li>
-                <strong>Base</strong>: every win starts at 8 points.
+                <strong>Simples</strong> — suit tiles numbered 2–8. They score fewer points but are
+                easier to form sets with.
+                <span className="rules-inline-tiles">
+                  {[3, 5, 7].map((v) => (
+                    <img
+                      key={v}
+                      data-testid="tile"
+                      src={`/bricks/bamboo${v}n.gif`}
+                      alt={`Bamboo ${v}`}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
               </li>
               <li>
-                <strong>Pung of simples</strong> (tiles 2–8): +2 pts; terminal or honour: +4 pts.
+                <strong>Terminals</strong> — suit tiles numbered 1 or 9. They score more points and
+                cannot be part of a Chow that extends beyond the suit boundaries.
+                <span className="rules-inline-tiles">
+                  {[1, 9].map((v) => (
+                    <img
+                      key={v}
+                      data-testid="tile"
+                      src={`/bricks/lotus${v}n.gif`}
+                      alt={`Circles ${v}`}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
               </li>
               <li>
-                <strong>Kong</strong>: double the Pung value (+4 / +8); concealed Kong doubles again
-                (+8 / +16).
+                <strong>Honours</strong> — wind tiles (East, South, West, North) and dragon tiles
+                (Red, Green, White). Honours cannot form Chows — only Pungs or Kongs.
+                <span className="rules-inline-tiles">
+                  {['e', 's', 'w', 'n'].map((w) => (
+                    <img
+                      key={w}
+                      data-testid="tile"
+                      src={`/bricks/wind${w}n.gif`}
+                      alt={`${w} wind`}
+                      className="rules-tile"
+                    />
+                  ))}
+                  {['r', 'g', 'w'].map((d) => (
+                    <img
+                      key={d}
+                      data-testid="tile"
+                      src={`/bricks/dragon${d}n.gif`}
+                      alt={`${d} dragon`}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
               </li>
               <li>
-                <strong>All Concealed</strong> (no melded sets): +10 pts.
+                <strong>Concealed</strong> — a set built entirely from drawn tiles, never claimed
+                from a discard. Concealed Pungs and Kongs score <em>double</em> the melded value
+                because the opponent had no warning.
               </li>
               <li>
-                <strong>All Pungs</strong> (no Chows): +6 pts.
+                <strong>Melded (Declared)</strong> — a set claimed from another player's discard and
+                placed face-up on the table. Melded sets score the base value without doubling.
+              </li>
+            </ul>
+
+            <h3 className="rules-section__subheading">Base Score</h3>
+            <ul className="rules-list">
+              <li>
+                Every winning hand starts at <strong>8 points</strong>.
+              </li>
+            </ul>
+
+            <h3 className="rules-section__subheading">Set Scores</h3>
+            <ul className="rules-list">
+              <li>
+                <strong>Pung of simples</strong> (2–8): +2 pts melded, +4 pts concealed.
+                <div className="rules-tiles" style={{ marginTop: 4 }}>
+                  <div className="rules-tiles__group">
+                    <span className="rules-tiles__label">melded</span>
+                    {[5, 5, 5].map((_, i) => (
+                      <img
+                        key={i}
+                        data-testid="tile"
+                        src="/bricks/lotus5n.gif"
+                        alt="Circles 5"
+                        className="rules-tile"
+                      />
+                    ))}
+                  </div>
+                </div>
               </li>
               <li>
-                <strong>Full Flush</strong> (one suit, no honours): +12 pts.{' '}
-                <strong>Half Flush</strong> (one suit + honours): +4 pts.
+                <strong>Pung of terminals or honours</strong> (1, 9, wind, dragon): +4 pts melded,
+                +8 pts concealed.
+                <div className="rules-tiles" style={{ marginTop: 4 }}>
+                  <div className="rules-tiles__group">
+                    <span className="rules-tiles__label">terminal</span>
+                    {[9, 9, 9].map((_, i) => (
+                      <img
+                        key={i}
+                        data-testid="tile"
+                        src="/bricks/bamboo9n.gif"
+                        alt="Bamboo 9"
+                        className="rules-tile"
+                      />
+                    ))}
+                  </div>
+                  <div className="rules-tiles__group">
+                    <span className="rules-tiles__label">wind</span>
+                    {[1, 2, 3].map((_, i) => (
+                      <img
+                        key={i}
+                        data-testid="tile"
+                        src="/bricks/winden.gif"
+                        alt="East Wind"
+                        className="rules-tile"
+                      />
+                    ))}
+                  </div>
+                  <div className="rules-tiles__group">
+                    <span className="rules-tiles__label">dragon</span>
+                    {[1, 2, 3].map((_, i) => (
+                      <img
+                        key={i}
+                        data-testid="tile"
+                        src="/bricks/dragonrn.gif"
+                        alt="Red Dragon"
+                        className="rules-tile"
+                      />
+                    ))}
+                  </div>
+                </div>
               </li>
               <li>
-                <strong>Three Dragons</strong> / <strong>Four Winds</strong> (Pungs of all three
-                dragons or all four winds): +16 pts each.
+                <strong>Kong</strong> — four identical tiles. Scores double the equivalent Pung
+                value: +4 pts (simples melded), +8 pts (terminals/honours melded). A{' '}
+                <em>concealed</em> Kong doubles again: +8 pts / +16 pts.
+                <div className="rules-tiles" style={{ marginTop: 4 }}>
+                  <div className="rules-tiles__group">
+                    <span className="rules-tiles__label">Kong</span>
+                    {[3, 3, 3, 3].map((_, i) => (
+                      <img
+                        key={i}
+                        data-testid="tile"
+                        src="/bricks/lotus3n.gif"
+                        alt="Circles 3"
+                        className="rules-tile"
+                      />
+                    ))}
+                  </div>
+                </div>
+              </li>
+            </ul>
+
+            <h3 className="rules-section__subheading">Hand Bonuses</h3>
+            <ul className="rules-list">
+              <li>
+                <strong>All Concealed</strong> — all four sets formed from drawn tiles (no melded
+                sets): +10 pts.
               </li>
               <li>
-                <strong>Seat Wind Pung / Prevailing Wind Pung</strong>: +2 pts each.
+                <strong>All Pungs</strong> — four Pungs or Kongs, no Chows in the hand: +6 pts.
               </li>
               <li>
-                <strong>Dragon, Seat Wind, or Prevailing Wind pair</strong>: +2 pts each.
+                <strong>Full Flush</strong> — every tile (including the pair) belongs to one suit,
+                no honour tiles: +12 pts.
+                <span className="rules-inline-tiles">
+                  {[1, 2, 3, 4, 5].map((v) => (
+                    <img
+                      key={v}
+                      data-testid="tile"
+                      src={`/bricks/letter${v}n.gif`}
+                      alt={`Characters ${v}`}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
+              </li>
+              <li>
+                <strong>Half Flush</strong> — all suit tiles from one suit, mixed with honour tiles:
+                +4 pts.
+                <span className="rules-inline-tiles">
+                  {[2, 4, 6].map((v) => (
+                    <img
+                      key={v}
+                      data-testid="tile"
+                      src={`/bricks/lotus${v}n.gif`}
+                      alt={`Circles ${v}`}
+                      className="rules-tile"
+                    />
+                  ))}
+                  <img
+                    data-testid="tile"
+                    src="/bricks/dragongn.gif"
+                    alt="Green Dragon"
+                    className="rules-tile"
+                  />
+                </span>
+              </li>
+              <li>
+                <strong>Three Dragons</strong> — Pungs (or Kongs) of all three dragon types (Red,
+                Green, White): +16 pts.
+                <span className="rules-inline-tiles">
+                  {['r', 'g', 'w'].map((d) => (
+                    <img
+                      key={d}
+                      data-testid="tile"
+                      src={`/bricks/dragon${d}n.gif`}
+                      alt={`${d} dragon`}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
+              </li>
+              <li>
+                <strong>Four Winds</strong> — Pungs (or Kongs) of all four wind types (East, South,
+                West, North): +16 pts.
+                <span className="rules-inline-tiles">
+                  {['e', 's', 'w', 'n'].map((w) => (
+                    <img
+                      key={w}
+                      data-testid="tile"
+                      src={`/bricks/wind${w}n.gif`}
+                      alt={`${w} wind`}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
+              </li>
+            </ul>
+
+            <h3 className="rules-section__subheading">Wind Bonuses</h3>
+            <ul className="rules-list">
+              <li>
+                <strong>Seat Wind Pung</strong> — a Pung or Kong of your own current wind (e.g. East
+                Wind Pung when you are East): +2 pts.
+              </li>
+              <li>
+                <strong>Prevailing Wind Pung</strong> — a Pung or Kong of the round's wind (e.g.
+                East Wind Pung during the East Round): +2 pts. Stacks with the seat wind bonus if
+                both apply.
+              </li>
+              <li>
+                <strong>Special pair</strong> — a pair of a dragon, your seat wind, or the
+                prevailing wind: +2 pts.
               </li>
             </ul>
           </section>

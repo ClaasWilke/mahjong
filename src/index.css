@@ -650,6 +650,15 @@ body {
   padding-bottom: 4px;
 }
 
+.rules-section__subheading {
+  font-size: 0.88rem;
+  font-weight: bold;
+  margin: 14px 0 6px;
+  color: #81c784;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .rules-tiles {
   display: flex;
   flex-wrap: wrap;
