@@ -808,7 +808,9 @@ export function GameBoard() {
   })
   const [windRound, setWindRound] = useState(0)
   const [gameInRound, setGameInRound] = useState(1)
-  const [match, setMatch] = useState<Match>(() => startMatch(dealerIndex))
+  const [match, setMatch] = useState<Match>(() =>
+    startMatch(dealerIndex, WIND_NAMES[0].toLowerCase() as 'east' | 'south' | 'west' | 'north')
+  )
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [dealingIndex, setDealingIndex] = useState(0)
   const dealOrderRef = useRef<Tile[]>([])
@@ -1890,7 +1892,10 @@ export function GameBoard() {
   }
 
   function startNewGame(nextDealerIndex: number, nextWindRound: number, nextGameInRound = 1) {
-    const newMatch = startMatch(nextDealerIndex)
+    const newMatch = startMatch(
+      nextDealerIndex,
+      WIND_NAMES[nextWindRound].toLowerCase() as 'east' | 'south' | 'west' | 'north'
+    )
     const tiles = [...newMatch.hands[0]]
     for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))

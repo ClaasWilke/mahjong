@@ -102,15 +102,24 @@ function hasPairInHand(hand: Tile[], index: number): boolean {
   return hand.some((other, i) => i !== index && tilesMatch(tile, other))
 }
 
+export interface WindContext {
+  seatWind?: string
+  prevailingWind?: string
+}
+
 // Returns the index of the tile the NPC should discard.
 // Offensive/Defensive: least-connected tile (most isolated); among ties:
 //   1. safe tiles (3 copies already discarded — dead, no Pung/pair possible) first
-//   2. then simples before terminals/honours (higher Pung-scoring potential)
+//   2. Full Flush pursuit: off-suit tiles first
+//   3. All Pungs pursuit: non-pair tiles first
+//   4. seat/prevailing-wind tiles retained (not discarded when avoidable)
+//   5. simples before terminals/honours (higher Pung-scoring potential)
 // Random: any tile chosen at random.
 export function pickDiscardIndex(
   hand: Tile[],
   difficulty: NpcDifficulty = 'offensive',
-  knownDiscards: Tile[] = []
+  knownDiscards: Tile[] = [],
+  windContext: WindContext = {}
 ): number {
   if (difficulty === 'random') {
     return Math.floor(Math.random() * hand.length)
@@ -138,7 +147,18 @@ export function pickDiscardIndex(
     pairGroupCount(hand) >= 4 ? afterFlush.filter((i) => !hasPairInHand(hand, i)) : []
   const afterAllPungs = allPungsCandidates.length > 0 ? allPungsCandidates : afterFlush
 
-  const simpleCandidates = afterAllPungs.filter((i) => isSimple(hand[i]))
-  const finalCandidates = simpleCandidates.length > 0 ? simpleCandidates : afterAllPungs
+  // Wind retention: avoid discarding seat/prevailing wind tiles when alternatives exist
+  const { seatWind, prevailingWind } = windContext
+  const nonWindCandidates = afterAllPungs.filter((i) => {
+    const t = hand[i]
+    if (t.type !== 'wind') return true
+    if (seatWind && t.wind === seatWind) return false
+    if (prevailingWind && t.wind === prevailingWind) return false
+    return true
+  })
+  const afterWind = nonWindCandidates.length > 0 ? nonWindCandidates : afterAllPungs
+
+  const simpleCandidates = afterWind.filter((i) => isSimple(hand[i]))
+  const finalCandidates = simpleCandidates.length > 0 ? simpleCandidates : afterWind
   return finalCandidates[Math.floor(Math.random() * finalCandidates.length)]
 }

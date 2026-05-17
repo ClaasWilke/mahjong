@@ -108,7 +108,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 100. NPC claims: weight Pung claim threshold by tile scoring value
 - [x] 101. NPC discards: prefer tiles of which three copies have already been discarded (the NPC's copy is the last one remaining, making it safe to discard)
 - [x] 102. NPC strategy: pursue All Pungs or Full Flush when within reach
-- [ ] 103. NPC discards: retain seat-wind and prevailing-wind tiles longer
+- [x] 103. NPC discards: retain seat-wind and prevailing-wind tiles longer
 
 ### Epic 10 — Advanced Scoring & Special Hands
 

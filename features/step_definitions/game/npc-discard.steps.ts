@@ -9,6 +9,8 @@ interface NpcDiscardWorld {
   discardedTile: Tile
   npcDifficulty?: NpcDifficulty
   knownDiscards?: Tile[]
+  seatWind?: string
+  prevailingWind?: string
 }
 
 function parseTile(name: string): Tile {
@@ -45,11 +47,23 @@ Given(
   }
 )
 
+Given('the NPC seat wind is {string}', function (this: NpcDiscardWorld, wind: string) {
+  this.seatWind = wind.toLowerCase()
+})
+
+Given('the prevailing wind is {string}', function (this: NpcDiscardWorld, wind: string) {
+  this.prevailingWind = wind.toLowerCase()
+})
+
 When('the NPC picks a tile to discard', function (this: NpcDiscardWorld) {
   const idx = pickDiscardIndex(
     this.npcHand,
     this.npcDifficulty ?? 'offensive',
-    this.knownDiscards ?? []
+    this.knownDiscards ?? [],
+    {
+      seatWind: this.seatWind,
+      prevailingWind: this.prevailingWind,
+    }
   )
   this.discardedTile = this.npcHand[idx]
 })

@@ -42,6 +42,20 @@ Feature: NPC discard strategy
     When the NPC picks a tile to discard
     Then the discarded tile is "circles-5"
 
+  # Story 103: retain seat-wind and prevailing-wind tiles longer
+
+  Scenario: NPC retains its seat-wind tile over an equally-isolated honour
+    Given an NPC hand of "bamboo-3, bamboo-4, bamboo-5, East Wind, Red Dragon"
+    And the NPC seat wind is "east"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "Red Dragon"
+
+  Scenario: NPC retains the prevailing-wind tile over an equally-isolated honour
+    Given an NPC hand of "bamboo-3, bamboo-4, bamboo-5, South Wind, Red Dragon"
+    And the prevailing wind is "south"
+    When the NPC picks a tile to discard
+    Then the discarded tile is "Red Dragon"
+
   # Story 102: pursue All Pungs or Full Flush when within reach
 
   Scenario: NPC discards a non-pair tile when pursuing All Pungs
