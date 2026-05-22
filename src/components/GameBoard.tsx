@@ -469,6 +469,38 @@ function DetailedScoreDialog({
   )
 }
 
+// ── About dialog ─────────────────────────────────────────────────────────────
+
+function AboutDialog({ lang, onClose }: { lang: Lang; onClose: () => void }) {
+  const t = makeT(lang)
+  return (
+    <div className="rules-overlay">
+      <div data-testid="about-dialog" className="about-dialog" role="dialog" aria-modal="true">
+        <div className="rules-page__header">
+          <span className="rules-page__title">{t('aboutTitle')}</span>
+          <button
+            data-testid="btn-close-about"
+            className="score-dialog__close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <div className="about-dialog__body">
+          <p>
+            <strong>{t('aboutVersion')}:</strong> 0.1.0
+          </p>
+          <p>
+            <strong>{t('aboutAuthor')}:</strong> Claas Wilke
+          </p>
+          <p>{t('aboutFeedback')}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ── Rules page ───────────────────────────────────────────────────────────────
 
 function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
@@ -1042,6 +1074,7 @@ export function GameBoard() {
   const [showDetailedScore, setShowDetailedScore] = useState(false)
   const [showNewSessionConfirm, setShowNewSessionConfirm] = useState(false)
   const [showRules, setShowRules] = useState(false)
+  const [showAbout, setShowAbout] = useState(false)
   const [sessionOver, setSessionOver] = useState(false)
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
   const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
@@ -2523,6 +2556,18 @@ export function GameBoard() {
                   {t('menuRules')}
                 </button>
               </li>
+              <li>
+                <button
+                  data-testid="help-menu-item-about"
+                  className="menu-item"
+                  onClick={() => {
+                    setShowAbout(true)
+                    setHelpMenuOpen(false)
+                  }}
+                >
+                  {t('menuAbout')}
+                </button>
+              </li>
             </ul>
           )}
         </div>
@@ -3001,6 +3046,7 @@ export function GameBoard() {
             />
           )}
           {showRules && <RulesPage onClose={() => setShowRules(false)} lang={lang} />}
+          {showAbout && <AboutDialog onClose={() => setShowAbout(false)} lang={lang} />}
           {match.status === 'draw' && (
             <div data-testid="draw-banner" className="game-over-banner">
               {t('drawBanner')}

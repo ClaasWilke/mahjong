@@ -12,6 +12,7 @@ const STRINGS = {
     menuNewSession: 'New Session',
     menuDifficulty: 'Difficulty',
     menuRules: 'Rules',
+    menuAbout: 'About',
 
     // ── Difficulty options ────────────────────────────────────────────────────
     diffRandom: 'Random',
@@ -118,6 +119,13 @@ const STRINGS = {
     actionChow: '{name} claimed a Chow',
     actionKong: '{name} claimed a Kong',
     actionMahjong: '{name} declared Mahjong!',
+
+    // ── About dialog ──────────────────────────────────────────────────────────
+    aboutTitle: 'About Mahjong',
+    aboutVersion: 'Version',
+    aboutAuthor: 'Author',
+    aboutFeedback:
+      'If you have any feedback or suggestions, let me know via mahjong(at)claaswilke.de',
 
     // ── Rules page ────────────────────────────────────────────────────────────
     rulesTitle: 'Mahjong Rules',
@@ -232,6 +240,7 @@ const STRINGS = {
     menuNewSession: 'Neue Sitzung',
     menuDifficulty: 'Schwierigkeit',
     menuRules: 'Regeln',
+    menuAbout: 'Über',
 
     // ── Difficulty options ────────────────────────────────────────────────────
     diffRandom: 'Zufällig',
@@ -338,6 +347,13 @@ const STRINGS = {
     actionChow: '{name} beanspruchte ein Chow',
     actionKong: '{name} beanspruchte ein Kong',
     actionMahjong: '{name} erklärte Mahjong!',
+
+    // ── About dialog ──────────────────────────────────────────────────────────
+    aboutTitle: 'Über Mahjong',
+    aboutVersion: 'Version',
+    aboutAuthor: 'Autor',
+    aboutFeedback:
+      'Wenn Sie Feedback oder Anregungen haben, schreiben Sie mir gerne an mahjong(at)claaswilke.de',
 
     // ── Rules page ────────────────────────────────────────────────────────────
     rulesTitle: 'Mahjong-Regeln',

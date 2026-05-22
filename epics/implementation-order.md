@@ -157,7 +157,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 71. Add a "Help" menu in the app header with a "Rules" entry
 - [x] 72. Rules page: explain base Mahjong rules with illustrative tile examples
 - [x] 73. Close the Rules page and return to the current match state unchanged
-- [ ] 112. Add an "About" entry to the Help menu showing app name, version, and author information
+- [x] 112. Add an "About" entry to the Help menu showing app name, version, and author information
 
 ### Epic 13 — Internationalization
 
