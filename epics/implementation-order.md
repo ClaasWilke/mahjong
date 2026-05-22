@@ -157,7 +157,21 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 71. Add a "Help" menu in the app header with a "Rules" entry
 - [x] 72. Rules page: explain base Mahjong rules with illustrative tile examples
 - [x] 73. Close the Rules page and return to the current match state unchanged
+- [ ] 112. Add an "About" entry to the Help menu showing app name, version, and author information
 
 ### Epic 13 — Internationalization
 
 - [x] 94. Add a Language menu to the header supporting English and Deutsch, applying the chosen language to all UI text, menus, and banners; designed to allow adding more languages later
+
+---
+
+## Phase 5 — Deployment
+
+### Epic 14 — Deployment
+
+- [ ] 106. Configure the Vite base path for subdirectory deployment (e.g. `/mahjong/`)
+- [ ] 107. Create `docs/DEPLOYMENT.md` documenting the build, base-path configuration, and FTP upload steps
+- [ ] 108. Add a `LICENSE` file to the repository root
+- [ ] 109. Add a favicon and Open Graph meta tags so the app is presentable when bookmarked or shared
+- [ ] 110. Add a `robots.txt` to control search-engine indexing
+- [ ] 111. Review the production bundle for accidental secrets before publishing
