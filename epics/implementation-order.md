@@ -160,6 +160,8 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 112. Add an "About" entry to the Help menu showing app name, version, and author information
 - [x] 113. Make header menus behave like a native app menu bar: once one menu is open, hovering over another menu button switches to it automatically
 - [x] 114. Add a tooltip to the dealer position indicator in the header showing e.g. "1st of 4 dealers in this round"
+- [ ] 115. Reorganise header menus: Match (New Session, Detailed Score), Settings (Change Player's Name, NPC Difficulty, Language), Help (About, Rules)
+- [ ] 116. Show a flag icon next to each language option in the Settings menu (🇬🇧 English, 🇩🇪 Deutsch)
 
 ### Epic 13 — Internationalization
 
