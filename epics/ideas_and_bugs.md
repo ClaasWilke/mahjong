@@ -1,0 +1,1 @@
+The whole game layout - as it is - should be centered in the browser window. Wall, player panels, action log and the menu above. We could use one rectangular panel containing the whole current layout which has the necessary width and is centered - or a similar solution using a flex layout.

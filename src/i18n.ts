@@ -135,11 +135,20 @@ const STRINGS = {
 
     rulesTileTypesHeading: 'Tile Types',
     rulesTileTypesBody:
-      'The standard set has 136 tiles across three suit families and two honour families.',
+      'The standard set has 136 tiles across three suit families and two honour families. Four tiles of each kind exist.',
+    rulesFamilyBamboo: 'Bamboo',
+    rulesFamilyCircles: 'Circles',
+    rulesFamilyCharacters: 'Characters',
+    rulesFamilyWinds: 'Winds',
+    rulesFamilyDragons: 'Dragons',
 
     rulesTurnFlowHeading: 'Turn Flow',
     rulesTurnFlowBody:
       'On your turn: draw one tile from the wall, then discard one tile from your hand. The other players may then claim your discard.',
+
+    rulesTargetHeading: 'Target',
+    rulesTargetBody:
+      'Collect four sets (Pungs, Kongs, or Chows) plus one pair — 14 tiles in total. Declaring a Kong grants a replacement tile from the wall, so your hand may briefly hold more than 14 tiles.',
 
     rulesClaimingHeading: 'Claiming Discards',
     rulesClaimPung: "claim any player's discard to complete a triplet (three identical tiles).",
@@ -366,19 +375,28 @@ const STRINGS = {
 
     rulesTileTypesHeading: 'Steinarten',
     rulesTileTypesBody:
-      'Das Standardset enthält 136 Steine aus drei Farbfamilien und zwei Ehrenfamilien.',
+      'Das Standardset enthält 136 Steine bestehend aus drei Farben und zwei "Ehrenfamilien".',
+    rulesFamilyBamboo: 'Bambus',
+    rulesFamilyCircles: 'Kreise',
+    rulesFamilyCharacters: 'Zeichen',
+    rulesFamilyWinds: 'Winde',
+    rulesFamilyDragons: 'Drachen',
 
     rulesTurnFlowHeading: 'Spielablauf',
     rulesTurnFlowBody:
-      'An Ihrem Zug: Ziehen Sie einen Stein von der Mauer, dann legen Sie einen Stein aus Ihrer Hand ab. Die anderen Spieler können Ihren abgelegten Stein beanspruchen.',
+      'Ihr Zug: Ziehen Sie einen Stein von der Mauer, dann legen Sie einen Stein aus Ihrer Hand ab. Die anderen Spieler können Ihren abgelegten Stein beanspruchen.',
+
+    rulesTargetHeading: 'Spielziel',
+    rulesTargetBody:
+      'Sammeln Sie vier Sätze (Pungs, Kongs oder Chows) und ein Paar – insgesamt 14 Steine. Beim Erklären eines Kongs erhalten Sie einen Ersatzstein von der Mauer, sodass Ihre Hand dann mehr als 14 Steine umfassen kann.',
 
     rulesClaimingHeading: 'Steine beanspruchen',
     rulesClaimPung:
-      'Beanspruchen Sie den Abwurf eines beliebigen Spielers, um ein Pung (drei identische Steine) zu vervollständigen.',
+      'Beanspruchen Sie den Abwurf eines beliebigen Spielers, um einen Pung (drei identische Steine) zu vervollständigen.',
     rulesClaimChow:
       'Beanspruchen Sie den Abwurf Ihres linken Nachbarn, um eine Sequenz aus drei aufeinanderfolgenden Steinen zu vervollständigen.',
     rulesClaimKong:
-      'Beanspruchen Sie den Abwurf eines beliebigen Spielers, um ein Kong (vier identische Steine) zu vervollständigen. Ziehen Sie einen Ersatzstein vom Mauerend.',
+      'Beanspruchen Sie den Abwurf eines beliebigen Spielers, um einen Kong (vier identische Steine) zu vervollständigen. Ziehen Sie einen Ersatzstein vom Mauerende.',
     rulesClaimPriority: 'Mahjong > Pung / Kong > Chow.',
     rulesClaimPriorityLabel: 'Priorität',
 
@@ -446,12 +464,12 @@ const STRINGS = {
     rulesSeatWindPung: 'Eigener Wind (Pung)',
     rulesSeatWindPungDesc:
       'Ein Pung oder Kong Ihres eigenen aktuellen Winds (z. B. Ostwind-Pung, wenn Sie Ost sind): +2 Pkt.',
-    rulesPrevailingWindPung: 'Rundwind (Pung)',
+    rulesPrevailingWindPung: 'Rundenwind (Pung)',
     rulesPrevailingWindPungDesc:
-      'Ein Pung oder Kong des Rundwinds (z. B. Ostwind-Pung in der Ostrunde): +2 Pkt. Stapelt sich mit dem eigenen Wind-Bonus, wenn beides zutrifft.',
+      'Ein Pung oder Kong des Rundenwinds (z. B. Ostwind-Pung in der Ostrunde): +2 Pkt. Addiert sich zu dem eigenen Wind-Bonus, wenn beides zutrifft.',
     rulesSpecialPair: 'Sonderpaar',
     rulesSpecialPairDesc:
-      'Ein Paar aus einem Drachen, Ihrem eigenen Wind oder dem Rundwind: +2 Pkt.',
+      'Ein Paar aus einem Drachen, Ihrem eigenen Wind oder dem Rundenwind: +2 Pkt.',
 
     rulesSessionHeading: 'Partiestruktur',
     rulesSessionBody: 'Eine vollständige Partie besteht aus vier Runden — Ost, Süd, West und Nord.',

@@ -525,7 +525,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
             <p>{t('rulesTileTypesBody')}</p>
             <div className="rules-tiles">
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">Bamboo</span>
+                <span className="rules-tiles__label">{t('rulesFamilyBamboo')}</span>
                 {[1, 2, 3].map((v) => (
                   <img
                     key={v}
@@ -537,7 +537,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                 ))}
               </div>
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">Circles</span>
+                <span className="rules-tiles__label">{t('rulesFamilyCircles')}</span>
                 {[1, 2, 3].map((v) => (
                   <img
                     key={v}
@@ -549,7 +549,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                 ))}
               </div>
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">Characters</span>
+                <span className="rules-tiles__label">{t('rulesFamilyCharacters')}</span>
                 {[1, 2, 3].map((v) => (
                   <img
                     key={v}
@@ -560,8 +560,10 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   />
                 ))}
               </div>
+            </div>
+            <div className="rules-tiles">
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">Winds</span>
+                <span className="rules-tiles__label">{t('rulesFamilyWinds')}</span>
                 {['e', 's', 'w', 'n'].map((w) => (
                   <img
                     key={w}
@@ -573,7 +575,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                 ))}
               </div>
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">Dragons</span>
+                <span className="rules-tiles__label">{t('rulesFamilyDragons')}</span>
                 {['r', 'g', 'w'].map((d) => (
                   <img
                     key={d}
@@ -593,57 +595,17 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
           </section>
 
           <section className="rules-section">
-            <h2 className="rules-section__heading">{t('rulesClaimingHeading')}</h2>
-            <ul className="rules-list">
-              <li>
-                <strong>Pung</strong> — {t('rulesClaimPung')}
-                <span className="rules-inline-tiles">
-                  {[1, 1, 1].map((_, i) => (
-                    <img
-                      key={i}
-                      data-testid="tile"
-                      src="/bricks/bamboo5n.gif"
-                      alt="Bamboo 5"
-                      className="rules-tile"
-                    />
-                  ))}
-                </span>
-              </li>
-              <li>
-                <strong>Chow</strong> — {t('rulesClaimChow')}
-                <span className="rules-inline-tiles">
-                  {[3, 4, 5].map((v) => (
-                    <img
-                      key={v}
-                      data-testid="tile"
-                      src={`/bricks/bamboo${v}n.gif`}
-                      alt={`Bamboo ${v}`}
-                      className="rules-tile"
-                    />
-                  ))}
-                </span>
-              </li>
-              <li>
-                <strong>Kong</strong> — {t('rulesClaimKong')}
-              </li>
-              <li>
-                <strong>{t('rulesClaimPriorityLabel')}</strong>: {t('rulesClaimPriority')}
-              </li>
-            </ul>
-          </section>
-
-          <section className="rules-section">
-            <h2 className="rules-section__heading">{t('rulesWinningHeading')}</h2>
-            <p>{t('rulesWinningBody')}</p>
+            <h2 className="rules-section__heading">{t('rulesTargetHeading')}</h2>
+            <p>{t('rulesTargetBody')}</p>
             <div className="rules-tiles">
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">{t('rulesPair')}</span>
-                {[1, 1].map((_, i) => (
+                <span className="rules-tiles__label">{t('rulesChow')}</span>
+                {[2, 3, 4].map((v) => (
                   <img
-                    key={i}
+                    key={v}
                     data-testid="tile"
-                    src="/bricks/dragonrn.gif"
-                    alt="Red Dragon"
+                    src={`/bricks/lotus${v}n.gif`}
+                    alt={`Circles ${v}`}
                     className="rules-tile"
                   />
                 ))}
@@ -661,18 +623,53 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                 ))}
               </div>
               <div className="rules-tiles__group">
-                <span className="rules-tiles__label">{t('rulesChow')}</span>
-                {[2, 3, 4].map((v) => (
+                <span className="rules-tiles__label">{t('rulesKong')}</span>
+                {[1, 2, 3, 4].map((_, i) => (
                   <img
-                    key={v}
+                    key={i}
                     data-testid="tile"
-                    src={`/bricks/lotus${v}n.gif`}
-                    alt={`Circles ${v}`}
+                    src="/bricks/letter5n.gif"
+                    alt="Character 5"
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">{t('rulesPair')}</span>
+                {[1, 2].map((_, i) => (
+                  <img
+                    key={i}
+                    data-testid="tile"
+                    src="/bricks/dragonrn.gif"
+                    alt="Red Dragon"
                     className="rules-tile"
                   />
                 ))}
               </div>
             </div>
+          </section>
+
+          <section className="rules-section">
+            <h2 className="rules-section__heading">{t('rulesClaimingHeading')}</h2>
+            <ul className="rules-list">
+              <li>
+                <strong>Pung</strong> — {t('rulesClaimPung')}
+              </li>
+              <li>
+                <strong>Chow</strong> — {t('rulesClaimChow')}
+              </li>
+              <li>
+                <strong>Kong</strong> — {t('rulesClaimKong')}
+              </li>
+              <li>
+                <strong>{t('rulesClaimPriorityLabel')}</strong>: {t('rulesClaimPriority')}
+              </li>
+            </ul>
+          </section>
+
+          <section className="rules-section">
+            <h2 className="rules-section__heading">{t('rulesWinningHeading')}</h2>
+            <p>{t('rulesWinningBody')}</p>
           </section>
 
           <section className="rules-section">
@@ -913,13 +910,6 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
           <section className="rules-section">
             <h2 className="rules-section__heading">{t('rulesSessionHeading')}</h2>
             <p>{t('rulesSessionBody')}</p>
-            <ul className="rules-list">
-              <li>{t('rulesSessionRounds')}</li>
-              <li>
-                <strong>{t('rulesDealerPrivilege')}</strong>: {t('rulesSessionDealer')}
-              </li>
-              <li>{t('rulesSessionScores')}</li>
-            </ul>
             <div className="rules-tiles">
               {(['e', 's', 'w', 'n'] as const).map((w) => (
                 <div key={w} className="rules-tiles__group">
@@ -932,6 +922,13 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                 </div>
               ))}
             </div>
+            <ul className="rules-list">
+              <li>{t('rulesSessionRounds')}</li>
+              <li>
+                <strong>{t('rulesDealerPrivilege')}</strong>: {t('rulesSessionDealer')}
+              </li>
+              <li>{t('rulesSessionScores')}</li>
+            </ul>
           </section>
         </div>
       </div>
