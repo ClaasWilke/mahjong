@@ -1,6 +1,12 @@
 import { Given, When, Then } from '@cucumber/cucumber'
 import { E2EWorld } from '../../support/e2e-world'
 
+Given('NPC turns are delayed so their moves are visible', async function (this: E2EWorld) {
+  await this.page.evaluate(() => {
+    ;(window as unknown as Record<string, unknown>).__devNpcTurnDelay = 500
+  })
+})
+
 Given('a pending claim exists with NPC turns still to play', async function (this: E2EWorld) {
   await this.page.evaluate(() => {
     ;(window as unknown as Record<string, () => void>).__devSetPendingClaimRemainingNpcs()

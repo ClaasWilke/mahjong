@@ -10,6 +10,7 @@ Before(async function (this: E2EWorld) {
   await this.page.addInitScript(() => {
     ;(window as unknown as Record<string, unknown>).__devDealDelay = 0
     ;(window as unknown as Record<string, unknown>).__devInitialDealer = 0
+    ;(window as unknown as Record<string, unknown>).__devNpcTurnDelay = 0
   })
   await this.page.goto(BASE_URL)
 })

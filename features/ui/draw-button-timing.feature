@@ -5,6 +5,7 @@ Feature: Draw button timing after skipping a claim
 
   Scenario: Draw button is hidden immediately after skipping when NPC turns are still pending
     Given I open the game
+    And NPC turns are delayed so their moves are visible
     And a pending claim exists with NPC turns still to play
     When the human player skips the claim
     Then the Draw button is not visible

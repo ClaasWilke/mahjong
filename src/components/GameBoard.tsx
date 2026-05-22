@@ -2066,6 +2066,9 @@ export function GameBoard() {
   useEffect(() => {
     if (!pendingNpcTurns || pendingNpcTurns.length === 0) return
     const [next, ...remaining] = pendingNpcTurns
+    const npcDelay =
+      ((window as unknown as Record<string, unknown>).__devNpcTurnDelay as number | undefined) ??
+      NPC_TURN_DELAY_MS
     const timer = setTimeout(() => {
       const current = matchRef.current
       if (current.status !== 'playing') {
@@ -2097,7 +2100,7 @@ export function GameBoard() {
       if (updated.pendingClaim) updated = skipClaim(updated)
       setMatch(updated)
       setPendingNpcTurns(remaining.length > 0 ? remaining : null)
-    }, NPC_TURN_DELAY_MS)
+    }, npcDelay)
     return () => clearTimeout(timer)
   }, [pendingNpcTurns])
 
