@@ -4,15 +4,15 @@ const STRINGS = {
   en: {
     // ── Header menus ──────────────────────────────────────────────────────────
     menuMatch: 'Match',
-    menuNpc: 'NPC',
+    menuSettings: 'Settings',
     menuHelp: 'Help',
-    menuLanguage: 'Language',
     menuDetailedScore: 'Detailed Score',
     menuChangeName: "Change Player's name",
     menuNewSession: 'New Session',
-    menuDifficulty: 'Difficulty',
     menuRules: 'Rules',
     menuAbout: 'About',
+    settingsNpcDifficulty: 'NPC Difficulty',
+    settingsLanguage: 'Language',
 
     // ── Difficulty options ────────────────────────────────────────────────────
     diffRandom: 'Random',
@@ -235,15 +235,15 @@ const STRINGS = {
   de: {
     // ── Header menus ──────────────────────────────────────────────────────────
     menuMatch: 'Partie',
-    menuNpc: 'Computergegner',
+    menuSettings: 'Einstellungen',
     menuHelp: 'Hilfe',
-    menuLanguage: 'Sprache',
     menuDetailedScore: 'Detaillierte Punkteaufstellung',
     menuChangeName: 'Namen ändern',
     menuNewSession: 'Neue Partie',
-    menuDifficulty: 'Schwierigkeit',
     menuRules: 'Regeln',
     menuAbout: 'Über Mahjong',
+    settingsNpcDifficulty: 'KI-Schwierigkeit',
+    settingsLanguage: 'Sprache',
 
     // ── Difficulty options ────────────────────────────────────────────────────
     diffRandom: 'Zufällig',

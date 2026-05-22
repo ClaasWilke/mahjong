@@ -17,11 +17,11 @@ Feature: App menu bar navigation
     Then the "Help" menu dropdown is not visible
 
   Scenario: Hovering over a menu button when no menu is open does not open it
-    When I hover over the "Help" menu button
-    Then the "Help" menu dropdown is not visible
+    When I hover over the "Settings" menu button
+    Then the "Settings" menu dropdown is not visible
 
   Scenario: The switched-to menu can itself be closed by clicking its button
     When I open the Help menu
-    And I hover over the "Match" menu button
-    And I click the "Match" menu button
-    Then the "Match" menu dropdown is not visible
+    And I hover over the "Settings" menu button
+    And I click the "Settings" menu button
+    Then the "Settings" menu dropdown is not visible

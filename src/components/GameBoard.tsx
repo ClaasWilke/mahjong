@@ -1088,12 +1088,10 @@ export function GameBoard() {
   const [editingNpcIndex, setEditingNpcIndex] = useState<0 | 1 | 2 | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
-  const [npcMenuOpen, setNpcMenuOpen] = useState(false)
-  const npcMenuRef = useRef<HTMLDivElement>(null)
+  const [settingsMenuOpen, setSettingsMenuOpen] = useState(false)
+  const settingsMenuRef = useRef<HTMLDivElement>(null)
   const [helpMenuOpen, setHelpMenuOpen] = useState(false)
   const helpMenuRef = useRef<HTMLDivElement>(null)
-  const [langMenuOpen, setLangMenuOpen] = useState(false)
-  const langMenuRef = useRef<HTMLDivElement>(null)
   const hasAppliedPayment = useRef(false)
   const [actionLog, setActionLog] = useState<string[]>([])
   const actionLogBottomRef = useRef<HTMLLIElement>(null)
@@ -2162,15 +2160,15 @@ export function GameBoard() {
   }, [menuOpen])
 
   useEffect(() => {
-    if (!npcMenuOpen) return
+    if (!settingsMenuOpen) return
     const handler = (e: MouseEvent) => {
-      if (npcMenuRef.current && !npcMenuRef.current.contains(e.target as Node)) {
-        setNpcMenuOpen(false)
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(e.target as Node)) {
+        setSettingsMenuOpen(false)
       }
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
-  }, [npcMenuOpen])
+  }, [settingsMenuOpen])
 
   useEffect(() => {
     if (!helpMenuOpen) return
@@ -2183,21 +2181,9 @@ export function GameBoard() {
     return () => document.removeEventListener('mousedown', handler)
   }, [helpMenuOpen])
 
-  useEffect(() => {
-    if (!langMenuOpen) return
-    const handler = (e: MouseEvent) => {
-      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
-        setLangMenuOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [langMenuOpen])
-
   function handleSetLang(newLang: Lang) {
     setLang(newLang)
     localStorage.setItem('lang', newLang)
-    setLangMenuOpen(false)
   }
 
   function handleNameSave(
@@ -2462,18 +2448,15 @@ export function GameBoard() {
   function onMenuButtonEnter(menuId: string, open: () => void) {
     const currentlyOpen = menuOpen
       ? 'match'
-      : npcMenuOpen
-        ? 'npc'
+      : settingsMenuOpen
+        ? 'settings'
         : helpMenuOpen
           ? 'help'
-          : langMenuOpen
-            ? 'lang'
-            : null
+          : null
     if (currentlyOpen && currentlyOpen !== menuId) {
       setMenuOpen(false)
-      setNpcMenuOpen(false)
+      setSettingsMenuOpen(false)
       setHelpMenuOpen(false)
-      setLangMenuOpen(false)
       open()
     }
   }
@@ -2497,6 +2480,15 @@ export function GameBoard() {
             <ul data-testid="menu-dropdown" className="menu-dropdown">
               <li>
                 <button
+                  data-testid="menu-item-new-session"
+                  className="menu-item"
+                  onClick={handleNewSession}
+                >
+                  {t('menuNewSession')}
+                </button>
+              </li>
+              <li>
+                <button
                   data-testid="menu-item-detailed-score"
                   className="menu-item"
                   onClick={() => {
@@ -2507,61 +2499,111 @@ export function GameBoard() {
                   {t('menuDetailedScore')}
                 </button>
               </li>
+            </ul>
+          )}
+        </div>
+        <div
+          className="app-header-menu"
+          ref={settingsMenuRef}
+          onMouseEnter={() => onMenuButtonEnter('settings', () => setSettingsMenuOpen(true))}
+        >
+          <button
+            data-testid="settings-menu-button"
+            className="menu-button"
+            onClick={() => setSettingsMenuOpen((o) => !o)}
+          >
+            {t('menuSettings')}
+          </button>
+          {settingsMenuOpen && (
+            <ul
+              data-testid="settings-menu-dropdown"
+              className="menu-dropdown settings-menu-dropdown"
+            >
               <li>
                 <button
                   data-testid="menu-item-change-name"
                   className="menu-item"
                   onClick={() => {
                     setEditingName(true)
-                    setMenuOpen(false)
+                    setSettingsMenuOpen(false)
                   }}
                 >
                   {t('menuChangeName')}
                 </button>
               </li>
+              <li role="separator" className="settings-separator" />
+              <li className="settings-caption">{t('settingsNpcDifficulty')}</li>
               <li>
                 <button
-                  data-testid="menu-item-new-session"
+                  data-testid="difficulty-option-random"
+                  data-selected={match.difficulty === 'random' ? 'true' : 'false'}
                   className="menu-item"
-                  onClick={handleNewSession}
+                  onClick={() => {
+                    setMatch(setDifficulty(match, 'random'))
+                    setSettingsMenuOpen(false)
+                  }}
                 >
-                  {t('menuNewSession')}
+                  {t('diffRandom')}
+                  {match.difficulty === 'random' ? ' ✓' : ''}
+                </button>
+              </li>
+              <li>
+                <button
+                  data-testid="difficulty-option-defensive"
+                  data-selected={match.difficulty === 'defensive' ? 'true' : 'false'}
+                  className="menu-item"
+                  onClick={() => {
+                    setMatch(setDifficulty(match, 'defensive'))
+                    setSettingsMenuOpen(false)
+                  }}
+                >
+                  {t('diffDefensive')}
+                  {match.difficulty === 'defensive' ? ' ✓' : ''}
+                </button>
+              </li>
+              <li>
+                <button
+                  data-testid="difficulty-option-offensive"
+                  data-selected={match.difficulty === 'offensive' ? 'true' : 'false'}
+                  className="menu-item"
+                  onClick={() => {
+                    setMatch(setDifficulty(match, 'offensive'))
+                    setSettingsMenuOpen(false)
+                  }}
+                >
+                  {t('diffOffensive')}
+                  {match.difficulty === 'offensive' ? ' ✓' : ''}
+                </button>
+              </li>
+              <li role="separator" className="settings-separator" />
+              <li className="settings-caption">{t('settingsLanguage')}</li>
+              <li>
+                <button
+                  data-testid="language-option-de"
+                  data-selected={lang === 'de' ? 'true' : 'false'}
+                  className="menu-item"
+                  onClick={() => {
+                    handleSetLang('de')
+                    setSettingsMenuOpen(false)
+                  }}
+                >
+                  Deutsch{lang === 'de' ? ' ✓' : ''}
+                </button>
+              </li>
+              <li>
+                <button
+                  data-testid="language-option-en"
+                  data-selected={lang === 'en' ? 'true' : 'false'}
+                  className="menu-item"
+                  onClick={() => {
+                    handleSetLang('en')
+                    setSettingsMenuOpen(false)
+                  }}
+                >
+                  English{lang === 'en' ? ' ✓' : ''}
                 </button>
               </li>
             </ul>
-          )}
-        </div>
-        <div
-          className="app-header-menu"
-          ref={npcMenuRef}
-          onMouseEnter={() => onMenuButtonEnter('npc', () => setNpcMenuOpen(true))}
-        >
-          <button
-            data-testid="npc-menu-button"
-            className="menu-button"
-            onClick={() => setNpcMenuOpen((o) => !o)}
-          >
-            {t('menuNpc')}
-          </button>
-          {npcMenuOpen && (
-            <div data-testid="npc-menu-dropdown" className="menu-dropdown npc-menu-dropdown">
-              <div className="npc-difficulty-row">
-                <label className="npc-difficulty-label" htmlFor="difficulty-select">
-                  {t('menuDifficulty')}
-                </label>
-                <select
-                  id="difficulty-select"
-                  data-testid="difficulty-select"
-                  className="difficulty-select"
-                  value={match.difficulty}
-                  onChange={(e) => setMatch(setDifficulty(match, e.target.value as NpcDifficulty))}
-                >
-                  <option value="random">{t('diffRandom')}</option>
-                  <option value="defensive">{t('diffDefensive')}</option>
-                  <option value="offensive">{t('diffOffensive')}</option>
-                </select>
-              </div>
-            </div>
           )}
         </div>
         <div
@@ -2580,18 +2622,6 @@ export function GameBoard() {
             <ul data-testid="help-menu-dropdown" className="menu-dropdown">
               <li>
                 <button
-                  data-testid="help-menu-item-rules"
-                  className="menu-item"
-                  onClick={() => {
-                    setShowRules(true)
-                    setHelpMenuOpen(false)
-                  }}
-                >
-                  {t('menuRules')}
-                </button>
-              </li>
-              <li>
-                <button
                   data-testid="help-menu-item-about"
                   className="menu-item"
                   onClick={() => {
@@ -2602,39 +2632,16 @@ export function GameBoard() {
                   {t('menuAbout')}
                 </button>
               </li>
-            </ul>
-          )}
-        </div>
-        <div
-          className="app-header-menu"
-          ref={langMenuRef}
-          onMouseEnter={() => onMenuButtonEnter('lang', () => setLangMenuOpen(true))}
-        >
-          <button
-            data-testid="language-menu-button"
-            className="menu-button"
-            onClick={() => setLangMenuOpen((o) => !o)}
-          >
-            {t('menuLanguage')}
-          </button>
-          {langMenuOpen && (
-            <ul data-testid="language-menu-dropdown" className="menu-dropdown">
               <li>
                 <button
-                  data-testid="language-option-en"
+                  data-testid="help-menu-item-rules"
                   className="menu-item"
-                  onClick={() => handleSetLang('en')}
+                  onClick={() => {
+                    setShowRules(true)
+                    setHelpMenuOpen(false)
+                  }}
                 >
-                  English
-                </button>
-              </li>
-              <li>
-                <button
-                  data-testid="language-option-de"
-                  className="menu-item"
-                  onClick={() => handleSetLang('de')}
-                >
-                  Deutsch
+                  {t('menuRules')}
                 </button>
               </li>
             </ul>

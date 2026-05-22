@@ -3,8 +3,8 @@ import assert from 'node:assert'
 import { E2EWorld } from '../../support/e2e-world'
 
 When('I open the NPC menu', async function (this: E2EWorld) {
-  await this.page.locator('[data-testid="npc-menu-button"]').click()
-  await this.page.locator('[data-testid="npc-menu-dropdown"]').waitFor({ state: 'visible' })
+  await this.page.locator('[data-testid="settings-menu-button"]').click()
+  await this.page.locator('[data-testid="settings-menu-dropdown"]').waitFor({ state: 'visible' })
 })
 
 Then('the inline difficulty selector is not visible', async function (this: E2EWorld) {
@@ -15,40 +15,45 @@ Then('the inline difficulty selector is not visible', async function (this: E2EW
 Then(
   'the difficulty selector shows options {string}, {string}, and {string}',
   async function (this: E2EWorld, opt1: string, opt2: string, opt3: string) {
-    const select = this.page.locator('[data-testid="difficulty-select"]')
-    await select.waitFor({ state: 'visible' })
-    const options = await select.locator('option').allTextContents()
-    const expected = [opt1, opt2, opt3]
-    for (const label of expected) {
+    const dropdown = this.page.locator('[data-testid="settings-menu-dropdown"]')
+    await dropdown.waitFor({ state: 'visible' })
+    for (const label of [opt1, opt2, opt3]) {
+      const item = dropdown.getByRole('button', { name: label })
       assert.ok(
-        options.includes(label),
-        `Expected option "${label}" but found: ${JSON.stringify(options)}`
+        await item.isVisible(),
+        `Expected Settings menu to show difficulty option "${label}"`
       )
     }
   }
 )
 
 Then('{string} is the selected difficulty', async function (this: E2EWorld, label: string) {
-  const select = this.page.locator('[data-testid="difficulty-select"]')
-  const selected = await select.inputValue()
-  const labelToValue: Record<string, string> = {
-    Random: 'random',
-    Defensive: 'defensive',
-    Offensive: 'offensive',
+  const labelToTestId: Record<string, string> = {
+    Random: 'difficulty-option-random',
+    Defensive: 'difficulty-option-defensive',
+    Offensive: 'difficulty-option-offensive',
   }
-  assert.strictEqual(
-    selected,
-    labelToValue[label],
-    `Expected selected difficulty "${label}" (${labelToValue[label]}) but got "${selected}"`
-  )
+  const testId = labelToTestId[label]
+  assert.ok(testId, `Unknown difficulty label: "${label}"`)
+  // Ensure Settings menu is open to inspect the selected state
+  const dropdown = this.page.locator('[data-testid="settings-menu-dropdown"]')
+  if (!(await dropdown.isVisible())) {
+    await this.page.locator('[data-testid="settings-menu-button"]').click()
+    await dropdown.waitFor({ state: 'visible' })
+  }
+  const btn = this.page.locator(`[data-testid="${testId}"]`)
+  await btn.waitFor({ state: 'visible' })
+  const selected = await btn.getAttribute('data-selected')
+  assert.strictEqual(selected, 'true', `Expected "${label}" to be the selected difficulty`)
 })
 
 When('the player selects {string} difficulty', async function (this: E2EWorld, label: string) {
-  const select = this.page.locator('[data-testid="difficulty-select"]')
-  const labelToValue: Record<string, string> = {
-    Random: 'random',
-    Defensive: 'defensive',
-    Offensive: 'offensive',
+  const labelToTestId: Record<string, string> = {
+    Random: 'difficulty-option-random',
+    Defensive: 'difficulty-option-defensive',
+    Offensive: 'difficulty-option-offensive',
   }
-  await select.selectOption(labelToValue[label])
+  const testId = labelToTestId[label]
+  assert.ok(testId, `Unknown difficulty label: "${label}"`)
+  await this.page.locator(`[data-testid="${testId}"]`).click()
 })

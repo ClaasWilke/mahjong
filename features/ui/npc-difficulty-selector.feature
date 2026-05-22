@@ -4,11 +4,7 @@ Feature: NPC Difficulty Selector
 
   Background:
     Given I open the game
-
-  Scenario: App header contains an "NPC" menu button
-    Then I can see the app header menu button labelled "NPC"
-
-  Scenario: NPC menu contains a Difficulty section with three options
+  Scenario: Settings menu contains a Difficulty section with three options
     When I open the NPC menu
     Then the difficulty selector shows options "Random", "Defensive", and "Offensive"
 

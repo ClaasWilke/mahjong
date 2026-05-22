@@ -12,20 +12,20 @@ Given('the human player has 13 tiles via the test hook', async function (this: E
 })
 
 When('I open the Language menu', async function (this: E2EWorld) {
-  await this.page.locator('[data-testid="language-menu-button"]').click()
-  await this.page.locator('[data-testid="language-menu-dropdown"]').waitFor({ state: 'visible' })
+  await this.page.locator('[data-testid="settings-menu-button"]').click()
+  await this.page.locator('[data-testid="settings-menu-dropdown"]').waitFor({ state: 'visible' })
 })
 
 Then('I see the language option {string}', async function (this: E2EWorld, option: string) {
-  const dropdown = this.page.locator('[data-testid="language-menu-dropdown"]')
+  const dropdown = this.page.locator('[data-testid="settings-menu-dropdown"]')
   await dropdown.waitFor({ state: 'visible' })
   const text = await dropdown.innerText()
-  assert.ok(text.includes(option), `Language dropdown does not contain "${option}". Got: ${text}`)
+  assert.ok(text.includes(option), `Settings dropdown does not contain "${option}". Got: ${text}`)
 })
 
 When('I select the language {string}', async function (this: E2EWorld, lang: string) {
-  await this.page.locator('[data-testid="language-menu-button"]').click()
-  await this.page.locator('[data-testid="language-menu-dropdown"]').waitFor({ state: 'visible' })
+  await this.page.locator('[data-testid="settings-menu-button"]').click()
+  await this.page.locator('[data-testid="settings-menu-dropdown"]').waitFor({ state: 'visible' })
   const testId = lang === 'Deutsch' ? 'language-option-de' : 'language-option-en'
   await this.page.locator(`[data-testid="${testId}"]`).click()
 })

@@ -983,47 +983,27 @@ body {
   align-self: unset;
 }
 
-/* ── NPC menu difficulty row ──────────────────────────────────────────────── */
+/* ── Settings menu ────────────────────────────────────────────────────────── */
 
-.npc-menu-dropdown {
-  min-width: 220px;
+.settings-menu-dropdown {
+  min-width: 180px;
 }
 
-.npc-difficulty-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px;
+.settings-separator {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  margin: 4px 0;
 }
 
-.npc-difficulty-label {
-  color: #a5d6a7;
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.difficulty-label {
+.settings-caption {
+  padding: 4px 14px 2px;
   color: #a5d6a7;
   font-size: 0.75rem;
-  font-weight: bold;
-  letter-spacing: 0.05em;
+  font-weight: 600;
   text-transform: uppercase;
-}
-
-.difficulty-select {
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  color: #e0e0e0;
-  font-size: 0.85rem;
-  padding: 4px 8px;
-  cursor: pointer;
-  width: 100%;
-}
-
-.difficulty-select:focus {
-  outline: 1px solid #a5d6a7;
+  letter-spacing: 0.05em;
+  cursor: default;
+  user-select: none;
 }
 
 .about-dialog {

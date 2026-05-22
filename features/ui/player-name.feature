@@ -26,20 +26,17 @@ Feature: Human player name
     When I set the human player name to ""
     Then the human player label shows the name "You"
 
-  Scenario: App header contains a "Match" dropdown button
-    Then I can see the app header menu button labelled "Match"
+  Scenario: Settings menu contains a "Change Player's name" item
+    When I open the Settings menu
+    Then the Settings menu contains "Change Player's name"
 
-  Scenario: "Match" dropdown contains a "Change Player's name" item
-    When I open the app header "Match" dropdown
-    Then I see the menu item "Change Player's name"
-
-  Scenario: "Change Player's name" menu item activates the name input
-    When I open the app header "Match" dropdown
-    And I click the menu item "Change Player's name"
+  Scenario: "Change Player's name" item activates the name input
+    When I open the Settings menu
+    And I click the "Change Player's name" item in the Settings menu
     Then a name input field is visible in the human player label
 
-  Scenario: Human player can save a name via the menu
-    When I open the app header "Match" dropdown
-    And I click the menu item "Change Player's name"
+  Scenario: Human player can save a name via the Settings menu
+    When I open the Settings menu
+    And I click the "Change Player's name" item in the Settings menu
     And I type "Bob" into the name input and confirm
     Then the human player label shows the name "Bob"

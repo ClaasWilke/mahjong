@@ -4,16 +4,14 @@ import { E2EWorld } from '../../support/e2e-world'
 
 const MENU_BUTTON_ID: Record<string, string> = {
   Match: 'menu-button',
-  NPC: 'npc-menu-button',
+  Settings: 'settings-menu-button',
   Help: 'help-menu-button',
-  Language: 'language-menu-button',
 }
 
 const MENU_DROPDOWN_ID: Record<string, string> = {
   Match: 'menu-dropdown',
-  NPC: 'npc-menu-dropdown',
+  Settings: 'settings-menu-dropdown',
   Help: 'help-menu-dropdown',
-  Language: 'language-menu-dropdown',
 }
 
 When('I hover over the {string} menu button', async function (this: E2EWorld, label: string) {

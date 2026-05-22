@@ -5,10 +5,7 @@ Feature: Language selection
   Background:
     Given I open the game
 
-  Scenario: A Language menu button is visible in the app header
-    Then I can see the app header menu button labelled "Language"
-
-  Scenario: The Language menu offers English and Deutsch options
+  Scenario: The Settings menu offers English and Deutsch language options
     When I open the Language menu
     Then I see the language option "English"
     And I see the language option "Deutsch"
@@ -17,9 +14,9 @@ Feature: Language selection
     When I select the language "Deutsch"
     Then the app header has a menu button labelled "Partie"
 
-  Scenario: Selecting Deutsch translates the NPC menu button
+  Scenario: Selecting Deutsch translates the Settings menu button
     When I select the language "Deutsch"
-    Then the app header has a menu button labelled "Computergegner"
+    Then the app header has a menu button labelled "Einstellungen"
 
   Scenario: Selecting Deutsch translates the Help menu button
     When I select the language "Deutsch"
