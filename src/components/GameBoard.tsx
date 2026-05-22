@@ -2587,7 +2587,7 @@ export function GameBoard() {
                     setSettingsMenuOpen(false)
                   }}
                 >
-                  Deutsch{lang === 'de' ? ' ✓' : ''}
+                  🇩🇪 Deutsch{lang === 'de' ? ' ✓' : ''}
                 </button>
               </li>
               <li>
@@ -2600,7 +2600,7 @@ export function GameBoard() {
                     setSettingsMenuOpen(false)
                   }}
                 >
-                  English{lang === 'en' ? ' ✓' : ''}
+                  🇬🇧 English{lang === 'en' ? ' ✓' : ''}
                 </button>
               </li>
             </ul>
