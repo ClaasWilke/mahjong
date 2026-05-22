@@ -7,8 +7,10 @@
 body {
   margin: 0;
   padding: 0;
-  background: #1a4a1a;
+  background: #0a2a0a;
   font-family: sans-serif;
+  display: flex;
+  justify-content: center;
 }
 
 /* ── Board ────────────────────────────────────────────────────────────────── */
