@@ -232,15 +232,15 @@ const STRINGS = {
   de: {
     // ── Header menus ──────────────────────────────────────────────────────────
     menuMatch: 'Partie',
-    menuNpc: 'Computer',
+    menuNpc: 'Computergegner',
     menuHelp: 'Hilfe',
     menuLanguage: 'Sprache',
-    menuDetailedScore: 'Gesamtübersicht',
+    menuDetailedScore: 'Detaillierte Punkteaufstellung',
     menuChangeName: 'Namen ändern',
-    menuNewSession: 'Neue Sitzung',
+    menuNewSession: 'Neue Partie',
     menuDifficulty: 'Schwierigkeit',
     menuRules: 'Regeln',
-    menuAbout: 'Über',
+    menuAbout: 'Über Mahjong',
 
     // ── Difficulty options ────────────────────────────────────────────────────
     diffRandom: 'Zufällig',
@@ -285,7 +285,7 @@ const STRINGS = {
     btnSkip: 'Überspringen',
     btnDiscard: 'Ablegen',
     btnDraw: 'Ziehen',
-    btnNewSession: 'Neue Sitzung',
+    btnNewSession: 'Neue Partie',
     btnCancel: 'Abbrechen',
 
     // ── Wall ──────────────────────────────────────────────────────────────────
@@ -337,7 +337,7 @@ const STRINGS = {
     sessionWins: '{name} gewinnt!',
 
     // ── New session confirm ───────────────────────────────────────────────────
-    confirmNewSessionMsg: 'Neue Sitzung starten? Alle aktuellen Sitzungspunkte gehen verloren.',
+    confirmNewSessionMsg: 'Neue Partie starten? Alle aktuellen Punkte gehen verloren.',
 
     // ── Action log ────────────────────────────────────────────────────────────
     actionLogHeader: 'Aktionsprotokoll',
@@ -447,15 +447,15 @@ const STRINGS = {
     rulesSpecialPairDesc:
       'Ein Paar aus einem Drachen, Ihrem eigenen Wind oder dem Rundwind: +2 Pkt.',
 
-    rulesSessionHeading: 'Sitzungsstruktur',
+    rulesSessionHeading: 'Partiestruktur',
     rulesSessionBody:
-      'Eine vollständige Sitzung besteht aus vier Runden — Ost, Süd, West und Nord.',
+      'Eine vollständige Partie besteht aus vier Runden — Ost, Süd, West und Nord.',
     rulesSessionRounds:
       'Jede Runde hat vier Spiele, eines pro Spieler als Geber. Der Geber sitzt in dieser Runde im Osten.',
     rulesSessionDealer:
       'Geberprivileg: Wenn der Geber gewinnt, gibt er erneut (ein zusätzliches Spiel in dieser Rundenposition).',
     rulesSessionScores:
-      'Sitzungspunkte werden über alle Spiele hinweg aufaddiert. Der Spieler mit dem höchsten Gesamtpunkt nach allen vier Runden gewinnt die Sitzung.',
+      'Die Gesamtpunkte werden über alle Spiele hinweg aufaddiert. Der Spieler mit der höchsten Gesamtpunktzahl nach allen vier Runden gewinnt die Partie.',
     rulesDealerPrivilege: 'Geberprivileg',
   },
 } satisfies Record<string, Record<string, string>>
