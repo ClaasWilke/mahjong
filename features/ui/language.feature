@@ -19,7 +19,7 @@ Feature: Language selection
 
   Scenario: Selecting Deutsch translates the NPC menu button
     When I select the language "Deutsch"
-    Then the app header has a menu button labelled "Computer"
+    Then the app header has a menu button labelled "Computergegner"
 
   Scenario: Selecting Deutsch translates the Help menu button
     When I select the language "Deutsch"

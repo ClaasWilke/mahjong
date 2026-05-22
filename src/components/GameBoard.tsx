@@ -2456,10 +2456,33 @@ export function GameBoard() {
     setPendingNpcTurns(remaining.length > 0 ? remaining : null)
   }
 
+  function onMenuButtonEnter(menuId: string, open: () => void) {
+    const currentlyOpen = menuOpen
+      ? 'match'
+      : npcMenuOpen
+        ? 'npc'
+        : helpMenuOpen
+          ? 'help'
+          : langMenuOpen
+            ? 'lang'
+            : null
+    if (currentlyOpen && currentlyOpen !== menuId) {
+      setMenuOpen(false)
+      setNpcMenuOpen(false)
+      setHelpMenuOpen(false)
+      setLangMenuOpen(false)
+      open()
+    }
+  }
+
   return (
     <div className="app-root">
       <header className="app-header">
-        <div className="app-header-menu" ref={menuRef}>
+        <div
+          className="app-header-menu"
+          ref={menuRef}
+          onMouseEnter={() => onMenuButtonEnter('match', () => setMenuOpen(true))}
+        >
           <button
             data-testid="menu-button"
             className="menu-button"
@@ -2505,7 +2528,11 @@ export function GameBoard() {
             </ul>
           )}
         </div>
-        <div className="app-header-menu" ref={npcMenuRef}>
+        <div
+          className="app-header-menu"
+          ref={npcMenuRef}
+          onMouseEnter={() => onMenuButtonEnter('npc', () => setNpcMenuOpen(true))}
+        >
           <button
             data-testid="npc-menu-button"
             className="menu-button"
@@ -2534,7 +2561,11 @@ export function GameBoard() {
             </div>
           )}
         </div>
-        <div className="app-header-menu" ref={helpMenuRef}>
+        <div
+          className="app-header-menu"
+          ref={helpMenuRef}
+          onMouseEnter={() => onMenuButtonEnter('help', () => setHelpMenuOpen(true))}
+        >
           <button
             data-testid="help-menu-button"
             className="menu-button"
@@ -2571,7 +2602,11 @@ export function GameBoard() {
             </ul>
           )}
         </div>
-        <div className="app-header-menu" ref={langMenuRef}>
+        <div
+          className="app-header-menu"
+          ref={langMenuRef}
+          onMouseEnter={() => onMenuButtonEnter('lang', () => setLangMenuOpen(true))}
+        >
           <button
             data-testid="language-menu-button"
             className="menu-button"
