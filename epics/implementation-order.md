@@ -176,6 +176,6 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 106. Configure the Vite base path for subdirectory deployment (e.g. `/mahjong/`)
 - [ ] 107. Create `docs/DEPLOYMENT.md` documenting the build, base-path configuration, and FTP upload steps
 - [ ] 108. Add a `LICENSE` file to the repository root
-- [ ] 109. Add a favicon and Open Graph meta tags so the app is presentable when bookmarked or shared
+- [x] 109. Add a favicon and Open Graph meta tags so the app is presentable when bookmarked or shared
 - [ ] 110. Add a `robots.txt` to control search-engine indexing
 - [ ] 111. Review the production bundle for accidental secrets before publishing
