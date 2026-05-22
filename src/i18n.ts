@@ -119,6 +119,7 @@ const STRINGS = {
     actionChow: '{name} claimed a Chow',
     actionKong: '{name} claimed a Kong',
     actionMahjong: '{name} declared Mahjong!',
+    actionDealtTiles: '{name} dealt tiles from the wall',
 
     // ── Dealer position tooltip ───────────────────────────────────────────────
     dealPositionTooltip: '{pos} of 4 dealers in this round',
@@ -128,7 +129,7 @@ const STRINGS = {
     aboutVersion: 'Version',
     aboutAuthor: 'Author',
     aboutFeedback:
-      'If you have any feedback or suggestions, let me know via mahjong(at)claaswilke.de',
+      'If you have any feedback or suggestions, let me know via mahjong@claaswilke.de',
 
     // ── Rules page ────────────────────────────────────────────────────────────
     rulesTitle: 'Mahjong Rules',
@@ -359,6 +360,7 @@ const STRINGS = {
     actionChow: '{name} beanspruchte ein Chow',
     actionKong: '{name} beanspruchte ein Kong',
     actionMahjong: '{name} erklärte Mahjong!',
+    actionDealtTiles: '{name} teilte Steine von der Mauer aus',
 
     // ── Dealer position tooltip ───────────────────────────────────────────────
     dealPositionTooltip: '{pos} von 4 Gebern in dieser Runde',
@@ -368,7 +370,7 @@ const STRINGS = {
     aboutVersion: 'Version',
     aboutAuthor: 'Autor',
     aboutFeedback:
-      'Wenn Sie Feedback oder Anregungen haben, schreiben Sie mir gerne an mahjong(at)claaswilke.de',
+      'Wenn Sie Feedback oder Anregungen haben, schreiben Sie mir gerne an mahjong@claaswilke.de',
 
     // ── Rules page ────────────────────────────────────────────────────────────
     rulesTitle: 'Mahjong-Regeln',

@@ -2022,6 +2022,13 @@ export function GameBoard() {
     return () => clearTimeout(timer)
   }, [dealingIndex, dealDelay])
 
+  // After the deal animation finishes, log the deal entry
+  useEffect(() => {
+    if (dealingIndex !== DEAL_TOTAL) return
+    const dealerName = playerNames[dealerIndex]
+    setActionLog((prev) => [...prev, t('actionDealtTiles', { name: dealerName })])
+  }, [dealingIndex])
+
   // After the deal animation finishes, if an NPC is the dealer they go first
   useEffect(() => {
     if (dealingIndex !== DEAL_TOTAL) return

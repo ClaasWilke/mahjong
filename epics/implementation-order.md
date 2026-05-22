@@ -162,6 +162,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 114. Add a tooltip to the dealer position indicator in the header showing e.g. "1st of 4 dealers in this round"
 - [x] 115. Reorganise header menus: Match (New Session, Detailed Score), Settings (Change Player's Name, NPC Difficulty, Language), Help (About, Rules)
 - [x] 116. Show a flag icon next to each language option in the Settings menu (🇬🇧 English, 🇩🇪 Deutsch)
+- [x] 117. Show an action log entry when tiles are dealt at the start of a game (e.g. "Diego dealt tiles from the wall")
 
 ### Epic 13 — Internationalization
 

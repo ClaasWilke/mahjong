@@ -15,6 +15,38 @@ Then('the action log contains {string}', async function (this: E2EWorld, partial
   )
 })
 
+Then(
+  'the action log first entry reads {string}',
+  async function (this: E2EWorld, expected: string) {
+    await this.page.waitForFunction(
+      (exp) => {
+        const entries = document.querySelectorAll(
+          '[data-testid="action-log"] [data-testid="action-log-entry"]'
+        )
+        return entries[0]?.textContent?.trim() === exp
+      },
+      expected,
+      { timeout: 10000 }
+    )
+  }
+)
+
+Then(
+  'the action log first entry contains {string}',
+  async function (this: E2EWorld, partial: string) {
+    await this.page.waitForFunction(
+      (exp) => {
+        const entries = document.querySelectorAll(
+          '[data-testid="action-log"] [data-testid="action-log-entry"]'
+        )
+        return entries[0]?.textContent?.trim().includes(exp) ?? false
+      },
+      partial,
+      { timeout: 10000 }
+    )
+  }
+)
+
 Then('the action log last entry reads {string}', async function (this: E2EWorld, expected: string) {
   await this.page.waitForFunction(
     (exp) => {
