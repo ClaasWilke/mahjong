@@ -2640,7 +2640,11 @@ export function GameBoard() {
         <span data-testid="round-indicator" className="round-indicator">
           {roundName}
         </span>
-        <span data-testid="deal-position" className="deal-position">
+        <span
+          data-testid="deal-position"
+          className="deal-position"
+          title={t('dealPositionTooltip', { pos: t(DEAL_KEYS[gameInRound - 1]) })}
+        >
           {t(DEAL_KEYS[gameInRound - 1])}
         </span>
       </header>

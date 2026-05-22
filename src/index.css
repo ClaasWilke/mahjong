@@ -817,7 +817,8 @@ body {
   font-size: 0.8rem;
   font-weight: 600;
   color: #a5d6a7;
-  pointer-events: none;
+  cursor: default;
+  user-select: none;
   margin-left: 6px;
 }
 

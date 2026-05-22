@@ -120,6 +120,9 @@ const STRINGS = {
     actionKong: '{name} claimed a Kong',
     actionMahjong: '{name} declared Mahjong!',
 
+    // ── Dealer position tooltip ───────────────────────────────────────────────
+    dealPositionTooltip: '{pos} of 4 dealers in this round',
+
     // ── About dialog ──────────────────────────────────────────────────────────
     aboutTitle: 'About Mahjong',
     aboutVersion: 'Version',
@@ -348,6 +351,9 @@ const STRINGS = {
     actionKong: '{name} beanspruchte ein Kong',
     actionMahjong: '{name} erklärte Mahjong!',
 
+    // ── Dealer position tooltip ───────────────────────────────────────────────
+    dealPositionTooltip: '{pos} von 4 Gebern in dieser Runde',
+
     // ── About dialog ──────────────────────────────────────────────────────────
     aboutTitle: 'Über Mahjong',
     aboutVersion: 'Version',
@@ -448,8 +454,7 @@ const STRINGS = {
       'Ein Paar aus einem Drachen, Ihrem eigenen Wind oder dem Rundwind: +2 Pkt.',
 
     rulesSessionHeading: 'Partiestruktur',
-    rulesSessionBody:
-      'Eine vollständige Partie besteht aus vier Runden — Ost, Süd, West und Nord.',
+    rulesSessionBody: 'Eine vollständige Partie besteht aus vier Runden — Ost, Süd, West und Nord.',
     rulesSessionRounds:
       'Jede Runde hat vier Spiele, eines pro Spieler als Geber. Der Geber sitzt in dieser Runde im Osten.',
     rulesSessionDealer:
