@@ -89,6 +89,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 29. Implement Wind Rounds (East → South → West → North); each player deals once per wind
 - [x] 91. Add a "Detailed Score" entry to the Match menu showing a closable dialog with a table of all games played — one row per game with each player's score, and a totals row at the bottom
 - [x] 95. Fix: a drawn game (wall exhausted) is not shown as a row in the Detailed Score dialog and does not affect the session totals
+- [ ] 127. Detailed Score: mark the dealer's score in each row with a dot (·); show a tooltip on hover explaining "Dealer in this game" (i18n)
 - [x] 92. Display the current dealer's position (1st, 2nd, 3rd, or 4th in the round) next to the round indicator in the header
 - [x] 30. Dealer retains deal on a win (dealer's privilege)
 - [x] 31. Display final total scores after all rounds to determine the game winner
@@ -124,6 +125,8 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 - [x] 35. Score special hands (all-concealed, all-pungs, dragon sets, wind sets, etc.)
 - [x] 36. Show a detailed score breakdown after each match
+- [ ] 128. Seven Pairs: valid winning hand of seven identical pairs; update win detection, shanten, scoring (+4 pts bonus), NPC awareness, and the Help → Rules page
+- [ ] 129. All Terminals & Honours (+4 pts) and All Honours (+8 pts) scoring bonuses; document both in the Help → Rules page
 - [ ] 37. _(optional)_ Add 16 bonus tiles (flowers/seasons) to the tile set and scoring
 
 ### Epic 11 — Visual Feedback
