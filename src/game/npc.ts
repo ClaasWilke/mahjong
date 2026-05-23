@@ -318,20 +318,29 @@ export function pickDiscardIndex(
   const simpleCandidates = afterWind.filter((i) => isSimple(hand[i]))
   const afterSimples = simpleCandidates.length > 0 ? simpleCandidates : afterWind
 
+  // Dragon retention (offensive only — S125): among non-simple candidates, avoid discarding
+  // a dragon tile when non-dragon alternatives exist. A Dragon Pair/Pung scores more than
+  // any terminal or wind Pung, making isolated dragons worth keeping over other non-simples.
+  const nonDragonCandidates =
+    difficulty === 'offensive' ? afterSimples.filter((i) => hand[i].type !== 'dragon') : []
+  const afterDragonRetention = nonDragonCandidates.length > 0 ? nonDragonCandidates : afterSimples
+
   // Score-projected discard (offensive only — S123): prefer the discard path that leaves
   // the hand with the highest estimated scoring potential (dragon > terminal > simple Pungs,
   // flush bonuses). Only narrows the candidate set when it differentiates.
-  let afterScoreProjection = afterSimples
-  if (difficulty === 'offensive' && afterSimples.length > 1) {
-    const projectedScores = afterSimples.map((i) =>
+  let afterScoreProjection = afterDragonRetention
+  if (difficulty === 'offensive' && afterDragonRetention.length > 1) {
+    const projectedScores = afterDragonRetention.map((i) =>
       estimateHandScorePotential(
         hand.filter((_, j) => j !== i),
         windContext
       )
     )
     const maxProjected = Math.max(...projectedScores)
-    const scoreCandidates = afterSimples.filter((_, j) => projectedScores[j] === maxProjected)
-    if (scoreCandidates.length < afterSimples.length) afterScoreProjection = scoreCandidates
+    const scoreCandidates = afterDragonRetention.filter(
+      (_, j) => projectedScores[j] === maxProjected
+    )
+    if (scoreCandidates.length < afterDragonRetention.length) afterScoreProjection = scoreCandidates
   }
 
   // Final tiebreaker: fewest connections — among equally-ranked tiles discard the
