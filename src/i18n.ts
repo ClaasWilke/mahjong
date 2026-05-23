@@ -159,6 +159,8 @@ const STRINGS = {
       "claim any player's discard to complete a quad (four identical tiles). Draw a replacement tile from the wall end.",
     rulesClaimPriority: 'Mahjong > Pung / Kong > Chow.',
     rulesClaimPriorityLabel: 'Priority',
+    rulesClaimOpenLocked:
+      'A claimed set is placed face-up next to your hand (open). Its tiles are locked — they cannot be discarded.',
 
     rulesWinningHeading: 'Winning',
     rulesWinningBody:
@@ -402,6 +404,8 @@ const STRINGS = {
       'Beanspruchen Sie den Abwurf eines beliebigen Spielers, um einen Kong (vier identische Steine) zu vervollständigen. Ziehen Sie einen Ersatzstein vom Mauerende.',
     rulesClaimPriority: 'Mahjong > Pung / Kong > Chow.',
     rulesClaimPriorityLabel: 'Priorität',
+    rulesClaimOpenLocked:
+      'Ein beanspruchter Satz wird offen neben der Hand ausgelegt. Seine Steine sind gesperrt – sie können nicht mehr abgeworfen werden.',
 
     rulesWinningHeading: 'Gewinnen',
     rulesWinningBody:

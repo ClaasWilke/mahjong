@@ -667,6 +667,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
               <li>
                 <strong>{t('rulesClaimPriorityLabel')}</strong>: {t('rulesClaimPriority')}
               </li>
+              <li>{t('rulesClaimOpenLocked')}</li>
             </ul>
           </section>
 
