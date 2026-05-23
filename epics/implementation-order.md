@@ -110,6 +110,15 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 101. NPC discards: prefer tiles of which three copies have already been discarded (the NPC's copy is the last one remaining, making it safe to discard)
 - [x] 102. NPC strategy: pursue All Pungs or Full Flush when within reach
 - [x] 103. NPC discards: retain seat-wind and prevailing-wind tiles longer
+- [ ] 118. NPC intelligence: use shanten number to measure hand progress (foundation for all smart AI improvements)
+- [ ] 119. NPC intelligence: tenpai awareness — protect tenpai state, never discard a winning tile
+- [ ] 120. NPC intelligence: smart Chow claiming — only claim when it lowers the shanten number
+- [ ] 121. NPC intelligence: opponent danger modelling — avoid discarding tiles that complete an opponent's hand (defensive + expert)
+- [ ] 122. NPC intelligence: late-wall mode — switch to safe-tile-only discards when wall is nearly exhausted
+- [ ] 123. NPC intelligence: score-projected discard — prefer discard paths leading to the highest-scoring hand (offensive + expert)
+- [ ] 124. NPC intelligence: Kong hesitation — skip Kong claim on discard when hand is near-tenpai and fully concealed (defensive + expert)
+- [ ] 125. NPC intelligence: honour tile accumulation — hold dragon tiles longer when a pair/triplet bonus is in reach (offensive + expert)
+- [ ] 126. NPC difficulty: add Expert level combining defensive + offensive posture, shifting dynamically based on score standing
 
 ### Epic 10 — Advanced Scoring & Special Hands
 
