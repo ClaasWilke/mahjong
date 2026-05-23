@@ -1,0 +1,3 @@
+- Mention in rules section "Claiming Discards" that a claimed set is open and locked and cannot be discared anymore (also translate accurately into German)
+- In the detailed score, mark with a dot between the points who was dealer in each round. Show a label when mouse-overing the dots or the points, explaining what the dot means (also internationalize)
+  - Add further Mahjong special sets to the scoring - research for relevant sets before - do they have to be consideres in the NPC's intelligence?

@@ -173,6 +173,48 @@ function hasPairInHand(hand: Tile[], index: number): boolean {
   return hand.some((other, i) => i !== index && tilesMatch(tile, other))
 }
 
+// Estimates the maximum scoring potential of a hand if completed optimally.
+// Used as a tiebreaker among shanten-equal discard candidates.
+function pungScoreValue(tile: Tile): number {
+  if (tile.type === 'dragon') return 8 // concealed Dragon Pung
+  if (tile.type !== 'suit') return 4 // concealed Wind Pung
+  return tile.value === 1 || tile.value === 9 ? 4 : 2 // terminal vs simple
+}
+
+function estimateHandScorePotential(hand: Tile[], windContext: WindContext = {}): number {
+  const counts: Record<string, number> = {}
+  for (const tile of hand) counts[tileKey(tile)] = (counts[tileKey(tile)] ?? 0) + 1
+
+  let score = 0
+
+  // Weighted Pung potential: each tile contributes pungValue × min(count, 3) / 3
+  for (const [key, count] of Object.entries(counts)) {
+    const tile = hand.find((t) => tileKey(t) === key)!
+    score += pungScoreValue(tile) * (Math.min(count, 3) / 3)
+  }
+
+  // Wind bonuses for seat/prevailing wind pairs or triplets
+  const { seatWind, prevailingWind } = windContext
+  for (const [key, count] of Object.entries(counts)) {
+    if (count < 2) continue
+    const tile = hand.find((t) => tileKey(t) === key)!
+    if (tile.type === 'wind') {
+      if (seatWind && tile.wind === seatWind) score += 2
+      if (prevailingWind && tile.wind === prevailingWind) score += 2
+    }
+  }
+
+  // Flush bonuses
+  const suitTiles = hand.filter((t) => t.type === 'suit')
+  const honours = hand.filter((t) => t.type !== 'suit')
+  const suits = new Set(suitTiles.map((t) => (t as { suit: string }).suit))
+  if (suits.size === 1 && honours.length === 0)
+    score += 12 // Full Flush
+  else if (suits.size === 1 && honours.length > 0) score += 4 // Half Flush
+
+  return score
+}
+
 export interface WindContext {
   seatWind?: string
   prevailingWind?: string
@@ -263,10 +305,26 @@ export function pickDiscardIndex(
   const simpleCandidates = afterWind.filter((i) => isSimple(hand[i]))
   const afterSimples = simpleCandidates.length > 0 ? simpleCandidates : afterWind
 
+  // Score-projected discard (offensive only — S123): prefer the discard path that leaves
+  // the hand with the highest estimated scoring potential (dragon > terminal > simple Pungs,
+  // flush bonuses). Only narrows the candidate set when it differentiates.
+  let afterScoreProjection = afterSimples
+  if (difficulty === 'offensive' && afterSimples.length > 1) {
+    const projectedScores = afterSimples.map((i) =>
+      estimateHandScorePotential(
+        hand.filter((_, j) => j !== i),
+        windContext
+      )
+    )
+    const maxProjected = Math.max(...projectedScores)
+    const scoreCandidates = afterSimples.filter((_, j) => projectedScores[j] === maxProjected)
+    if (scoreCandidates.length < afterSimples.length) afterScoreProjection = scoreCandidates
+  }
+
   // Final tiebreaker: fewest connections — among equally-ranked tiles discard the
   // most isolated one (preserves prior behaviour when shanten values are tied).
-  const connCounts = afterSimples.map((i) => countConnections(hand, i))
+  const connCounts = afterScoreProjection.map((i) => countConnections(hand, i))
   const minConn = Math.min(...connCounts)
-  const finalCandidates = afterSimples.filter((_, j) => connCounts[j] === minConn)
+  const finalCandidates = afterScoreProjection.filter((_, j) => connCounts[j] === minConn)
   return finalCandidates[Math.floor(Math.random() * finalCandidates.length)]
 }
