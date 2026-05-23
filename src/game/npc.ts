@@ -1,7 +1,16 @@
 import { calculateShanten } from './shanten'
 import type { Tile } from './tile'
 
-export type NpcDifficulty = 'random' | 'defensive' | 'offensive'
+export type NpcDifficulty = 'random' | 'defensive' | 'offensive' | 'expert'
+
+// Expert shifts posture based on score standing: offensive when behind, defensive when ahead.
+function resolvePosture(
+  difficulty: NpcDifficulty,
+  isAhead: boolean
+): 'random' | 'defensive' | 'offensive' {
+  if (difficulty === 'expert') return isAhead ? 'defensive' : 'offensive'
+  return difficulty as 'random' | 'defensive' | 'offensive'
+}
 
 function tilesMatch(a: Tile, b: Tile): boolean {
   if (a.type !== b.type) return false
@@ -34,31 +43,35 @@ function countConnections(hand: Tile[], index: number): number {
   return count
 }
 
-// Returns true if claiming a Pung of `tile` from a discard is worth it.
-// Defensive: skip claiming a Kong on a discard when the hand is near-tenpai (shanten ≤ 1)
-// and fully concealed (no declared sets) — forfeiting the All-Concealed bonus (+10 pts) is
-// worse than the Kong's gain (+4 simples, +8 terminals/honours). All other difficulties claim.
+// Returns true if claiming a Kong on a discard is worth it.
+// Defensive posture: skip when hand is near-tenpai (shanten ≤ 1) and fully concealed —
+// forfeiting the All-Concealed bonus (+10 pts) outweighs the Kong's gain.
+// Expert: resolves to defensive when ahead, offensive when behind.
 export function shouldClaimKongOnDiscard(
   hand: Tile[],
   difficulty: NpcDifficulty = 'offensive',
-  declaredMeldCount: number = 0
+  declaredMeldCount: number = 0,
+  isAhead: boolean = false
 ): boolean {
-  if (difficulty !== 'defensive') return true
+  const posture = resolvePosture(difficulty, isAhead)
+  if (posture !== 'defensive') return true
   if (declaredMeldCount > 0) return true // All-Concealed already lost
   return calculateShanten(hand, 0) > 1
 }
 
-// Defensive: never claim. Random: always claim.
-// Offensive: refuse when hand is in tenpai (shanten=0) to protect the winning wait;
-// otherwise the remaining hand must have at least 4 connected tiles.
+// Defensive posture: never claim. Random: always claim.
+// Offensive posture: refuse when in tenpai; otherwise require ≥ threshold connected tiles.
+// Expert: resolves to defensive when ahead, offensive when behind.
 export function shouldClaimPung(
   hand: Tile[],
   tile: Tile,
   difficulty: NpcDifficulty = 'offensive',
-  declaredMeldCount: number = 0
+  declaredMeldCount: number = 0,
+  isAhead: boolean = false
 ): boolean {
-  if (difficulty === 'defensive') return false
-  if (difficulty === 'random') return true
+  const posture = resolvePosture(difficulty, isAhead)
+  if (posture === 'defensive') return false
+  if (posture === 'random') return true
   if (calculateShanten(hand, declaredMeldCount) === 0) return false
   let removed = 0
   const remaining = hand.filter((t) => {
@@ -101,19 +114,21 @@ function findChowSequences(hand: Tile[], tile: Tile): Tile[][] {
 }
 
 // Returns true if claiming a Chow of `tile` from a discard is worth it.
-// Defensive: never claim. Random: claim whenever a sequence exists.
-// Offensive: tenpai protection applies; otherwise only claim when at least one
-// possible sequence strictly lowers the hand's shanten number.
+// Defensive posture: never claim. Random: claim whenever a sequence exists.
+// Offensive posture: tenpai protection applies; only claim when a sequence lowers shanten.
+// Expert: resolves to defensive when ahead, offensive when behind.
 export function shouldClaimChow(
   hand: Tile[],
   tile: Tile,
   difficulty: NpcDifficulty = 'offensive',
-  declaredMeldCount: number = 0
+  declaredMeldCount: number = 0,
+  isAhead: boolean = false
 ): boolean {
-  if (difficulty === 'defensive') return false
+  const posture = resolvePosture(difficulty, isAhead)
+  if (posture === 'defensive') return false
   const sequences = findChowSequences(hand, tile)
   if (sequences.length === 0) return false
-  if (difficulty === 'random') return true
+  if (posture === 'random') return true
   const currentShanten = calculateShanten(hand, declaredMeldCount)
   if (currentShanten === 0) return false
   for (const seq of sequences) {
@@ -252,14 +267,16 @@ export function pickDiscardIndex(
   windContext: WindContext = {},
   declaredMeldCount: number = 0,
   opponentDeclaredSets: Tile[][][] = [],
-  tilesRemaining: number = 136
+  tilesRemaining: number = 136,
+  isAhead: boolean = false
 ): number {
-  if (difficulty === 'random') {
+  const posture = resolvePosture(difficulty, isAhead)
+  if (posture === 'random') {
     return Math.floor(Math.random() * hand.length)
   }
 
   // Late-wall mode: override shanten logic and only consider safe tiles
-  const lateWallThreshold = difficulty === 'defensive' ? 20 : 10
+  const lateWallThreshold = posture === 'defensive' ? 20 : 10
   const inLateWall = tilesRemaining <= lateWallThreshold
   const safeIndices = hand.map((_, i) => i).filter((i) => isSafe(hand[i], knownDiscards))
 
@@ -283,9 +300,9 @@ export function pickDiscardIndex(
   }
   const afterSafety = candidates
 
-  // Opponent danger (defensive only): avoid suits where any opponent has ≥2 declared melds
+  // Opponent danger (defensive posture only): avoid suits where any opponent has ≥2 declared melds
   const safeDangerCandidates =
-    difficulty === 'defensive'
+    posture === 'defensive'
       ? afterSafety.filter((i) => !isOpponentDangerous(hand[i], opponentDeclaredSets))
       : []
   const afterDanger = safeDangerCandidates.length > 0 ? safeDangerCandidates : afterSafety
@@ -318,18 +335,16 @@ export function pickDiscardIndex(
   const simpleCandidates = afterWind.filter((i) => isSimple(hand[i]))
   const afterSimples = simpleCandidates.length > 0 ? simpleCandidates : afterWind
 
-  // Dragon retention (offensive only — S125): among non-simple candidates, avoid discarding
-  // a dragon tile when non-dragon alternatives exist. A Dragon Pair/Pung scores more than
-  // any terminal or wind Pung, making isolated dragons worth keeping over other non-simples.
+  // Dragon retention (offensive posture only — S125): among non-simple candidates, avoid
+  // discarding a dragon tile when non-dragon alternatives exist.
   const nonDragonCandidates =
-    difficulty === 'offensive' ? afterSimples.filter((i) => hand[i].type !== 'dragon') : []
+    posture === 'offensive' ? afterSimples.filter((i) => hand[i].type !== 'dragon') : []
   const afterDragonRetention = nonDragonCandidates.length > 0 ? nonDragonCandidates : afterSimples
 
-  // Score-projected discard (offensive only — S123): prefer the discard path that leaves
-  // the hand with the highest estimated scoring potential (dragon > terminal > simple Pungs,
-  // flush bonuses). Only narrows the candidate set when it differentiates.
+  // Score-projected discard (offensive posture only — S123): prefer the discard path that
+  // leaves the hand with the highest estimated scoring potential.
   let afterScoreProjection = afterDragonRetention
-  if (difficulty === 'offensive' && afterDragonRetention.length > 1) {
+  if (posture === 'offensive' && afterDragonRetention.length > 1) {
     const projectedScores = afterDragonRetention.map((i) =>
       estimateHandScorePotential(
         hand.filter((_, j) => j !== i),

@@ -11,6 +11,7 @@ interface NpcClaimWorld {
   claimDecision: boolean
   npcDifficulty?: NpcDifficulty
   npcDeclaredMeldCount?: number
+  isAhead?: boolean
 }
 
 function parseTile(name: string): Tile {
@@ -47,7 +48,8 @@ When('the NPC evaluates whether to claim the Pung', function (this: NpcClaimWorl
     this.npcHand,
     this.discardTile,
     this.npcDifficulty ?? 'offensive',
-    this.npcDeclaredMeldCount ?? 0
+    this.npcDeclaredMeldCount ?? 0,
+    this.isAhead ?? false
   )
 })
 

@@ -118,7 +118,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 123. NPC intelligence: score-projected discard — prefer discard paths leading to the highest-scoring hand (offensive + expert)
 - [x] 124. NPC intelligence: Kong hesitation — skip Kong claim on discard when hand is near-tenpai and fully concealed (defensive + expert)
 - [x] 125. NPC intelligence: honour tile accumulation — hold dragon tiles longer when a pair/triplet bonus is in reach (offensive + expert)
-- [ ] 126. NPC difficulty: add Expert level combining defensive + offensive posture, shifting dynamically based on score standing
+- [x] 126. NPC difficulty: add Expert level combining defensive + offensive posture, shifting dynamically based on score standing
 
 ### Epic 10 — Advanced Scoring & Special Hands
 

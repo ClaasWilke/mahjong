@@ -9,6 +9,7 @@ interface NpcKongHesitationWorld {
   npcDifficulty?: NpcDifficulty
   npcDeclaredMeldCount?: number
   kongClaimDecision: boolean
+  isAhead?: boolean
 }
 
 function parseTile(name: string): Tile {
@@ -39,7 +40,8 @@ When('the NPC evaluates whether to claim the Kong', function (this: NpcKongHesit
   this.kongClaimDecision = shouldClaimKongOnDiscard(
     this.npcHand,
     this.npcDifficulty ?? 'offensive',
-    this.npcDeclaredMeldCount ?? 0
+    this.npcDeclaredMeldCount ?? 0,
+    this.isAhead ?? false
   )
 })
 

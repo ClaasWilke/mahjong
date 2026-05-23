@@ -13,6 +13,7 @@ interface NpcDiscardWorld {
   prevailingWind?: string
   opponentDeclaredSets?: Tile[][][]
   tilesRemaining?: number
+  isAhead?: boolean
 }
 
 function parseTile(name: string): Tile {
@@ -84,7 +85,8 @@ When('the NPC picks a tile to discard', function (this: NpcDiscardWorld) {
     },
     0,
     this.opponentDeclaredSets ?? [],
-    this.tilesRemaining ?? 136
+    this.tilesRemaining ?? 136,
+    this.isAhead ?? false
   )
   this.discardedTile = this.npcHand[idx]
 })

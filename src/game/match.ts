@@ -50,6 +50,7 @@ export interface Match {
   difficulty: NpcDifficulty
   dealerIndex: number
   prevailingWind: 'east' | 'south' | 'west' | 'north'
+  sessionScores: [number, number, number, number]
 }
 
 function declaredKongCount(sets: DeclaredSet[]): number {
@@ -534,11 +535,24 @@ export function startMatch(
     difficulty: 'offensive',
     dealerIndex,
     prevailingWind,
+    sessionScores: [0, 0, 0, 0],
   }
 }
 
 export function setDifficulty(match: Match, difficulty: NpcDifficulty): Match {
   return { ...match, difficulty }
+}
+
+export function setSessionScores(match: Match, scores: [number, number, number, number]): Match {
+  return { ...match, sessionScores: scores }
+}
+
+// Expert NPC is "ahead" when their session score exceeds the average of all other players.
+function npcIsAhead(match: Match, playerIndex: number): boolean {
+  const s = match.sessionScores
+  const others = s.filter((_, i) => i !== playerIndex)
+  const avg = others.reduce((a, b) => a + b, 0) / others.length
+  return s[playerIndex] > avg
 }
 
 export function npcTurn(match: Match, playerIndex: number): Match {
@@ -553,7 +567,8 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       npcWindContext(match, playerIndex),
       nDeclared,
       opponentDeclaredSetsFor(match, playerIndex),
-      remainingWallTiles(match.wall).length
+      remainingWallTiles(match.wall).length,
+      npcIsAhead(match, playerIndex)
     )
     const discardedTile = hand[discardIdx]
     const finalHand = hand.filter((_, i) => i !== discardIdx)
@@ -671,7 +686,8 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       npcWindContext(match, playerIndex),
       newDeclaredSets[playerIndex].length,
       opponentDeclaredSetsFor(match, playerIndex),
-      remainingWallTiles(match.wall).length
+      remainingWallTiles(match.wall).length,
+      npcIsAhead(match, playerIndex)
     )
     const kongDiscardedTile = handWithReplacement[kongDiscardIdx]
     const kongFinalHand = handWithReplacement.filter((_, i) => i !== kongDiscardIdx)
@@ -764,7 +780,8 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       npcWindContext(match, playerIndex),
       promDeclaredSets[playerIndex].length,
       opponentDeclaredSetsFor(match, playerIndex),
-      remainingWallTiles(match.wall).length
+      remainingWallTiles(match.wall).length,
+      npcIsAhead(match, playerIndex)
     )
     const promDiscardedTile = handWithPromReplacement[promDiscardIdx]
     const promFinalHand = handWithPromReplacement.filter((_, i) => i !== promDiscardIdx)
@@ -807,7 +824,8 @@ export function npcTurn(match: Match, playerIndex: number): Match {
     npcWindContext(match, playerIndex),
     match.declaredSets[playerIndex].length,
     opponentDeclaredSetsFor(match, playerIndex),
-    remainingWallTiles(match.wall).length
+    remainingWallTiles(match.wall).length,
+    npcIsAhead(match, playerIndex)
   )
   const discardedTile = hand[discardIdx]
   const finalHand = hand.filter((_, i) => i !== discardIdx)
@@ -910,7 +928,13 @@ export function npcCanClaimPung(match: Match, playerIndex: number): boolean {
   const tile = pile[pile.length - 1]
   const hand = match.hands[playerIndex]
   if (hand.filter((t) => tilesMatch(t, tile)).length < 2) return false
-  return shouldClaimPung(hand, tile, match.difficulty, match.declaredSets[playerIndex].length)
+  return shouldClaimPung(
+    hand,
+    tile,
+    match.difficulty,
+    match.declaredSets[playerIndex].length,
+    npcIsAhead(match, playerIndex)
+  )
 }
 
 export function npcClaimPung(match: Match, playerIndex: number): Match {
@@ -934,7 +958,8 @@ export function npcClaimPung(match: Match, playerIndex: number): Match {
     npcWindContext(match, playerIndex),
     match.declaredSets[playerIndex].length + 1,
     opponentDeclaredSetsFor(match, playerIndex),
-    remainingWallTiles(match.wall).length
+    remainingWallTiles(match.wall).length,
+    npcIsAhead(match, playerIndex)
   )
   const discardedTile = handAfterClaim[discardIdx]
   const finalHand = handAfterClaim.filter((_, i) => i !== discardIdx)
@@ -977,7 +1002,13 @@ export function npcCanClaimChow(match: Match, playerIndex: number): boolean {
   if (pile.length === 0) return false
   const tile = pile[pile.length - 1]
   const hand = match.hands[playerIndex]
-  return shouldClaimChow(hand, tile, match.difficulty, match.declaredSets[playerIndex].length)
+  return shouldClaimChow(
+    hand,
+    tile,
+    match.difficulty,
+    match.declaredSets[playerIndex].length,
+    npcIsAhead(match, playerIndex)
+  )
 }
 
 export function npcClaimChow(match: Match, playerIndex: number): Match {
@@ -1048,7 +1079,8 @@ export function npcClaimChow(match: Match, playerIndex: number): Match {
     npcWindContext(match, playerIndex),
     newDeclaredSets[playerIndex].length,
     opponentDeclaredSetsFor(match, playerIndex),
-    remainingWallTiles(match.wall).length
+    remainingWallTiles(match.wall).length,
+    npcIsAhead(match, playerIndex)
   )
   const discardedTile = handAfterClaim[discardIdx]
   const finalHand = handAfterClaim.filter((_, i) => i !== discardIdx)
@@ -1090,7 +1122,8 @@ export function npcCanClaimKong(match: Match, playerIndex: number): boolean {
   return shouldClaimKongOnDiscard(
     match.hands[playerIndex],
     match.difficulty,
-    match.declaredSets[playerIndex].length
+    match.declaredSets[playerIndex].length,
+    npcIsAhead(match, playerIndex)
   )
 }
 
@@ -1163,7 +1196,8 @@ export function npcClaimKong(match: Match, playerIndex: number): Match {
     npcWindContext(match, playerIndex),
     newDeclaredSets[playerIndex].length,
     opponentDeclaredSetsFor(match, playerIndex),
-    remainingWallTiles(match.wall).length
+    remainingWallTiles(match.wall).length,
+    npcIsAhead(match, playerIndex)
   )
   const discardedTile = handWithReplacement[discardIdx]
   const finalHand = handWithReplacement.filter((_, i) => i !== discardIdx)

@@ -32,6 +32,7 @@ import {
   npcCanClaimChow,
   npcClaimChow,
   setDifficulty,
+  setSessionScores as updateMatchSessionScores,
 } from '../game/match'
 import type { NpcDifficulty } from '../game/npc'
 import type { WallState, WallStateStack, Match, LastAction, DeclaredSet } from '../game/match'
@@ -2227,10 +2228,11 @@ export function GameBoard() {
   }
 
   function startNewGame(nextDealerIndex: number, nextWindRound: number, nextGameInRound = 1) {
-    const newMatch = startMatch(
+    const baseMatch = startMatch(
       nextDealerIndex,
       WIND_NAMES[nextWindRound].toLowerCase() as 'east' | 'south' | 'west' | 'north'
     )
+    const newMatch = updateMatchSessionScores(baseMatch, sessionScores)
     const tiles = [...newMatch.hands[0]]
     for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
@@ -2604,6 +2606,20 @@ export function GameBoard() {
                 >
                   {t('diffOffensive')}
                   {match.difficulty === 'offensive' ? ' ✓' : ''}
+                </button>
+              </li>
+              <li>
+                <button
+                  data-testid="difficulty-option-expert"
+                  data-selected={match.difficulty === 'expert' ? 'true' : 'false'}
+                  className="menu-item"
+                  onClick={() => {
+                    setMatch(setDifficulty(match, 'expert'))
+                    setSettingsMenuOpen(false)
+                  }}
+                >
+                  {t('diffExpert')}
+                  {match.difficulty === 'expert' ? ' ✓' : ''}
                 </button>
               </li>
               <li role="separator" className="settings-separator" />

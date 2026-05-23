@@ -18,6 +18,7 @@ const STRINGS = {
     diffRandom: 'Random',
     diffDefensive: 'Defensive',
     diffOffensive: 'Offensive',
+    diffExpert: 'Expert',
 
     // ── Round / deal position ─────────────────────────────────────────────────
     roundEast: 'East Round',
@@ -128,8 +129,7 @@ const STRINGS = {
     aboutTitle: 'About Mahjong',
     aboutVersion: 'Version',
     aboutAuthor: 'Author',
-    aboutFeedback:
-      'If you have any feedback or suggestions, let me know via mahjong@claaswilke.de',
+    aboutFeedback: 'If you have any feedback or suggestions, let me know via mahjong@claaswilke.de',
 
     // ── Rules page ────────────────────────────────────────────────────────────
     rulesTitle: 'Mahjong Rules',
@@ -259,6 +259,7 @@ const STRINGS = {
     diffRandom: 'Zufällig',
     diffDefensive: 'Defensiv',
     diffOffensive: 'Offensiv',
+    diffExpert: 'Experte',
 
     // ── Round / deal position ─────────────────────────────────────────────────
     roundEast: 'Ostrunde',
