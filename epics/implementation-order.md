@@ -114,7 +114,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 119. NPC intelligence: tenpai awareness — protect tenpai state, never discard a winning tile
 - [x] 120. NPC intelligence: smart Chow claiming — only claim when it lowers the shanten number
 - [x] 121. NPC intelligence: opponent danger modelling — avoid discarding tiles that complete an opponent's hand (defensive + expert)
-- [ ] 122. NPC intelligence: late-wall mode — switch to safe-tile-only discards when wall is nearly exhausted
+- [x] 122. NPC intelligence: late-wall mode — switch to safe-tile-only discards when wall is nearly exhausted
 - [ ] 123. NPC intelligence: score-projected discard — prefer discard paths leading to the highest-scoring hand (offensive + expert)
 - [ ] 124. NPC intelligence: Kong hesitation — skip Kong claim on discard when hand is near-tenpai and fully concealed (defensive + expert)
 - [ ] 125. NPC intelligence: honour tile accumulation — hold dragon tiles longer when a pair/triplet bonus is in reach (offensive + expert)

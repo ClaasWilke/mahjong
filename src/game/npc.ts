@@ -179,7 +179,9 @@ export interface WindContext {
 }
 
 // Returns the index of the tile the NPC should discard.
-// Offensive/Defensive: tile whose removal minimises the remaining hand's shanten number;
+// Late-wall mode (defensive ≤20 tiles, offensive ≤10 tiles): discard safe tiles only;
+// fall back to normal logic if no safe tile is available.
+// Normal mode — tile whose removal minimises the remaining hand's shanten number;
 // among ties:
 //   1. safe tiles (3 copies already discarded — dead, no Pung/pair possible) first
 //   2. opponent-dangerous tiles avoided (defensive only: suits where any opponent has ≥2 declared melds)
@@ -194,24 +196,37 @@ export function pickDiscardIndex(
   knownDiscards: Tile[] = [],
   windContext: WindContext = {},
   declaredMeldCount: number = 0,
-  opponentDeclaredSets: Tile[][][] = []
+  opponentDeclaredSets: Tile[][][] = [],
+  tilesRemaining: number = 136
 ): number {
   if (difficulty === 'random') {
     return Math.floor(Math.random() * hand.length)
   }
-  const shantenValues = hand.map((_, i) =>
-    calculateShanten(
-      hand.filter((__, j) => j !== i),
-      declaredMeldCount
+
+  // Late-wall mode: override shanten logic and only consider safe tiles
+  const lateWallThreshold = difficulty === 'defensive' ? 20 : 10
+  const inLateWall = tilesRemaining <= lateWallThreshold
+  const safeIndices = hand.map((_, i) => i).filter((i) => isSafe(hand[i], knownDiscards))
+
+  let candidates: number[]
+  if (inLateWall && safeIndices.length > 0) {
+    candidates = safeIndices
+  } else {
+    const shantenValues = hand.map((_, i) =>
+      calculateShanten(
+        hand.filter((__, j) => j !== i),
+        declaredMeldCount
+      )
     )
-  )
-  const minShanten = Math.min(...shantenValues)
-  const candidates = shantenValues.reduce<number[]>((acc, s, i) => {
-    if (s === minShanten) acc.push(i)
-    return acc
-  }, [])
-  const safeCandidates = candidates.filter((i) => isSafe(hand[i], knownDiscards))
-  const afterSafety = safeCandidates.length > 0 ? safeCandidates : candidates
+    const minShanten = Math.min(...shantenValues)
+    candidates = shantenValues.reduce<number[]>((acc, s, i) => {
+      if (s === minShanten) acc.push(i)
+      return acc
+    }, [])
+    const safeCandidates = candidates.filter((i) => isSafe(hand[i], knownDiscards))
+    if (safeCandidates.length > 0) candidates = safeCandidates
+  }
+  const afterSafety = candidates
 
   // Opponent danger (defensive only): avoid suits where any opponent has ≥2 declared melds
   const safeDangerCandidates =
