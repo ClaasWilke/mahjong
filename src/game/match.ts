@@ -895,7 +895,7 @@ export function npcCanClaimPung(match: Match, playerIndex: number): boolean {
   const tile = pile[pile.length - 1]
   const hand = match.hands[playerIndex]
   if (hand.filter((t) => tilesMatch(t, tile)).length < 2) return false
-  return shouldClaimPung(hand, tile, match.difficulty)
+  return shouldClaimPung(hand, tile, match.difficulty, match.declaredSets[playerIndex].length)
 }
 
 export function npcClaimPung(match: Match, playerIndex: number): Match {

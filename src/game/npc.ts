@@ -36,15 +36,17 @@ function countConnections(hand: Tile[], index: number): number {
 
 // Returns true if claiming a Pung of `tile` from a discard is worth it.
 // Defensive: never claim. Random: always claim.
-// Offensive: after removing the 2 matching tiles, the remaining hand must have
-// at least 4 connected tiles (≥2 pairs or partial sequences still in hand).
+// Offensive: refuse when hand is in tenpai (shanten=0) to protect the winning wait;
+// otherwise the remaining hand must have at least 4 connected tiles.
 export function shouldClaimPung(
   hand: Tile[],
   tile: Tile,
-  difficulty: NpcDifficulty = 'offensive'
+  difficulty: NpcDifficulty = 'offensive',
+  declaredMeldCount: number = 0
 ): boolean {
   if (difficulty === 'defensive') return false
   if (difficulty === 'random') return true
+  if (calculateShanten(hand, declaredMeldCount) === 0) return false
   let removed = 0
   const remaining = hand.filter((t) => {
     if (removed < 2 && tilesMatch(t, tile)) {

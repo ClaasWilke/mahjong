@@ -6,7 +6,8 @@ Feature: NPC Difficulty Levels
 
   Scenario: Offensive NPC claims a Pung when the hand is well-connected
     Given the NPC difficulty is "offensive"
-    And an NPC hand of "bamboo-1, bamboo-2, bamboo-3, bamboo-4, bamboo-5, bamboo-6, bamboo-7, bamboo-8, bamboo-9, circles-1, circles-2, circles-3"
+    And an NPC hand of "bamboo-1, bamboo-2, bamboo-3, bamboo-4, bamboo-5, bamboo-6, bamboo-7, bamboo-8, bamboo-9, circles-1, circles-1, circles-2, South Wind"
+    And the NPC has 0 declared melds
     And the NPC is considering claiming "circles-1"
     When the NPC evaluates whether to claim the Pung
     Then the NPC should claim the Pung

@@ -10,6 +10,7 @@ interface NpcClaimWorld {
   discardTile: Tile
   claimDecision: boolean
   npcDifficulty?: NpcDifficulty
+  npcDeclaredMeldCount?: number
 }
 
 function parseTile(name: string): Tile {
@@ -33,6 +34,10 @@ function parseTile(name: string): Tile {
   throw new Error(`Cannot parse tile: "${name}"`)
 }
 
+Given('the NPC has {int} declared meld(s)', function (this: NpcClaimWorld, count: number) {
+  this.npcDeclaredMeldCount = count
+})
+
 Given('the NPC is considering claiming {string}', function (this: NpcClaimWorld, name: string) {
   this.discardTile = parseTile(name)
 })
@@ -41,7 +46,8 @@ When('the NPC evaluates whether to claim the Pung', function (this: NpcClaimWorl
   this.claimDecision = shouldClaimPung(
     this.npcHand,
     this.discardTile,
-    this.npcDifficulty ?? 'offensive'
+    this.npcDifficulty ?? 'offensive',
+    this.npcDeclaredMeldCount ?? 0
   )
 })
 
