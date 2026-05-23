@@ -61,6 +61,60 @@ export function shouldClaimPung(
   return connectedCount >= threshold
 }
 
+// Returns all sequences the NPC can form using the discarded tile and tiles in hand.
+function findChowSequences(hand: Tile[], tile: Tile): Tile[][] {
+  if (tile.type !== 'suit') return []
+  const { suit, value } = tile as { type: 'suit'; suit: string; value: number }
+  const has = (v: number) =>
+    hand.some(
+      (t) =>
+        t.type === 'suit' &&
+        (t as { suit: string; value: number }).suit === suit &&
+        (t as { suit: string; value: number }).value === v
+    )
+  const seq = (a: number, b: number, c: number): Tile[] => [
+    { type: 'suit', suit, value: a } as Tile,
+    { type: 'suit', suit, value: b } as Tile,
+    { type: 'suit', suit, value: c } as Tile,
+  ]
+  const sequences: Tile[][] = []
+  if (value >= 3 && has(value - 2) && has(value - 1))
+    sequences.push(seq(value - 2, value - 1, value))
+  if (value >= 2 && value <= 8 && has(value - 1) && has(value + 1))
+    sequences.push(seq(value - 1, value, value + 1))
+  if (value <= 7 && has(value + 1) && has(value + 2))
+    sequences.push(seq(value, value + 1, value + 2))
+  return sequences
+}
+
+// Returns true if claiming a Chow of `tile` from a discard is worth it.
+// Defensive: never claim. Random: claim whenever a sequence exists.
+// Offensive: tenpai protection applies; otherwise only claim when at least one
+// possible sequence strictly lowers the hand's shanten number.
+export function shouldClaimChow(
+  hand: Tile[],
+  tile: Tile,
+  difficulty: NpcDifficulty = 'offensive',
+  declaredMeldCount: number = 0
+): boolean {
+  if (difficulty === 'defensive') return false
+  const sequences = findChowSequences(hand, tile)
+  if (sequences.length === 0) return false
+  if (difficulty === 'random') return true
+  const currentShanten = calculateShanten(hand, declaredMeldCount)
+  if (currentShanten === 0) return false
+  for (const seq of sequences) {
+    const toRemove = seq.filter((t) => !tilesMatch(t, tile))
+    let remaining = [...hand]
+    for (const t of toRemove) {
+      const idx = remaining.findIndex((r) => tilesMatch(r, t))
+      if (idx !== -1) remaining.splice(idx, 1)
+    }
+    if (calculateShanten(remaining, declaredMeldCount + 1) < currentShanten) return true
+  }
+  return false
+}
+
 function tileKey(tile: Tile): string {
   if (tile.type === 'suit') return `${tile.suit}-${tile.value}`
   if (tile.type === 'wind') return `wind-${tile.wind}`

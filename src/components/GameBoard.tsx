@@ -29,6 +29,8 @@ import {
   npcClaimPung,
   npcCanClaimKong,
   npcClaimKong,
+  npcCanClaimChow,
+  npcClaimChow,
   setDifficulty,
 } from '../game/match'
 import type { NpcDifficulty } from '../game/npc'
@@ -2368,6 +2370,31 @@ export function GameBoard() {
             nextQueue = remaining
           }
           break
+        }
+      }
+    }
+
+    // Chow has lowest priority and can only be claimed by NPC1 (the human's left-hand neighbor).
+    if (nextQueue !== null) {
+      if (npcCanClaimChow(post, 1)) {
+        setActionLog((prev) => [
+          ...prev,
+          formatAction({ kind: 'chow', playerIndex: 1 }, playerNames, t),
+        ])
+        post = npcClaimChow(post, 1)
+        skipNpcDrawBeforeDiscard.current = true
+        const remaining = ([2, 3] as const).filter(() => true)
+        if (post.status !== 'playing') {
+          nextQueue = null
+        } else if (
+          post.pendingClaim &&
+          (canClaimKong(post) || canClaimPung(post) || canClaimChow(post) || canClaimMahjong(post))
+        ) {
+          post = { ...post, pendingClaim: { ...post.pendingClaim, remainingNpcTurns: remaining } }
+          nextQueue = null
+        } else {
+          if (post.pendingClaim) post = skipClaim(post)
+          nextQueue = remaining
         }
       }
     }

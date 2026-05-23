@@ -4,8 +4,9 @@ import { createWall, dealingPosition, rollDice } from './wall'
 import type { Wall, DealingPosition } from './wall'
 import { sortHand } from './hand'
 import { canWinWithHand } from './winning-hand'
-import { pickDiscardIndex, shouldClaimPung } from './npc'
+import { pickDiscardIndex, shouldClaimPung, shouldClaimChow } from './npc'
 import type { NpcDifficulty, WindContext } from './npc'
+import { calculateShanten } from './shanten'
 
 export interface WallStateStack {
   top: Tile | null
@@ -936,6 +937,110 @@ export function npcClaimPung(match: Match, playerIndex: number): Match {
     DeclaredSet[],
   ]
   newDeclaredSets[playerIndex] = [...match.declaredSets[playerIndex], { tiles: [tile, tile, tile] }]
+
+  return {
+    ...match,
+    hands: newHands,
+    discardPiles: newDiscardPiles,
+    declaredSets: newDeclaredSets,
+    pendingClaim: {
+      npcPlayerIndex: playerIndex,
+      tile: discardedTile,
+      remainingNpcTurns: [1, 2, 3].filter((n) => n > playerIndex),
+    },
+    lastDiscardPlayerIndex: playerIndex,
+    lastAction: { kind: 'discard', playerIndex, tile: discardedTile },
+  }
+}
+
+// Chow can only be claimed from the left-hand neighbor (the player who discards just before this player).
+export function npcCanClaimChow(match: Match, playerIndex: number): boolean {
+  const leftNeighbor = (playerIndex + 3) % 4
+  if (match.lastDiscardPlayerIndex !== leftNeighbor) return false
+  const pile = match.discardPiles[leftNeighbor]
+  if (pile.length === 0) return false
+  const tile = pile[pile.length - 1]
+  const hand = match.hands[playerIndex]
+  return shouldClaimChow(hand, tile, match.difficulty, match.declaredSets[playerIndex].length)
+}
+
+export function npcClaimChow(match: Match, playerIndex: number): Match {
+  const discardingPlayer = match.lastDiscardPlayerIndex!
+  const pile = match.discardPiles[discardingPlayer]
+  const tile = pile[pile.length - 1]
+  const hand = match.hands[playerIndex]
+  const declaredMeldCount = match.declaredSets[playerIndex].length
+
+  if (tile.type !== 'suit') return match
+  const { suit, value } = tile as { type: 'suit'; suit: string; value: number }
+  const has = (v: number) =>
+    hand.some(
+      (t) =>
+        t.type === 'suit' &&
+        (t as { suit: string; value: number }).suit === suit &&
+        (t as { suit: string; value: number }).value === v
+    )
+  const seqOf = (a: number, b: number, c: number): Tile[] => [
+    { type: 'suit', suit, value: a } as Tile,
+    { type: 'suit', suit, value: b } as Tile,
+    { type: 'suit', suit, value: c } as Tile,
+  ]
+  const sequences: Tile[][] = []
+  if (value >= 3 && has(value - 2) && has(value - 1))
+    sequences.push(seqOf(value - 2, value - 1, value))
+  if (value >= 2 && value <= 8 && has(value - 1) && has(value + 1))
+    sequences.push(seqOf(value - 1, value, value + 1))
+  if (value <= 7 && has(value + 1) && has(value + 2))
+    sequences.push(seqOf(value, value + 1, value + 2))
+  if (sequences.length === 0) return match
+
+  let bestSeq = sequences[0]
+  let bestShanten = Infinity
+  for (const seq of sequences) {
+    const toRemove = seq.filter((t) => !tilesMatch(t, tile))
+    let remaining = [...hand]
+    for (const t of toRemove) {
+      const idx = remaining.findIndex((r) => tilesMatch(r, t))
+      if (idx !== -1) remaining.splice(idx, 1)
+    }
+    const sh = calculateShanten(remaining, declaredMeldCount + 1)
+    if (sh < bestShanten) {
+      bestShanten = sh
+      bestSeq = seq
+    }
+  }
+
+  const toRemove = bestSeq.filter((t) => !tilesMatch(t, tile))
+  const handAfterClaim = [...hand]
+  for (const t of toRemove) {
+    const idx = handAfterClaim.findIndex((h) => tilesMatch(h, t))
+    if (idx !== -1) handAfterClaim.splice(idx, 1)
+  }
+
+  const newDeclaredSets = [...match.declaredSets] as [
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+    DeclaredSet[],
+  ]
+  newDeclaredSets[playerIndex] = [...match.declaredSets[playerIndex], { tiles: bestSeq }]
+
+  const discardIdx = pickDiscardIndex(
+    handAfterClaim,
+    match.difficulty,
+    match.discardPiles.flat(),
+    npcWindContext(match, playerIndex),
+    newDeclaredSets[playerIndex].length
+  )
+  const discardedTile = handAfterClaim[discardIdx]
+  const finalHand = handAfterClaim.filter((_, i) => i !== discardIdx)
+
+  const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+  newHands[playerIndex] = finalHand
+
+  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[discardingPlayer] = pile.slice(0, -1)
+  newDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], discardedTile]
 
   return {
     ...match,
