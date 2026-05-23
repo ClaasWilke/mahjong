@@ -35,6 +35,19 @@ function countConnections(hand: Tile[], index: number): number {
 }
 
 // Returns true if claiming a Pung of `tile` from a discard is worth it.
+// Defensive: skip claiming a Kong on a discard when the hand is near-tenpai (shanten ≤ 1)
+// and fully concealed (no declared sets) — forfeiting the All-Concealed bonus (+10 pts) is
+// worse than the Kong's gain (+4 simples, +8 terminals/honours). All other difficulties claim.
+export function shouldClaimKongOnDiscard(
+  hand: Tile[],
+  difficulty: NpcDifficulty = 'offensive',
+  declaredMeldCount: number = 0
+): boolean {
+  if (difficulty !== 'defensive') return true
+  if (declaredMeldCount > 0) return true // All-Concealed already lost
+  return calculateShanten(hand, 0) > 1
+}
+
 // Defensive: never claim. Random: always claim.
 // Offensive: refuse when hand is in tenpai (shanten=0) to protect the winning wait;
 // otherwise the remaining hand must have at least 4 connected tiles.

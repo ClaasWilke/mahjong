@@ -4,7 +4,7 @@ import { createWall, dealingPosition, rollDice } from './wall'
 import type { Wall, DealingPosition } from './wall'
 import { sortHand } from './hand'
 import { canWinWithHand } from './winning-hand'
-import { pickDiscardIndex, shouldClaimPung, shouldClaimChow } from './npc'
+import { pickDiscardIndex, shouldClaimPung, shouldClaimChow, shouldClaimKongOnDiscard } from './npc'
 import type { NpcDifficulty, WindContext } from './npc'
 import { calculateShanten } from './shanten'
 
@@ -1081,10 +1081,16 @@ export function npcCanClaimKong(match: Match, playerIndex: number): boolean {
   const pile = match.discardPiles[match.lastDiscardPlayerIndex]
   if (pile.length === 0) return false
   const tile = pile[pile.length - 1]
-  if (match.hands[playerIndex].filter((t) => tilesMatch(t, tile)).length >= 3) return true
+  const hasThreeInHand = match.hands[playerIndex].filter((t) => tilesMatch(t, tile)).length >= 3
   // Melded Kong: NPC has a declared Pung of the discarded tile
-  return match.declaredSets[playerIndex].some(
+  const hasDeclaredPung = match.declaredSets[playerIndex].some(
     (set) => set.tiles.length === 3 && !set.concealed && set.tiles.every((t) => tilesMatch(t, tile))
+  )
+  if (!hasThreeInHand && !hasDeclaredPung) return false
+  return shouldClaimKongOnDiscard(
+    match.hands[playerIndex],
+    match.difficulty,
+    match.declaredSets[playerIndex].length
   )
 }
 
