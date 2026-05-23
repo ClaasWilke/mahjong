@@ -11,6 +11,7 @@ interface NpcDiscardWorld {
   knownDiscards?: Tile[]
   seatWind?: string
   prevailingWind?: string
+  opponentDeclaredSets?: Tile[][][]
 }
 
 function parseTile(name: string): Tile {
@@ -55,6 +56,15 @@ Given('the prevailing wind is {string}', function (this: NpcDiscardWorld, wind: 
   this.prevailingWind = wind.toLowerCase()
 })
 
+// Parses "tile1, tile2, tile3 | tile4, tile5, tile6" into one opponent's declared sets.
+// Each "|"-separated group is one declared meld. Multiple Given steps accumulate opponents.
+Given('an opponent has declared: {string}', function (this: NpcDiscardWorld, setsString: string) {
+  const sets = setsString
+    .split('|')
+    .map((group) => group.split(',').map((s) => parseTile(s.trim())))
+  this.opponentDeclaredSets = [...(this.opponentDeclaredSets ?? []), sets]
+})
+
 When('the NPC picks a tile to discard', function (this: NpcDiscardWorld) {
   const idx = pickDiscardIndex(
     this.npcHand,
@@ -63,7 +73,9 @@ When('the NPC picks a tile to discard', function (this: NpcDiscardWorld) {
     {
       seatWind: this.seatWind,
       prevailingWind: this.prevailingWind,
-    }
+    },
+    0,
+    this.opponentDeclaredSets ?? []
   )
   this.discardedTile = this.npcHand[idx]
 })

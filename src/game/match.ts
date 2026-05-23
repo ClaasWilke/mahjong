@@ -477,6 +477,12 @@ function npcWindContext(match: Match, playerIndex: number): WindContext {
   return { seatWind, prevailingWind: match.prevailingWind }
 }
 
+function opponentDeclaredSetsFor(match: Match, playerIndex: number): Tile[][][] {
+  return match.declaredSets
+    .filter((_, i) => i !== playerIndex)
+    .map((sets) => sets.map((s) => s.tiles))
+}
+
 export function startMatch(
   dealerIndex = 0,
   prevailingWind: 'east' | 'south' | 'west' | 'north' = 'east'
@@ -545,7 +551,8 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       match.difficulty,
       match.discardPiles.flat(),
       npcWindContext(match, playerIndex),
-      nDeclared
+      nDeclared,
+      opponentDeclaredSetsFor(match, playerIndex)
     )
     const discardedTile = hand[discardIdx]
     const finalHand = hand.filter((_, i) => i !== discardIdx)
@@ -661,7 +668,8 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       match.difficulty,
       match.discardPiles.flat(),
       npcWindContext(match, playerIndex),
-      newDeclaredSets[playerIndex].length
+      newDeclaredSets[playerIndex].length,
+      opponentDeclaredSetsFor(match, playerIndex)
     )
     const kongDiscardedTile = handWithReplacement[kongDiscardIdx]
     const kongFinalHand = handWithReplacement.filter((_, i) => i !== kongDiscardIdx)
@@ -752,7 +760,8 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       match.difficulty,
       match.discardPiles.flat(),
       npcWindContext(match, playerIndex),
-      promDeclaredSets[playerIndex].length
+      promDeclaredSets[playerIndex].length,
+      opponentDeclaredSetsFor(match, playerIndex)
     )
     const promDiscardedTile = handWithPromReplacement[promDiscardIdx]
     const promFinalHand = handWithPromReplacement.filter((_, i) => i !== promDiscardIdx)
@@ -793,7 +802,8 @@ export function npcTurn(match: Match, playerIndex: number): Match {
     match.difficulty,
     match.discardPiles.flat(),
     npcWindContext(match, playerIndex),
-    match.declaredSets[playerIndex].length
+    match.declaredSets[playerIndex].length,
+    opponentDeclaredSetsFor(match, playerIndex)
   )
   const discardedTile = hand[discardIdx]
   const finalHand = hand.filter((_, i) => i !== discardIdx)
@@ -918,7 +928,8 @@ export function npcClaimPung(match: Match, playerIndex: number): Match {
     match.difficulty,
     match.discardPiles.flat(),
     npcWindContext(match, playerIndex),
-    match.declaredSets[playerIndex].length + 1
+    match.declaredSets[playerIndex].length + 1,
+    opponentDeclaredSetsFor(match, playerIndex)
   )
   const discardedTile = handAfterClaim[discardIdx]
   const finalHand = handAfterClaim.filter((_, i) => i !== discardIdx)
@@ -1030,7 +1041,8 @@ export function npcClaimChow(match: Match, playerIndex: number): Match {
     match.difficulty,
     match.discardPiles.flat(),
     npcWindContext(match, playerIndex),
-    newDeclaredSets[playerIndex].length
+    newDeclaredSets[playerIndex].length,
+    opponentDeclaredSetsFor(match, playerIndex)
   )
   const discardedTile = handAfterClaim[discardIdx]
   const finalHand = handAfterClaim.filter((_, i) => i !== discardIdx)
@@ -1137,7 +1149,8 @@ export function npcClaimKong(match: Match, playerIndex: number): Match {
     match.difficulty,
     match.discardPiles.flat(),
     npcWindContext(match, playerIndex),
-    newDeclaredSets[playerIndex].length
+    newDeclaredSets[playerIndex].length,
+    opponentDeclaredSetsFor(match, playerIndex)
   )
   const discardedTile = handWithReplacement[discardIdx]
   const finalHand = handWithReplacement.filter((_, i) => i !== discardIdx)

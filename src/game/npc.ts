@@ -135,6 +135,20 @@ function isSafe(tile: Tile, knownDiscards: Tile[]): boolean {
   return knownDiscards.filter((t) => tileKey(t) === key).length >= 3
 }
 
+// Returns true if discarding `tile` would feed an opponent who has ≥2 declared melds in the
+// same suit, indicating they are concentrating on that suit and tile may complete their hand.
+function isOpponentDangerous(tile: Tile, opponentDeclaredSets: Tile[][][]): boolean {
+  if (tile.type !== 'suit') return false
+  const tileSuit = (tile as { type: 'suit'; suit: string }).suit
+  for (const sets of opponentDeclaredSets) {
+    const suitMatchCount = sets.filter((set) =>
+      set.every((t) => t.type === 'suit' && (t as { suit: string }).suit === tileSuit)
+    ).length
+    if (suitMatchCount >= 2) return true
+  }
+  return false
+}
+
 // Returns the dominant suit if ≥9 tiles of one suit are in the hand (Full Flush threshold).
 function dominantSuit(hand: Tile[]): string | null {
   const counts: Record<string, number> = {}
@@ -168,17 +182,19 @@ export interface WindContext {
 // Offensive/Defensive: tile whose removal minimises the remaining hand's shanten number;
 // among ties:
 //   1. safe tiles (3 copies already discarded — dead, no Pung/pair possible) first
-//   2. Full Flush pursuit: off-suit tiles first
-//   3. All Pungs pursuit: non-pair tiles first
-//   4. seat/prevailing-wind tiles retained (not discarded when avoidable)
-//   5. simples before terminals/honours (higher Pung-scoring potential)
+//   2. opponent-dangerous tiles avoided (defensive only: suits where any opponent has ≥2 declared melds)
+//   3. Full Flush pursuit: off-suit tiles first
+//   4. All Pungs pursuit: non-pair tiles first
+//   5. seat/prevailing-wind tiles retained (not discarded when avoidable)
+//   6. simples before terminals/honours (higher Pung-scoring potential)
 // Random: any tile chosen at random.
 export function pickDiscardIndex(
   hand: Tile[],
   difficulty: NpcDifficulty = 'offensive',
   knownDiscards: Tile[] = [],
   windContext: WindContext = {},
-  declaredMeldCount: number = 0
+  declaredMeldCount: number = 0,
+  opponentDeclaredSets: Tile[][][] = []
 ): number {
   if (difficulty === 'random') {
     return Math.floor(Math.random() * hand.length)
@@ -197,14 +213,21 @@ export function pickDiscardIndex(
   const safeCandidates = candidates.filter((i) => isSafe(hand[i], knownDiscards))
   const afterSafety = safeCandidates.length > 0 ? safeCandidates : candidates
 
+  // Opponent danger (defensive only): avoid suits where any opponent has ≥2 declared melds
+  const safeDangerCandidates =
+    difficulty === 'defensive'
+      ? afterSafety.filter((i) => !isOpponentDangerous(hand[i], opponentDeclaredSets))
+      : []
+  const afterDanger = safeDangerCandidates.length > 0 ? safeDangerCandidates : afterSafety
+
   // Full Flush pursuit: if ≥9 tiles of one suit, discard off-suit tiles first
   const suit = dominantSuit(hand)
   const flushCandidates = suit
-    ? afterSafety.filter(
+    ? afterDanger.filter(
         (i) => hand[i].type !== 'suit' || (hand[i] as { suit: string }).suit !== suit
       )
     : []
-  const afterFlush = flushCandidates.length > 0 ? flushCandidates : afterSafety
+  const afterFlush = flushCandidates.length > 0 ? flushCandidates : afterDanger
 
   // All Pungs pursuit: if ≥4 pairs/triplets, discard non-pair tiles first
   const allPungsCandidates =
