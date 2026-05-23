@@ -1,3 +1,4 @@
+import { calculateShanten } from './shanten'
 import type { Tile } from './tile'
 
 export type NpcDifficulty = 'random' | 'defensive' | 'offensive'
@@ -108,7 +109,8 @@ export interface WindContext {
 }
 
 // Returns the index of the tile the NPC should discard.
-// Offensive/Defensive: least-connected tile (most isolated); among ties:
+// Offensive/Defensive: tile whose removal minimises the remaining hand's shanten number;
+// among ties:
 //   1. safe tiles (3 copies already discarded — dead, no Pung/pair possible) first
 //   2. Full Flush pursuit: off-suit tiles first
 //   3. All Pungs pursuit: non-pair tiles first
@@ -119,15 +121,21 @@ export function pickDiscardIndex(
   hand: Tile[],
   difficulty: NpcDifficulty = 'offensive',
   knownDiscards: Tile[] = [],
-  windContext: WindContext = {}
+  windContext: WindContext = {},
+  declaredMeldCount: number = 0
 ): number {
   if (difficulty === 'random') {
     return Math.floor(Math.random() * hand.length)
   }
-  const connections = hand.map((_, i) => countConnections(hand, i))
-  const min = Math.min(...connections)
-  const candidates = connections.reduce<number[]>((acc, c, i) => {
-    if (c === min) acc.push(i)
+  const shantenValues = hand.map((_, i) =>
+    calculateShanten(
+      hand.filter((__, j) => j !== i),
+      declaredMeldCount
+    )
+  )
+  const minShanten = Math.min(...shantenValues)
+  const candidates = shantenValues.reduce<number[]>((acc, s, i) => {
+    if (s === minShanten) acc.push(i)
     return acc
   }, [])
   const safeCandidates = candidates.filter((i) => isSafe(hand[i], knownDiscards))
@@ -159,6 +167,12 @@ export function pickDiscardIndex(
   const afterWind = nonWindCandidates.length > 0 ? nonWindCandidates : afterAllPungs
 
   const simpleCandidates = afterWind.filter((i) => isSimple(hand[i]))
-  const finalCandidates = simpleCandidates.length > 0 ? simpleCandidates : afterWind
+  const afterSimples = simpleCandidates.length > 0 ? simpleCandidates : afterWind
+
+  // Final tiebreaker: fewest connections — among equally-ranked tiles discard the
+  // most isolated one (preserves prior behaviour when shanten values are tied).
+  const connCounts = afterSimples.map((i) => countConnections(hand, i))
+  const minConn = Math.min(...connCounts)
+  const finalCandidates = afterSimples.filter((_, j) => connCounts[j] === minConn)
   return finalCandidates[Math.floor(Math.random() * finalCandidates.length)]
 }

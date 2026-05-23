@@ -32,13 +32,13 @@ Feature: NPC Difficulty Levels
     When the NPC evaluates whether to claim the Pung
     Then the NPC should claim the Pung
 
-  Scenario: Offensive NPC discards the least connected tile
+  Scenario: Offensive NPC discards the tile that minimises shanten
     Given the NPC difficulty is "offensive"
     And an NPC hand of "bamboo-1, bamboo-2, bamboo-3, characters-9, circles-1, circles-2"
     When the NPC picks a tile to discard
     Then the discarded tile is "characters-9"
 
-  Scenario: Defensive NPC also discards the least connected tile
+  Scenario: Defensive NPC also discards the tile that minimises shanten
     Given the NPC difficulty is "defensive"
     And an NPC hand of "bamboo-1, bamboo-2, bamboo-3, characters-9, circles-1, circles-2"
     When the NPC picks a tile to discard
