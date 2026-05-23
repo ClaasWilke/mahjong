@@ -178,5 +178,5 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [ ] 107. Create `docs/DEPLOYMENT.md` documenting the build, base-path configuration, and FTP upload steps
 - [x] 108. Add a `LICENSE` file to the repository root
 - [x] 109. Add a favicon and Open Graph meta tags so the app is presentable when bookmarked or shared
-- [ ] 110. Add a `robots.txt` to control search-engine indexing
+- [x] 110. Add a `robots.txt` to control search-engine indexing
 - [ ] 111. Review the production bundle for accidental secrets before publishing
