@@ -1,5 +1,5 @@
-import { createTileSet } from './tile'
-import type { Tile } from './tile'
+import { createTileSet, isBonusTile } from './tile'
+import type { Tile, BonusTile } from './tile'
 import { createWall, dealingPosition, rollDice } from './wall'
 import type { Wall, DealingPosition } from './wall'
 import { sortHand } from './hand'
@@ -9,8 +9,8 @@ import type { NpcDifficulty, WindContext } from './npc'
 import { calculateShanten } from './shanten'
 
 export interface WallStateStack {
-  top: Tile | null
-  bottom: Tile | null
+  top: Tile | BonusTile | null
+  bottom: Tile | BonusTile | null
 }
 
 export type WallState = [WallStateStack[], WallStateStack[], WallStateStack[], WallStateStack[]]
@@ -28,7 +28,8 @@ export interface PendingClaim {
 
 export type LastAction =
   | { kind: 'draw'; playerIndex: number }
-  | { kind: 'discard'; playerIndex: number; tile: Tile }
+  | { kind: 'bonus-draw'; playerIndex: number; bonusTiles: BonusTile[] }
+  | { kind: 'discard'; playerIndex: number; tile: Tile; drawnBonusTiles?: BonusTile[] }
   | { kind: 'pung'; playerIndex: number }
   | { kind: 'chow'; playerIndex: number }
   | { kind: 'kong'; playerIndex: number }
@@ -51,6 +52,8 @@ export interface Match {
   dealerIndex: number
   prevailingWind: 'east' | 'south' | 'west' | 'north'
   sessionScores: [number, number, number, number]
+  bonusTilesEnabled: boolean
+  revealedBonusTiles: [BonusTile[], BonusTile[], BonusTile[], BonusTile[]]
 }
 
 function declaredKongCount(sets: DeclaredSet[]): number {
@@ -128,14 +131,24 @@ export function claimPung(match: Match): Match {
   }
 }
 
+function wallTilesPerSide(wall: WallState): number {
+  return wall[0].length * 2
+}
+
+function wallTotalTiles(wall: WallState): number {
+  return wallTilesPerSide(wall) * 4
+}
+
 function drawFromWallEnd(match: Match): {
   wall: WallState
-  tile: Tile
+  tile: Tile | BonusTile
   nextReplacementIndex: number
 } {
   const repIdx = match.nextReplacementIndex
-  const sideIdx = Math.floor(repIdx / 34)
-  const stackIdx = Math.floor((repIdx % 34) / 2)
+  const tps = wallTilesPerSide(match.wall)
+  const total = wallTotalTiles(match.wall)
+  const sideIdx = Math.floor(repIdx / tps)
+  const stackIdx = Math.floor((repIdx % tps) / 2)
   const isTop = repIdx % 2 === 0
   const stack = match.wall[sideIdx][stackIdx]
   const tile = isTop ? stack.top : stack.bottom
@@ -146,7 +159,39 @@ function drawFromWallEnd(match: Match): {
   const wall = match.wall.map((side, s) =>
     s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
   ) as WallState
-  return { wall, tile, nextReplacementIndex: isTop ? repIdx + 1 : (repIdx - 3 + 136) % 136 }
+  return { wall, tile, nextReplacementIndex: isTop ? repIdx + 1 : (repIdx - 3 + total) % total }
+}
+
+function handleBonusDraws(
+  match: Match,
+  initialTile: Tile | BonusTile,
+  playerIndex: number
+): { match: Match; finalTile: Tile; bonusTiles: BonusTile[] } {
+  let current = match
+  const bonusTiles: BonusTile[] = []
+  let tile: Tile | BonusTile = initialTile
+
+  while (isBonusTile(tile)) {
+    bonusTiles.push(tile)
+    const newRevealed = [...current.revealedBonusTiles] as Match['revealedBonusTiles']
+    newRevealed[playerIndex] = [...newRevealed[playerIndex], tile]
+    current = { ...current, revealedBonusTiles: newRevealed }
+    const rep = drawFromWallEnd(current)
+    current = { ...current, wall: rep.wall, nextReplacementIndex: rep.nextReplacementIndex }
+    tile = rep.tile
+  }
+
+  return { match: current, finalTile: tile as Tile, bonusTiles }
+}
+
+function drawReplacement(
+  match: Match,
+  playerIndex: number
+): { match: Match; replacementTile: Tile } {
+  const rep = drawFromWallEnd(match)
+  const mid = { ...match, wall: rep.wall, nextReplacementIndex: rep.nextReplacementIndex }
+  const { match: final, finalTile } = handleBonusDraws(mid, rep.tile, playerIndex)
+  return { match: final, replacementTile: finalTile }
 }
 
 export function claimKong(match: Match): Match {
@@ -186,18 +231,16 @@ export function claimKong(match: Match): Match {
   const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
   newDiscardPiles[npcPlayerIndex] = match.discardPiles[npcPlayerIndex].slice(0, -1)
 
-  const rep = drawFromWallEnd(match)
-  const finalHand = sortHand([...newHand, rep.tile])
+  const { match: repMatch, replacementTile } = drawReplacement(match, 0)
+  const finalHand = sortHand([...newHand, replacementTile])
 
   return {
-    ...match,
-    hands: [finalHand, match.hands[1], match.hands[2], match.hands[3]],
-    wall: rep.wall,
+    ...repMatch,
+    hands: [finalHand, repMatch.hands[1], repMatch.hands[2], repMatch.hands[3]],
     discardPiles: newDiscardPiles,
     declaredSets: newDeclaredSets,
     pendingClaim: null,
     humanMustDiscard: true,
-    nextReplacementIndex: rep.nextReplacementIndex,
     lastDiscardPlayerIndex: null,
     lastAction: { kind: 'kong', playerIndex: 0 },
   }
@@ -240,16 +283,14 @@ export function declareConcealedKong(match: Match): Match {
     { tiles: [kongTile, kongTile, kongTile, kongTile], concealed: true },
   ]
 
-  const rep = drawFromWallEnd(match)
-  const finalHand = sortHand([...newHand, rep.tile])
+  const { match: repMatch, replacementTile } = drawReplacement(match, 0)
+  const finalHand = sortHand([...newHand, replacementTile])
 
   return {
-    ...match,
-    hands: [finalHand, match.hands[1], match.hands[2], match.hands[3]],
-    wall: rep.wall,
+    ...repMatch,
+    hands: [finalHand, repMatch.hands[1], repMatch.hands[2], repMatch.hands[3]],
     declaredSets: newDeclaredSets,
     humanMustDiscard: true,
-    nextReplacementIndex: rep.nextReplacementIndex,
     lastAction: { kind: 'kong', playerIndex: 0 },
   }
 }
@@ -298,16 +339,14 @@ export function declarePromotedKong(match: Match): Match {
     i === pungSetIndex ? { tiles: [pungTile, pungTile, pungTile, pungTile] } : set
   )
 
-  const rep = drawFromWallEnd(match)
-  const finalHand = sortHand([...newHand, rep.tile])
+  const { match: repMatch, replacementTile } = drawReplacement(match, 0)
+  const finalHand = sortHand([...newHand, replacementTile])
 
   return {
-    ...match,
-    hands: [finalHand, match.hands[1], match.hands[2], match.hands[3]],
-    wall: rep.wall,
+    ...repMatch,
+    hands: [finalHand, repMatch.hands[1], repMatch.hands[2], repMatch.hands[3]],
     declaredSets: newDeclaredSets,
     humanMustDiscard: true,
-    nextReplacementIndex: rep.nextReplacementIndex,
     lastAction: { kind: 'kong', playerIndex: 0 },
   }
 }
@@ -397,77 +436,109 @@ export function claimChow(match: Match, sequenceIndex = 0): Match {
   }
 }
 
-export function remainingWallTiles(wall: WallState): Tile[] {
+export function remainingWallTiles(wall: WallState): (Tile | BonusTile)[] {
   return wall.flatMap((side) =>
-    side.flatMap((stack) => [stack.top, stack.bottom].filter((t): t is Tile => t !== null))
+    side.flatMap((stack) =>
+      [stack.top, stack.bottom].filter((t): t is Tile | BonusTile => t !== null)
+    )
   )
 }
 
-function isDealt(tileLinearIdx: number, startIndex: number, dealtCount: number): boolean {
-  return (tileLinearIdx - startIndex + 136) % 136 < dealtCount
+function isDealt(
+  tileLinearIdx: number,
+  startIndex: number,
+  dealtCount: number,
+  totalTiles: number
+): boolean {
+  return (tileLinearIdx - startIndex + totalTiles) % totalTiles < dealtCount
 }
 
 function buildWallState(wall: Wall, startIndex: number, dealtCount: number): WallState {
+  const tps = wall.sides[0].length * 2
+  const total = tps * 4
   return wall.sides.map((side, sideIdx) =>
     side.map((stack, stackIdx) => {
-      const topIdx = sideIdx * 34 + stackIdx * 2
+      const topIdx = sideIdx * tps + stackIdx * 2
       const bottomIdx = topIdx + 1
       return {
-        top: isDealt(topIdx, startIndex, dealtCount) ? null : stack.top,
-        bottom: isDealt(bottomIdx, startIndex, dealtCount) ? null : stack.bottom,
+        top: isDealt(topIdx, startIndex, dealtCount, total) ? null : stack.top,
+        bottom: isDealt(bottomIdx, startIndex, dealtCount, total) ? null : stack.bottom,
       }
     })
   ) as WallState
 }
 
 export function drawTile(match: Match): { match: Match; drawnTile: Tile | null } {
-  if (remainingWallTiles(match.wall).length === 0) {
+  if (remainingWallTiles(match.wall).filter((t) => !isBonusTile(t)).length === 0) {
     return { match: { ...match, status: 'draw' }, drawnTile: null }
   }
 
   const { nextDrawIndex, wall } = match
-  const sideIdx = Math.floor(nextDrawIndex / 34)
-  const stackIdx = Math.floor((nextDrawIndex % 34) / 2)
+  const tps = wallTilesPerSide(wall)
+  const total = wallTotalTiles(wall)
+  const sideIdx = Math.floor(nextDrawIndex / tps)
+  const stackIdx = Math.floor((nextDrawIndex % tps) / 2)
   const isTop = nextDrawIndex % 2 === 0
 
   const stack = wall[sideIdx][stackIdx]
-  const drawnTile = isTop ? stack.top : stack.bottom
-  if (!drawnTile) return { match: { ...match, status: 'draw' }, drawnTile: null }
+  const rawTile = isTop ? stack.top : stack.bottom
+  if (!rawTile) return { match: { ...match, status: 'draw' }, drawnTile: null }
 
   const newStack: WallStateStack = isTop
     ? { top: null, bottom: stack.bottom }
     : { top: stack.top, bottom: null }
 
-  const newWall: WallState = wall.map((side, s) =>
+  const wallAfterDraw: WallState = wall.map((side, s) =>
     s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
   ) as WallState
 
-  const newHand = sortHand([...match.hands[0], drawnTile])
-  if (canWinWithHand(newHand, match.declaredSets[0].length)) {
+  const matchAfterDraw: Match = {
+    ...match,
+    wall: wallAfterDraw,
+    nextDrawIndex: (nextDrawIndex + 1) % total,
+  }
+
+  const {
+    match: matchAfterBonus,
+    finalTile,
+    bonusTiles,
+  } = handleBonusDraws(matchAfterDraw, rawTile, 0)
+
+  const newHand = sortHand([...matchAfterBonus.hands[0], finalTile])
+  if (canWinWithHand(newHand, matchAfterBonus.declaredSets[0].length)) {
     return {
       match: {
-        ...match,
-        hands: [newHand, match.hands[1], match.hands[2], match.hands[3]],
-        wall: newWall,
-        nextDrawIndex: (nextDrawIndex + 1) % 136,
+        ...matchAfterBonus,
+        hands: [
+          newHand,
+          matchAfterBonus.hands[1],
+          matchAfterBonus.hands[2],
+          matchAfterBonus.hands[3],
+        ],
         status: 'win',
         winner: 0,
         lastDiscardPlayerIndex: null,
         lastAction: { kind: 'mahjong', playerIndex: 0 },
       },
-      drawnTile,
+      drawnTile: finalTile,
     }
   }
   return {
     match: {
-      ...match,
-      hands: [newHand, match.hands[1], match.hands[2], match.hands[3]],
-      wall: newWall,
-      nextDrawIndex: (nextDrawIndex + 1) % 136,
+      ...matchAfterBonus,
+      hands: [
+        newHand,
+        matchAfterBonus.hands[1],
+        matchAfterBonus.hands[2],
+        matchAfterBonus.hands[3],
+      ],
       lastDiscardPlayerIndex: null,
-      lastAction: { kind: 'draw', playerIndex: 0 },
+      lastAction:
+        bonusTiles.length > 0
+          ? { kind: 'bonus-draw', playerIndex: 0, bonusTiles }
+          : { kind: 'draw', playerIndex: 0 },
     },
-    drawnTile,
+    drawnTile: finalTile,
   }
 }
 
@@ -486,43 +557,53 @@ function opponentDeclaredSetsFor(match: Match, playerIndex: number): Tile[][][] 
 
 export function startMatch(
   dealerIndex = 0,
-  prevailingWind: 'east' | 'south' | 'west' | 'north' = 'east'
+  prevailingWind: 'east' | 'south' | 'west' | 'north' = 'east',
+  bonusTilesEnabled = false
 ): Match {
-  const wall = createWall(createTileSet())
+  const wall = createWall(createTileSet(bonusTilesEnabled))
   const diceTotal = rollDice()
   const pos = dealingPosition(diceTotal)
-  const startIndex = pos.sideIndex * 34 + pos.stackIndex * 2
+  const tps = wall.sides[0].length * 2
+  const total = tps * 4
+  const startIndex = pos.sideIndex * tps + pos.stackIndex * 2
 
-  const all: Tile[] = wall.sides.flatMap((side) =>
-    side.flatMap((stack) => [stack.top, stack.bottom])
-  )
-  const tiles = [...all.slice(startIndex), ...all.slice(0, startIndex)]
+  const all = wall.sides.flatMap((side) => side.flatMap((stack) => [stack.top, stack.bottom]))
+  const allTiles = [...all.slice(startIndex), ...all.slice(0, startIndex)]
 
   const hands: [Tile[], Tile[], Tile[], Tile[]] = [[], [], [], []]
   let idx = 0
 
+  // Deal only regular tiles — skip bonus tiles (they'll be handled during play)
+  const dealTile = (): Tile => {
+    while (idx < allTiles.length) {
+      const t = allTiles[idx++]
+      if (!isBonusTile(t)) return t as Tile
+    }
+    throw new Error('Not enough regular tiles to deal')
+  }
+
   for (let round = 0; round < 3; round++) {
     for (let p = 0; p < 4; p++) {
       for (let t = 0; t < 4; t++) {
-        hands[p].push(tiles[idx++])
+        hands[p].push(dealTile())
       }
     }
   }
   for (let p = 0; p < 4; p++) {
-    hands[p].push(tiles[idx++])
+    hands[p].push(dealTile())
   }
-  hands[dealerIndex].push(tiles[idx++])
+  hands[dealerIndex].push(dealTile())
   hands[0] = sortHand(hands[0])
 
   return {
     hands,
     wall: buildWallState(wall, startIndex, idx),
-    nextDrawIndex: (startIndex + idx) % 136,
+    nextDrawIndex: (startIndex + idx) % total,
     nextReplacementIndex: (() => {
-      const raw = (startIndex - 1 + 136) % 136
-      const s = Math.floor(raw / 34)
-      const k = Math.floor((raw % 34) / 2)
-      return s * 34 + k * 2 // top of the last stack before the deal start
+      const raw = (startIndex - 1 + total) % total
+      const s = Math.floor(raw / tps)
+      const k = Math.floor((raw % tps) / 2)
+      return s * tps + k * 2
     })(),
     discardPiles: [[], [], [], []],
     status: 'playing',
@@ -536,6 +617,8 @@ export function startMatch(
     dealerIndex,
     prevailingWind,
     sessionScores: [0, 0, 0, 0],
+    bonusTilesEnabled,
+    revealedBonusTiles: [[], [], [], []],
   }
 }
 
@@ -596,38 +679,50 @@ export function npcTurn(match: Match, playerIndex: number): Match {
     }
   }
 
-  if (remainingWallTiles(match.wall).length === 0) {
+  if (remainingWallTiles(match.wall).filter((t) => !isBonusTile(t)).length === 0) {
     return { ...match, status: 'draw' }
   }
 
   const { nextDrawIndex, wall } = match
-  const sideIdx = Math.floor(nextDrawIndex / 34)
-  const stackIdx = Math.floor((nextDrawIndex % 34) / 2)
+  const tps = wallTilesPerSide(wall)
+  const total = wallTotalTiles(wall)
+  const sideIdx = Math.floor(nextDrawIndex / tps)
+  const stackIdx = Math.floor((nextDrawIndex % tps) / 2)
   const isTop = nextDrawIndex % 2 === 0
 
   const stack = wall[sideIdx][stackIdx]
-  const drawnTile = isTop ? stack.top : stack.bottom
-  if (!drawnTile) return { ...match, status: 'draw' }
+  const rawTile = isTop ? stack.top : stack.bottom
+  if (!rawTile) return { ...match, status: 'draw' }
 
   const newStack: WallStateStack = isTop
     ? { top: null, bottom: stack.bottom }
     : { top: stack.top, bottom: null }
 
-  const newWall: WallState = wall.map((side, s) =>
+  const wallAfterDraw: WallState = wall.map((side, s) =>
     s !== sideIdx ? side : side.map((st, i) => (i !== stackIdx ? st : newStack))
   ) as WallState
 
-  const hand = [...match.hands[playerIndex], drawnTile]
+  const matchAfterDraw: Match = {
+    ...match,
+    wall: wallAfterDraw,
+    nextDrawIndex: (nextDrawIndex + 1) % total,
+  }
+
+  const {
+    match: mb,
+    finalTile,
+    bonusTiles,
+  } = handleBonusDraws(matchAfterDraw, rawTile, playerIndex)
+
+  const hand = [...mb.hands[playerIndex], finalTile]
 
   // NPC declares Mahjong immediately on a winning draw
-  if (canWinWithHand(hand, match.declaredSets[playerIndex].length)) {
-    const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+  if (canWinWithHand(hand, mb.declaredSets[playerIndex].length)) {
+    const newHands = [...mb.hands] as [Tile[], Tile[], Tile[], Tile[]]
     newHands[playerIndex] = hand
     return {
-      ...match,
+      ...mb,
       hands: newHands,
-      wall: newWall,
-      nextDrawIndex: (nextDrawIndex + 1) % 136,
       status: 'win',
       winner: playerIndex,
       pendingClaim: null,
@@ -647,29 +742,26 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       return true
     })
 
-    const newDeclaredSets = [...match.declaredSets] as [
+    const newDeclaredSets = [...mb.declaredSets] as [
       DeclaredSet[],
       DeclaredSet[],
       DeclaredSet[],
       DeclaredSet[],
     ]
     newDeclaredSets[playerIndex] = [
-      ...match.declaredSets[playerIndex],
+      ...mb.declaredSets[playerIndex],
       { tiles: [kongTile, kongTile, kongTile, kongTile], concealed: true },
     ]
 
-    const rep = drawFromWallEnd({ ...match, wall: newWall })
-    const handWithReplacement = [...handAfterKong, rep.tile]
+    const { match: kongRepMatch, replacementTile: kongRepTile } = drawReplacement(mb, playerIndex)
+    const handWithReplacement = [...handAfterKong, kongRepTile]
 
     if (canWinWithHand(handWithReplacement, newDeclaredSets[playerIndex].length)) {
-      const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+      const newHands = [...kongRepMatch.hands] as [Tile[], Tile[], Tile[], Tile[]]
       newHands[playerIndex] = handWithReplacement
       return {
-        ...match,
+        ...kongRepMatch,
         hands: newHands,
-        wall: rep.wall,
-        nextDrawIndex: (nextDrawIndex + 1) % 136,
-        nextReplacementIndex: rep.nextReplacementIndex,
         declaredSets: newDeclaredSets,
         status: 'win',
         winner: playerIndex,
@@ -681,31 +773,34 @@ export function npcTurn(match: Match, playerIndex: number): Match {
 
     const kongDiscardIdx = pickDiscardIndex(
       handWithReplacement,
-      match.difficulty,
-      match.discardPiles.flat(),
-      npcWindContext(match, playerIndex),
+      kongRepMatch.difficulty,
+      kongRepMatch.discardPiles.flat(),
+      npcWindContext(kongRepMatch, playerIndex),
       newDeclaredSets[playerIndex].length,
-      opponentDeclaredSetsFor(match, playerIndex),
-      remainingWallTiles(match.wall).length,
-      npcIsAhead(match, playerIndex)
+      opponentDeclaredSetsFor(kongRepMatch, playerIndex),
+      remainingWallTiles(kongRepMatch.wall).length,
+      npcIsAhead(kongRepMatch, playerIndex)
     )
     const kongDiscardedTile = handWithReplacement[kongDiscardIdx]
     const kongFinalHand = handWithReplacement.filter((_, i) => i !== kongDiscardIdx)
 
-    const kongNewHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+    const kongNewHands = [...kongRepMatch.hands] as [Tile[], Tile[], Tile[], Tile[]]
     kongNewHands[playerIndex] = kongFinalHand
 
-    const kongNewDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
-    kongNewDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], kongDiscardedTile]
+    const kongNewDiscardPiles = [...kongRepMatch.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+    kongNewDiscardPiles[playerIndex] = [
+      ...kongRepMatch.discardPiles[playerIndex],
+      kongDiscardedTile,
+    ]
 
-    const kongNewStatus = remainingWallTiles(rep.wall).length === 0 ? 'draw' : match.status
+    const kongNewStatus =
+      remainingWallTiles(kongRepMatch.wall).filter((t) => !isBonusTile(t)).length === 0
+        ? 'draw'
+        : kongRepMatch.status
 
     return {
-      ...match,
+      ...kongRepMatch,
       hands: kongNewHands,
-      wall: rep.wall,
-      nextDrawIndex: (nextDrawIndex + 1) % 136,
-      nextReplacementIndex: rep.nextReplacementIndex,
       discardPiles: kongNewDiscardPiles,
       declaredSets: newDeclaredSets,
       status: kongNewStatus,
@@ -724,14 +819,14 @@ export function npcTurn(match: Match, playerIndex: number): Match {
   }
 
   // NPC promotes a declared Pung to a Kong when drawing the matching fourth tile
-  const pungSetIndex = match.declaredSets[playerIndex].findIndex(
+  const pungSetIndex = mb.declaredSets[playerIndex].findIndex(
     (set) =>
       set.tiles.length === 3 &&
       set.tiles.every((t) => tilesMatch(t, set.tiles[0])) &&
-      tilesMatch(set.tiles[0], drawnTile)
+      tilesMatch(set.tiles[0], finalTile)
   )
   if (pungSetIndex !== -1) {
-    const pungTile = drawnTile
+    const pungTile = finalTile
 
     let removedFromHand = false
     const handAfterPromotion = hand.filter((t) => {
@@ -742,28 +837,25 @@ export function npcTurn(match: Match, playerIndex: number): Match {
       return true
     })
 
-    const promDeclaredSets = [...match.declaredSets] as [
+    const promDeclaredSets = [...mb.declaredSets] as [
       DeclaredSet[],
       DeclaredSet[],
       DeclaredSet[],
       DeclaredSet[],
     ]
-    promDeclaredSets[playerIndex] = match.declaredSets[playerIndex].map((set, i) =>
+    promDeclaredSets[playerIndex] = mb.declaredSets[playerIndex].map((set, i) =>
       i === pungSetIndex ? { tiles: [pungTile, pungTile, pungTile, pungTile] } : set
     )
 
-    const promRep = drawFromWallEnd({ ...match, wall: newWall })
-    const handWithPromReplacement = [...handAfterPromotion, promRep.tile]
+    const { match: promRepMatch, replacementTile: promRepTile } = drawReplacement(mb, playerIndex)
+    const handWithPromReplacement = [...handAfterPromotion, promRepTile]
 
     if (canWinWithHand(handWithPromReplacement, promDeclaredSets[playerIndex].length)) {
-      const promWinHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+      const promWinHands = [...promRepMatch.hands] as [Tile[], Tile[], Tile[], Tile[]]
       promWinHands[playerIndex] = handWithPromReplacement
       return {
-        ...match,
+        ...promRepMatch,
         hands: promWinHands,
-        wall: promRep.wall,
-        nextDrawIndex: (nextDrawIndex + 1) % 136,
-        nextReplacementIndex: promRep.nextReplacementIndex,
         declaredSets: promDeclaredSets,
         status: 'win',
         winner: playerIndex,
@@ -775,31 +867,34 @@ export function npcTurn(match: Match, playerIndex: number): Match {
 
     const promDiscardIdx = pickDiscardIndex(
       handWithPromReplacement,
-      match.difficulty,
-      match.discardPiles.flat(),
-      npcWindContext(match, playerIndex),
+      promRepMatch.difficulty,
+      promRepMatch.discardPiles.flat(),
+      npcWindContext(promRepMatch, playerIndex),
       promDeclaredSets[playerIndex].length,
-      opponentDeclaredSetsFor(match, playerIndex),
-      remainingWallTiles(match.wall).length,
-      npcIsAhead(match, playerIndex)
+      opponentDeclaredSetsFor(promRepMatch, playerIndex),
+      remainingWallTiles(promRepMatch.wall).length,
+      npcIsAhead(promRepMatch, playerIndex)
     )
     const promDiscardedTile = handWithPromReplacement[promDiscardIdx]
     const promFinalHand = handWithPromReplacement.filter((_, i) => i !== promDiscardIdx)
 
-    const promNewHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+    const promNewHands = [...promRepMatch.hands] as [Tile[], Tile[], Tile[], Tile[]]
     promNewHands[playerIndex] = promFinalHand
 
-    const promNewDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
-    promNewDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], promDiscardedTile]
+    const promNewDiscardPiles = [...promRepMatch.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+    promNewDiscardPiles[playerIndex] = [
+      ...promRepMatch.discardPiles[playerIndex],
+      promDiscardedTile,
+    ]
 
-    const promNewStatus = remainingWallTiles(promRep.wall).length === 0 ? 'draw' : match.status
+    const promNewStatus =
+      remainingWallTiles(promRepMatch.wall).filter((t) => !isBonusTile(t)).length === 0
+        ? 'draw'
+        : promRepMatch.status
 
     return {
-      ...match,
+      ...promRepMatch,
       hands: promNewHands,
-      wall: promRep.wall,
-      nextDrawIndex: (nextDrawIndex + 1) % 136,
-      nextReplacementIndex: promRep.nextReplacementIndex,
       discardPiles: promNewDiscardPiles,
       declaredSets: promDeclaredSets,
       status: promNewStatus,
@@ -819,30 +914,29 @@ export function npcTurn(match: Match, playerIndex: number): Match {
 
   const discardIdx = pickDiscardIndex(
     hand,
-    match.difficulty,
-    match.discardPiles.flat(),
-    npcWindContext(match, playerIndex),
-    match.declaredSets[playerIndex].length,
-    opponentDeclaredSetsFor(match, playerIndex),
-    remainingWallTiles(match.wall).length,
-    npcIsAhead(match, playerIndex)
+    mb.difficulty,
+    mb.discardPiles.flat(),
+    npcWindContext(mb, playerIndex),
+    mb.declaredSets[playerIndex].length,
+    opponentDeclaredSetsFor(mb, playerIndex),
+    remainingWallTiles(mb.wall).length,
+    npcIsAhead(mb, playerIndex)
   )
   const discardedTile = hand[discardIdx]
-  const finalHand = hand.filter((_, i) => i !== discardIdx)
+  const finalHandAfterDiscard = hand.filter((_, i) => i !== discardIdx)
 
-  const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
-  newHands[playerIndex] = finalHand
+  const newHands = [...mb.hands] as [Tile[], Tile[], Tile[], Tile[]]
+  newHands[playerIndex] = finalHandAfterDiscard
 
-  const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
-  newDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], discardedTile]
+  const newDiscardPiles = [...mb.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
+  newDiscardPiles[playerIndex] = [...mb.discardPiles[playerIndex], discardedTile]
 
-  const newStatus = remainingWallTiles(newWall).length === 0 ? 'draw' : match.status
+  const newStatus =
+    remainingWallTiles(mb.wall).filter((t) => !isBonusTile(t)).length === 0 ? 'draw' : mb.status
 
   return {
-    ...match,
+    ...mb,
     hands: newHands,
-    wall: newWall,
-    nextDrawIndex: (nextDrawIndex + 1) % 136,
     discardPiles: newDiscardPiles,
     status: newStatus,
     winner: null,
@@ -855,7 +949,12 @@ export function npcTurn(match: Match, playerIndex: number): Match {
           }
         : null,
     lastDiscardPlayerIndex: playerIndex,
-    lastAction: { kind: 'discard', playerIndex, tile: discardedTile },
+    lastAction: {
+      kind: 'discard',
+      playerIndex,
+      tile: discardedTile,
+      ...(bonusTiles.length > 0 ? { drawnBonusTiles: bonusTiles } : {}),
+    },
   }
 }
 
@@ -1168,19 +1267,17 @@ export function npcClaimKong(match: Match, playerIndex: number): Match {
   const newDiscardPiles = [...match.discardPiles] as [Tile[], Tile[], Tile[], Tile[]]
   newDiscardPiles[discardingPlayer] = pile.slice(0, -1)
 
-  const rep = drawFromWallEnd(match)
-  const handWithReplacement = [...handAfterClaim, rep.tile]
+  const { match: repMatch, replacementTile } = drawReplacement(match, playerIndex)
+  const handWithReplacement = [...handAfterClaim, replacementTile]
 
   if (canWinWithHand(handWithReplacement, newDeclaredSets[playerIndex].length)) {
-    const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+    const newHands = [...repMatch.hands] as [Tile[], Tile[], Tile[], Tile[]]
     newHands[playerIndex] = handWithReplacement
     return {
-      ...match,
+      ...repMatch,
       hands: newHands,
-      wall: rep.wall,
       discardPiles: newDiscardPiles,
       declaredSets: newDeclaredSets,
-      nextReplacementIndex: rep.nextReplacementIndex,
       status: 'win',
       winner: playerIndex,
       pendingClaim: null,
@@ -1191,28 +1288,26 @@ export function npcClaimKong(match: Match, playerIndex: number): Match {
 
   const discardIdx = pickDiscardIndex(
     handWithReplacement,
-    match.difficulty,
-    match.discardPiles.flat(),
-    npcWindContext(match, playerIndex),
+    repMatch.difficulty,
+    repMatch.discardPiles.flat(),
+    npcWindContext(repMatch, playerIndex),
     newDeclaredSets[playerIndex].length,
-    opponentDeclaredSetsFor(match, playerIndex),
-    remainingWallTiles(match.wall).length,
-    npcIsAhead(match, playerIndex)
+    opponentDeclaredSetsFor(repMatch, playerIndex),
+    remainingWallTiles(repMatch.wall).length,
+    npcIsAhead(repMatch, playerIndex)
   )
   const discardedTile = handWithReplacement[discardIdx]
   const finalHand = handWithReplacement.filter((_, i) => i !== discardIdx)
 
-  const newHands = [...match.hands] as [Tile[], Tile[], Tile[], Tile[]]
+  const newHands = [...repMatch.hands] as [Tile[], Tile[], Tile[], Tile[]]
   newHands[playerIndex] = finalHand
-  newDiscardPiles[playerIndex] = [...match.discardPiles[playerIndex], discardedTile]
+  newDiscardPiles[playerIndex] = [...repMatch.discardPiles[playerIndex], discardedTile]
 
   return {
-    ...match,
+    ...repMatch,
     hands: newHands,
-    wall: rep.wall,
     discardPiles: newDiscardPiles,
     declaredSets: newDeclaredSets,
-    nextReplacementIndex: rep.nextReplacementIndex,
     pendingClaim: {
       npcPlayerIndex: playerIndex,
       tile: discardedTile,

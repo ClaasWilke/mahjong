@@ -113,8 +113,6 @@ body {
 }
 
 .discard-center {
-  width: 425px;
-  height: 425px;
   flex-shrink: 0;
   background: #0a2a0a;
   border-radius: 4px;

@@ -13,6 +13,7 @@ const STRINGS = {
     menuAbout: 'About',
     settingsNpcDifficulty: 'NPC Difficulty',
     settingsLanguage: 'Language',
+    settingsBonusTiles: 'Bonus Tiles',
 
     // ── Difficulty options ────────────────────────────────────────────────────
     diffRandom: 'Random',
@@ -269,6 +270,7 @@ const STRINGS = {
     menuAbout: 'Über Mahjong',
     settingsNpcDifficulty: 'KI-Schwierigkeit',
     settingsLanguage: 'Sprache',
+    settingsBonusTiles: 'Bonussteine',
 
     // ── Difficulty options ────────────────────────────────────────────────────
     diffRandom: 'Zufällig',

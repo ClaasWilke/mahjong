@@ -74,11 +74,13 @@ function tilesDealtByStep(playerIdx: number, n: number, dealer: number): number 
 
 function buildDisplayWall(wall: WallState, n: number, startIndex: number): WallState {
   if (n >= DEAL_TOTAL) return wall
+  const total = wall[0].length * 8
+  const tps = wall[0].length * 2
   const undealt = new Set<number>()
-  for (let k = n; k < DEAL_TOTAL; k++) undealt.add((startIndex + k) % 136)
+  for (let k = n; k < DEAL_TOTAL; k++) undealt.add((startIndex + k) % total)
   return wall.map((side, si) =>
     side.map((stack, ki) => {
-      const topPos = si * 34 + ki * 2
+      const topPos = si * tps + ki * 2
       return {
         top: stack.top === null && undealt.has(topPos) ? PLACEHOLDER_TILE : stack.top,
         bottom: stack.bottom === null && undealt.has(topPos + 1) ? PLACEHOLDER_TILE : stack.bottom,
@@ -139,6 +141,7 @@ interface DiscardCenterProps {
   tileCount: number
   lastDiscardPlayerIndex: number | null
   lang: Lang
+  stacksPerSide: number
 }
 
 function discardedTileProps(
@@ -159,11 +162,13 @@ function DiscardCenter({
   tileCount,
   lastDiscardPlayerIndex,
   lang,
+  stacksPerSide,
 }: DiscardCenterProps) {
   const t = makeT(lang)
   const [eastPile, southPile, westPile, northPile] = discardPiles
+  const centerSize = stacksPerSide * 25
   return (
-    <div className="discard-center">
+    <div className="discard-center" style={{ width: centerSize, height: centerSize }}>
       <div data-testid="discard-pile" data-player="west" className="discard-pile discard-pile--row">
         {westPile.map((tile, i) => (
           <span key={i} {...discardedTileProps(2, i, westPile.length, lastDiscardPlayerIndex)}>
@@ -233,6 +238,7 @@ function WallDisplay({
   lang,
 }: WallDisplayProps) {
   const [eastSide, southSide, westSide, northSide] = wall
+  const stacksPerSide = wall[0].length
   return (
     <div data-testid="wall" className="wall-rectangle">
       {/* top strip — West wall faces South (upside-down orientation) */}
@@ -252,6 +258,7 @@ function WallDisplay({
           tileCount={tileCount}
           lastDiscardPlayerIndex={lastDiscardPlayerIndex}
           lang={lang}
+          stacksPerSide={stacksPerSide}
         />
 
         {/* right strip — North wall faces West */}
@@ -342,6 +349,8 @@ function formatAction(
       return t('actionKong', { name })
     case 'mahjong':
       return t('actionMahjong', { name })
+    case 'bonus-draw':
+      return t('actionDrew', { name })
   }
 }
 
@@ -1128,8 +1137,15 @@ export function GameBoard() {
   })
   const [windRound, setWindRound] = useState(0)
   const [gameInRound, setGameInRound] = useState(1)
+  const [bonusTilesEnabled, setBonusTilesEnabled] = useState(
+    () => localStorage.getItem('bonusTilesEnabled') === 'true'
+  )
   const [match, setMatch] = useState<Match>(() =>
-    startMatch(dealerIndex, WIND_NAMES[0].toLowerCase() as 'east' | 'south' | 'west' | 'north')
+    startMatch(
+      dealerIndex,
+      WIND_NAMES[0].toLowerCase() as 'east' | 'south' | 'west' | 'north',
+      localStorage.getItem('bonusTilesEnabled') === 'true'
+    )
   )
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [dealingIndex, setDealingIndex] = useState(0)
@@ -1187,10 +1203,11 @@ export function GameBoard() {
   const chowSequences = !hasPendingMahjong && !canClaimPung(match) ? findChowSequences(match) : []
   const hasPendingChow = chowSequences.length > 0
   const isDeal = dealingIndex < DEAL_TOTAL
-  const tileCount = isDeal ? 136 - dealingIndex : remainingWallTiles(match.wall).length
+  const wallTotal = match.wall[0].length * 8
+  const tileCount = isDeal ? wallTotal - dealingIndex : remainingWallTiles(match.wall).length
   const playerNames = [humanName || t('you'), npcNames[0], npcNames[1], npcNames[2]]
   const roundName = t(ROUND_KEYS[windRound])
-  const dealStartIndex = (match.nextDrawIndex - DEAL_TOTAL + 136 * 2) % 136
+  const dealStartIndex = (match.nextDrawIndex - DEAL_TOTAL + wallTotal * 2) % wallTotal
   const displayWall = buildDisplayWall(match.wall, dealingIndex, dealStartIndex)
   const canMahjong = !isDeal && !isOver && (canDeclareWin(match) || hasPendingMahjong)
   const canDraw =
@@ -1982,8 +1999,9 @@ export function GameBoard() {
       w.__devNullNextDrawPosition = () => {
         setMatch((current) => {
           const { nextDrawIndex, wall } = current
-          const sideIdx = Math.floor(nextDrawIndex / 34)
-          const stackIdx = Math.floor((nextDrawIndex % 34) / 2)
+          const devTps = wall[0].length * 2
+          const sideIdx = Math.floor(nextDrawIndex / devTps)
+          const stackIdx = Math.floor((nextDrawIndex % devTps) / 2)
           const isTop = nextDrawIndex % 2 === 0
           const newWall = wall.map((side, s) =>
             s !== sideIdx
@@ -2302,7 +2320,8 @@ export function GameBoard() {
   function startNewGame(nextDealerIndex: number, nextWindRound: number, nextGameInRound = 1) {
     const baseMatch = startMatch(
       nextDealerIndex,
-      WIND_NAMES[nextWindRound].toLowerCase() as 'east' | 'south' | 'west' | 'north'
+      WIND_NAMES[nextWindRound].toLowerCase() as 'east' | 'south' | 'west' | 'north',
+      bonusTilesEnabled
     )
     const newMatch = updateMatchSessionScores(baseMatch, sessionScores)
     const tiles = [...newMatch.hands[0]]
@@ -2721,6 +2740,23 @@ export function GameBoard() {
                   }}
                 >
                   🇬🇧 English{lang === 'en' ? ' ✓' : ''}
+                </button>
+              </li>
+              <li role="separator" className="settings-separator" />
+              <li>
+                <button
+                  data-testid="bonus-tiles-toggle"
+                  data-enabled={bonusTilesEnabled ? 'true' : 'false'}
+                  className="menu-item"
+                  onClick={() => {
+                    const next = !bonusTilesEnabled
+                    setBonusTilesEnabled(next)
+                    localStorage.setItem('bonusTilesEnabled', String(next))
+                    setSettingsMenuOpen(false)
+                  }}
+                >
+                  {t('settingsBonusTiles')}
+                  {bonusTilesEnabled ? ' ✓' : ''}
                 </button>
               </li>
             </ul>
