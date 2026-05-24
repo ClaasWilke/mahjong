@@ -104,6 +104,7 @@ const STRINGS = {
     detailedScoreTitle: 'Detailed Score',
     detailedScoreGame: 'Game',
     detailedScoreTotal: 'Total',
+    detailedScoreDealerTooltip: 'Dealer in this game',
 
     // ── Session over ──────────────────────────────────────────────────────────
     sessionOver: 'Session Over',
@@ -347,6 +348,7 @@ const STRINGS = {
     detailedScoreTitle: 'Gesamtübersicht',
     detailedScoreGame: 'Spiel',
     detailedScoreTotal: 'Gesamt',
+    detailedScoreDealerTooltip: 'Geber in dieser Partie',
 
     // ── Session over ──────────────────────────────────────────────────────────
     sessionOver: 'Spielende',

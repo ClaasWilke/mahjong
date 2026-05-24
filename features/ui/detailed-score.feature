@@ -74,3 +74,40 @@ Feature: Detailed Score dialog
     And I open the Match menu
     And I click the "Detailed Score" menu item
     Then the Detailed Score table has 2 game rows
+
+  # ── Story 127: dealer dot ─────────────────────────────────────────────────────
+
+  # With dealer fixed to East (index 0), South wins game 1.
+  # The deal passes to the next player: South (index 1) becomes dealer for game 2.
+  # In game row 1 the East cell carries the dealer dot; South/West/North do not.
+
+  Scenario: The dealer's cell in each game row shows a dot marker
+    Given the initial dealer is the human player via the test hook
+    And NPC South has won via the test hook
+    When I start a new match
+    And I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then in game row 1 the cell for wind "East" has the dealer dot
+    And in game row 1 the cell for wind "South" does not have the dealer dot
+    And in game row 1 the cell for wind "West" does not have the dealer dot
+    And in game row 1 the cell for wind "North" does not have the dealer dot
+
+  Scenario: The dealer dot moves to the correct column when the deal passes
+    Given the initial dealer is the human player via the test hook
+    And NPC South has won via the test hook
+    When I start a new match
+    And NPC South has won via the test hook
+    And I start a new match
+    And I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then in game row 1 the cell for wind "East" has the dealer dot
+    And in game row 2 the cell for wind "South" has the dealer dot
+    And in game row 2 the cell for wind "East" does not have the dealer dot
+
+  Scenario: The dealer dot carries a tooltip explaining its meaning
+    Given the initial dealer is the human player via the test hook
+    And NPC South has won via the test hook
+    When I start a new match
+    And I open the Match menu
+    And I click the "Detailed Score" menu item
+    Then the dealer dot in game row 1 has the tooltip "Dealer in this game"

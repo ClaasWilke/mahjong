@@ -401,12 +401,14 @@ function SessionOverBanner({
 
 function DetailedScoreDialog({
   gameHistory,
+  dealerHistory,
   sessionScores,
   playerNames,
   lang,
   onClose,
 }: {
   gameHistory: [number, number, number, number][]
+  dealerHistory: number[]
   sessionScores: [number, number, number, number]
   playerNames: string[]
   lang: Lang
@@ -448,11 +450,23 @@ function DetailedScoreDialog({
             {gameHistory.map((deltas, idx) => (
               <tr key={idx} data-testid="game-row" data-game-index={idx}>
                 <td>{idx + 1}</td>
-                {deltas.map((delta, i) => (
-                  <td key={i} data-wind={PHYSICAL_WINDS[i]}>
-                    {fmt(delta)} {t('pts')}
-                  </td>
-                ))}
+                {deltas.map((delta, i) => {
+                  const isDealer = dealerHistory[idx] === i
+                  return (
+                    <td key={i} data-wind={PHYSICAL_WINDS[i]} data-dealer={isDealer || undefined}>
+                      {isDealer && (
+                        <span
+                          data-testid="dealer-dot"
+                          className="dealer-dot"
+                          title={t('detailedScoreDealerTooltip')}
+                        >
+                          ●{' '}
+                        </span>
+                      )}
+                      {fmt(delta)} {t('pts')}
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>
@@ -1079,6 +1093,7 @@ export function GameBoard() {
   const [sessionOver, setSessionOver] = useState(false)
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
   const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
+  const [dealerHistory, setDealerHistory] = useState<number[]>([])
   const [lang, setLang] = useState<Lang>(
     () => (localStorage.getItem('lang') as Lang | null) ?? 'en'
   )
@@ -2063,9 +2078,11 @@ export function GameBoard() {
         prev[3] + deltas[3],
       ])
       setGameHistory((prev) => [...prev, deltas as [number, number, number, number]])
+      setDealerHistory((prev) => [...prev, dealerIndex])
     } else if (match.status === 'draw' && !hasAppliedPayment.current) {
       hasAppliedPayment.current = true
       setGameHistory((prev) => [...prev, [0, 0, 0, 0]])
+      setDealerHistory((prev) => [...prev, dealerIndex])
     }
   }, [match.status, match.winner, match.declaredSets])
 
@@ -2272,6 +2289,7 @@ export function GameBoard() {
     setSessionOver(false)
     setSessionScores([0, 0, 0, 0])
     setGameHistory([])
+    setDealerHistory([])
     setWindRound(0)
     setShowNewSessionConfirm(false)
     startNewGame(newDealer, 0, 1)
@@ -3129,6 +3147,7 @@ export function GameBoard() {
           {showDetailedScore && (
             <DetailedScoreDialog
               gameHistory={gameHistory}
+              dealerHistory={dealerHistory}
               sessionScores={sessionScores}
               playerNames={playerNames}
               onClose={() => setShowDetailedScore(false)}

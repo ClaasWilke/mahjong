@@ -79,3 +79,38 @@ Then(
     )
   }
 )
+
+Then(
+  'in game row {int} the cell for wind {string} has the dealer dot',
+  async function (this: E2EWorld, rowNum: number, wind: string) {
+    const row = this.page.locator(`[data-testid="game-row"][data-game-index="${rowNum - 1}"]`)
+    await row.waitFor({ state: 'visible' })
+    const dot = row.locator(`[data-wind="${wind}"] [data-testid="dealer-dot"]`)
+    assert.ok(await dot.isVisible(), `Expected dealer dot in row ${rowNum} wind "${wind}"`)
+  }
+)
+
+Then(
+  'in game row {int} the cell for wind {string} does not have the dealer dot',
+  async function (this: E2EWorld, rowNum: number, wind: string) {
+    const row = this.page.locator(`[data-testid="game-row"][data-game-index="${rowNum - 1}"]`)
+    await row.waitFor({ state: 'visible' })
+    const dot = row.locator(`[data-wind="${wind}"] [data-testid="dealer-dot"]`)
+    assert.ok(!(await dot.isVisible()), `Expected no dealer dot in row ${rowNum} wind "${wind}"`)
+  }
+)
+
+Then(
+  'the dealer dot in game row {int} has the tooltip {string}',
+  async function (this: E2EWorld, rowNum: number, expectedTooltip: string) {
+    const row = this.page.locator(`[data-testid="game-row"][data-game-index="${rowNum - 1}"]`)
+    await row.waitFor({ state: 'visible' })
+    const dot = row.locator('[data-testid="dealer-dot"]').first()
+    const title = await dot.getAttribute('title')
+    assert.strictEqual(
+      title,
+      expectedTooltip,
+      `Dealer dot tooltip: expected "${expectedTooltip}", got "${title}"`
+    )
+  }
+)

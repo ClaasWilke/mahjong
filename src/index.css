@@ -837,6 +837,14 @@ body {
   vertical-align: middle;
 }
 
+.dealer-dot {
+  color: #b8860b;
+  font-size: 0.75rem;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: default;
+}
+
 .app-header-menu {
   position: relative;
 }
