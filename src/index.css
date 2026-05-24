@@ -297,6 +297,20 @@ body {
   border-radius: 3px;
 }
 
+/* ── Revealed bonus tiles ─────────────────────────────────────────────────── */
+
+.revealed-bonus-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 10px;
+}
+
+.player-npc-area--col .revealed-bonus-tiles {
+  flex-direction: column;
+}
+
 /* ── Human hand ───────────────────────────────────────────────────────────── */
 
 .player-human {

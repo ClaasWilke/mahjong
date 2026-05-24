@@ -1,1 +1,1 @@
-Can you refine Story 37:? The special tiles should be enablable through the Settings menu. Please be aware, that the size of the wall has also to be adapted by the width of one tile per side. Bonus tiles must also be mentioned in the Help -> Rules page and in the scoring/score breakdown.
+

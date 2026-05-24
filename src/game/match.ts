@@ -571,13 +571,40 @@ export function startMatch(
   const allTiles = [...all.slice(startIndex), ...all.slice(0, startIndex)]
 
   const hands: [Tile[], Tile[], Tile[], Tile[]] = [[], [], [], []]
-  let idx = 0
+  const revealedBonusTiles: [BonusTile[], BonusTile[], BonusTile[], BonusTile[]] = [[], [], [], []]
+  let liveIdx = 0 // advances through allTiles from the live (draw) end
 
-  // Deal only regular tiles — skip bonus tiles (they'll be handled during play)
-  const dealTile = (): Tile => {
-    while (idx < allTiles.length) {
-      const t = allTiles[idx++]
+  // Initialise repIdx at the top tile of the last stack before startIndex (same
+  // formula used for nextReplacementIndex in the return statement below).
+  const rawRep = (startIndex - 1 + total) % total
+  const repS = Math.floor(rawRep / tps)
+  const repK = Math.floor((rawRep % tps) / 2)
+  let repIdx = repS * tps + repK * 2 // always even (top tile)
+  const consumedDeadIndices: number[] = []
+
+  // Draw one tile from the dead (replacement) end and advance repIdx.
+  const drawFromDeadEnd = (): Tile | BonusTile => {
+    const allTilesPos = (repIdx - startIndex + total) % total
+    const tile = allTiles[allTilesPos]
+    consumedDeadIndices.push(repIdx)
+    const isTop = repIdx % 2 === 0
+    repIdx = isTop ? repIdx + 1 : (repIdx - 3 + total) % total
+    return tile
+  }
+
+  // Deal regular tiles; any bonus tile encountered is set aside and a replacement
+  // is drawn from the dead end (matching the in-play bonus draw mechanic).
+  const dealTileForPlayer = (playerIndex: number): Tile => {
+    while (liveIdx < allTiles.length) {
+      const t = allTiles[liveIdx++]
       if (!isBonusTile(t)) return t as Tile
+      revealedBonusTiles[playerIndex].push(t as BonusTile)
+      let rep = drawFromDeadEnd()
+      while (isBonusTile(rep)) {
+        revealedBonusTiles[playerIndex].push(rep as BonusTile)
+        rep = drawFromDeadEnd()
+      }
+      return rep as Tile
     }
     throw new Error('Not enough regular tiles to deal')
   }
@@ -585,26 +612,37 @@ export function startMatch(
   for (let round = 0; round < 3; round++) {
     for (let p = 0; p < 4; p++) {
       for (let t = 0; t < 4; t++) {
-        hands[p].push(dealTile())
+        hands[p].push(dealTileForPlayer(p))
       }
     }
   }
   for (let p = 0; p < 4; p++) {
-    hands[p].push(dealTile())
+    hands[p].push(dealTileForPlayer(p))
   }
-  hands[dealerIndex].push(dealTile())
+  hands[dealerIndex].push(dealTileForPlayer(dealerIndex))
   hands[0] = sortHand(hands[0])
+
+  // Build the wall state, then null out any dead-end slots consumed during dealing.
+  let wallState = buildWallState(wall, startIndex, liveIdx)
+  for (const di of consumedDeadIndices) {
+    const ds = Math.floor(di / tps)
+    const dk = Math.floor((di % tps) / 2)
+    const dTop = di % 2 === 0
+    wallState = wallState.map((side, si) =>
+      si !== ds
+        ? side
+        : side.map((stack, ki) => {
+            if (ki !== dk) return stack
+            return dTop ? { top: null, bottom: stack.bottom } : { top: stack.top, bottom: null }
+          })
+    ) as WallState
+  }
 
   return {
     hands,
-    wall: buildWallState(wall, startIndex, idx),
-    nextDrawIndex: (startIndex + idx) % total,
-    nextReplacementIndex: (() => {
-      const raw = (startIndex - 1 + total) % total
-      const s = Math.floor(raw / tps)
-      const k = Math.floor((raw % tps) / 2)
-      return s * tps + k * 2
-    })(),
+    wall: wallState,
+    nextDrawIndex: (startIndex + liveIdx) % total,
+    nextReplacementIndex: repIdx,
     discardPiles: [[], [], [], []],
     status: 'playing',
     winner: null,
@@ -618,7 +656,7 @@ export function startMatch(
     prevailingWind,
     sessionScores: [0, 0, 0, 0],
     bonusTilesEnabled,
-    revealedBonusTiles: [[], [], [], []],
+    revealedBonusTiles,
   }
 }
 

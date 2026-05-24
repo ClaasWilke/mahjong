@@ -36,7 +36,7 @@ import {
 } from '../game/match'
 import type { NpcDifficulty } from '../game/npc'
 import type { WallState, WallStateStack, Match, LastAction, DeclaredSet } from '../game/match'
-import type { Tile } from '../game/tile'
+import type { Tile, BonusTile } from '../game/tile'
 import { tileImageSrc, backImageSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
 import { calculateScore, calculatePayments } from '../game/scoring'
@@ -47,7 +47,7 @@ import { decomposeWinningHand } from '../game/winning-hand'
 // ── Tile image ────────────────────────────────────────────────────────────────
 
 interface TileImgProps {
-  tile: Tile
+  tile: Tile | BonusTile
   faceUp: boolean
   orientation: Orientation
 }
@@ -273,6 +273,19 @@ function WallDisplay({
 
 // ── Action summary helpers ────────────────────────────────────────────────────
 
+function bonusTileName(bt: BonusTile, t: ReturnType<typeof makeT>): string {
+  if (bt.type === 'flower') {
+    const key = `bonusTile${bt.flower.charAt(0).toUpperCase()}${bt.flower.slice(1)}` as Parameters<
+      ReturnType<typeof makeT>
+    >[0]
+    return t(key)
+  }
+  const key = `bonusTile${bt.season.charAt(0).toUpperCase()}${bt.season.slice(1)}` as Parameters<
+    ReturnType<typeof makeT>
+  >[0]
+  return t(key)
+}
+
 function tileName(tile: Tile): string {
   if (tile.type === 'suit') {
     const suit = { bamboo: 'Bamboo', circles: 'Circle', characters: 'Character' }[tile.suit]
@@ -350,7 +363,7 @@ function formatAction(
     case 'mahjong':
       return t('actionMahjong', { name })
     case 'bonus-draw':
-      return t('actionDrew', { name })
+      return t('actionBonusTileDraw', { name, tile: bonusTileName(action.bonusTiles[0], t) })
   }
 }
 
@@ -985,6 +998,41 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
               <li>
                 <strong>{t('rulesSpecialPair')}</strong> — {t('rulesSpecialPairDesc')}
               </li>
+            </ul>
+          </section>
+
+          <section className="rules-section">
+            <h2 className="rules-section__heading">{t('rulesBonusTilesHeading')}</h2>
+            <p>{t('rulesBonusTilesIntro')}</p>
+            <div className="rules-tiles">
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">{t('rulesBonusTilesFlowersLabel')}</span>
+                {(['plumb', 'orchid', 'chrys', 'bamboo'] as const).map((name) => (
+                  <img
+                    key={name}
+                    data-testid="tile"
+                    src={`/bricks/flower_${name}n.gif`}
+                    alt={`Flower ${name}`}
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+              <div className="rules-tiles__group">
+                <span className="rules-tiles__label">{t('rulesBonusTilesSeasonsLabel')}</span>
+                {(['spring', 'summer', 'autumn', 'winter'] as const).map((name) => (
+                  <img
+                    key={name}
+                    data-testid="tile"
+                    src={`/bricks/season_${name}n.gif`}
+                    alt={`Season ${name}`}
+                    className="rules-tile"
+                  />
+                ))}
+              </div>
+            </div>
+            <ul className="rules-list">
+              <li>{t('rulesBonusTilesMechanic')}</li>
+              <li>{t('rulesBonusTilesScoring')}</li>
             </ul>
           </section>
 
@@ -2113,11 +2161,18 @@ export function GameBoard() {
     return () => clearTimeout(timer)
   }, [dealingIndex, dealDelay])
 
-  // After the deal animation finishes, log the deal entry
+  // After the deal animation finishes, log the deal entry and any bonus tiles drawn during the deal
   useEffect(() => {
     if (dealingIndex !== DEAL_TOTAL) return
     const dealerName = playerNames[dealerIndex]
-    setActionLog((prev) => [...prev, t('actionDealtTiles', { name: dealerName })])
+    const bonusEntries = match.bonusTilesEnabled
+      ? ([0, 1, 2, 3] as const).flatMap((i) =>
+          match.revealedBonusTiles[i].map((bt) =>
+            t('actionBonusTileDraw', { name: playerNames[i], tile: bonusTileName(bt, t) })
+          )
+        )
+      : []
+    setActionLog((prev) => [...prev, t('actionDealtTiles', { name: dealerName }), ...bonusEntries])
   }, [dealingIndex])
 
   // After the deal animation finishes, if an NPC is the dealer they go first
@@ -2223,6 +2278,12 @@ export function GameBoard() {
           formatAction(match.lastAction!, playerNames, t),
         ])
       }
+    } else if (match.lastAction.kind === 'bonus-draw') {
+      const name = playerNames[match.lastAction.playerIndex]
+      const entries = match.lastAction.bonusTiles.map((bt) =>
+        t('actionBonusTileDraw', { name, tile: bonusTileName(bt, t) })
+      )
+      setActionLog((prev) => [...prev, ...entries])
     } else if (match.lastAction.kind === 'kong' && match.lastAction.playerIndex === 0) {
       // Human Kong (claimed, concealed, or promoted) is always followed by a replacement draw
       const drawEntry = formatAction({ kind: 'draw', playerIndex: 0 }, playerNames, t)
@@ -2903,6 +2964,22 @@ export function GameBoard() {
                         <TileImg key={i} tile={tile} faceUp={false} orientation="s" />
                       ))}
               </div>
+              {match.bonusTilesEnabled && (
+                <div
+                  data-testid="revealed-bonus-tiles"
+                  data-player-index={2}
+                  className="revealed-bonus-tiles"
+                >
+                  {match.revealedBonusTiles[2].map((bt, i) => (
+                    <img
+                      key={i}
+                      src={tileImageSrc(bt, 's')}
+                      alt=""
+                      className="revealed-bonus-tile"
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -2949,6 +3026,22 @@ export function GameBoard() {
                 )}
               </div>
               <div className="player-npc-area player-npc-area--col">
+                {match.bonusTilesEnabled && (
+                  <div
+                    data-testid="revealed-bonus-tiles"
+                    data-player-index={1}
+                    className="revealed-bonus-tiles"
+                  >
+                    {match.revealedBonusTiles[1].map((bt, i) => (
+                      <img
+                        key={i}
+                        src={tileImageSrc(bt, 'e')}
+                        alt=""
+                        className="revealed-bonus-tile"
+                      />
+                    ))}
+                  </div>
+                )}
                 <div
                   data-testid="npc-declared-sets"
                   data-wind="South"
@@ -3069,6 +3162,22 @@ export function GameBoard() {
                           <TileImg key={i} tile={tile} faceUp={false} orientation="w" />
                         ))}
                 </div>
+                {match.bonusTilesEnabled && (
+                  <div
+                    data-testid="revealed-bonus-tiles"
+                    data-player-index={3}
+                    className="revealed-bonus-tiles"
+                  >
+                    {match.revealedBonusTiles[3].map((bt, i) => (
+                      <img
+                        key={i}
+                        src={tileImageSrc(bt, 'w')}
+                        alt=""
+                        className="revealed-bonus-tile"
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -3111,6 +3220,22 @@ export function GameBoard() {
               )}
             </div>
             <div data-testid="player-human" className="player-human">
+              {match.bonusTilesEnabled && (
+                <div
+                  data-testid="revealed-bonus-tiles"
+                  data-player-index={0}
+                  className="revealed-bonus-tiles"
+                >
+                  {match.revealedBonusTiles[0].map((bt, i) => (
+                    <img
+                      key={i}
+                      src={tileImageSrc(bt, 'n')}
+                      alt=""
+                      className="revealed-bonus-tile"
+                    />
+                  ))}
+                </div>
+              )}
               <div data-testid="declared-sets" className="declared-sets">
                 {match.declaredSets[0].map((set, i) => (
                   <div key={i} data-testid="declared-set" className="declared-set">

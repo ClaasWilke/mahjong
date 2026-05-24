@@ -80,6 +80,15 @@ Feature: Help menu and Rules page
     And I close the rules page
     Then the rules page is not visible
 
+  # ── Story 132: Bonus Tiles section ──────────────────────────────────────────
+
+  Scenario: The rules page has a section on bonus tiles
+    When I open the Help menu
+    And I click the "Rules" entry in the Help menu
+    Then the rules page contains a "Bonus Tiles" section
+
+  # ── Story 73: Close and return to match (continued) ──────────────────────────
+
   Scenario: Closing the rules page returns to the match in progress
     Given the game is set up for safe discards via the test hook
     When I open the Help menu

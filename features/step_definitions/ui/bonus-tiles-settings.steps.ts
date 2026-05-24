@@ -61,6 +61,17 @@ When('the user starts a new match', async function (this: E2EWorld) {
   })
 })
 
+Then('no bonus tile areas are visible on the board', async function (this: E2EWorld) {
+  const count = await this.page.locator('[data-testid="revealed-bonus-tiles"]').count()
+  assert.strictEqual(count, 0, `Expected no revealed bonus tile areas, got ${count}`)
+})
+
+Then('all four players have a bonus tile area on the board', async function (this: E2EWorld) {
+  const areas = this.page.locator('[data-testid="revealed-bonus-tiles"]')
+  const count = await areas.count()
+  assert.strictEqual(count, 4, `Expected 4 bonus tile areas, got ${count}`)
+})
+
 Then('the wall displays {int} stacks per side', async function (this: E2EWorld, count: number) {
   const sides = this.page.locator('[data-testid="wall-side"]')
   const sideCount = await sides.count()

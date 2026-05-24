@@ -5,7 +5,7 @@ import { decomposeWinningHand, isSevenPairsHand } from './winning-hand'
 export interface ScoreLine {
   label: string
   points: number
-  tiles?: Tile[]
+  tiles?: (Tile | BonusTile)[]
 }
 
 export interface ScoreBreakdown {
@@ -214,12 +214,14 @@ export function calculateScore(
         lines.push({
           label: isOwn ? `Own Flower: ${name}` : `Flower: ${name}`,
           points: isOwn ? 2 : 1,
+          tiles: [bt],
         })
       } else {
         const name = bt.season.charAt(0).toUpperCase() + bt.season.slice(1)
         lines.push({
           label: isOwn ? `Own Season: ${name}` : `Season: ${name}`,
           points: isOwn ? 2 : 1,
+          tiles: [bt],
         })
       }
     }

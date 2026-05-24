@@ -72,7 +72,7 @@ Feature: Bonus Tiles — tile set, wall, and replacement mechanic
     And one tile has been removed from the human player's hand
     When the human player draws from the wall
     Then the "Spring" bonus tile is set aside for the human player
-    And no bonus tile is set aside for NPC 1
+    And NPC 1's hand does not contain the "Spring" bonus tile
 
   # ── NPC draws a bonus tile ────────────────────────────────────────────────────
 

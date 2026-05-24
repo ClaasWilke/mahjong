@@ -100,6 +100,7 @@ const STRINGS = {
     bonusTilePlum: 'Plum',
     bonusTileOrchid: 'Orchid',
     bonusTileChrysanthemum: 'Chrysanthemum',
+    bonusTileBamboo: 'Bamboo',
     bonusTileSpring: 'Spring',
     bonusTileSummer: 'Summer',
     bonusTileAutumn: 'Autumn',
@@ -133,6 +134,7 @@ const STRINGS = {
     // ── Action log ────────────────────────────────────────────────────────────
     actionLogHeader: 'Action log',
     actionDrew: '{name} drew a tile',
+    actionBonusTileDraw: '{name} set aside {tile} (bonus tile) and drew a replacement',
     actionDiscarded: '{name} discarded {tile}',
     actionPung: '{name} claimed a Pung',
     actionChow: '{name} claimed a Chow',
@@ -260,6 +262,16 @@ const STRINGS = {
     rulesSpecialPair: 'Special pair',
     rulesSpecialPairDesc: 'a pair of a dragon, your seat wind, or the prevailing wind: +2 pts.',
 
+    rulesBonusTilesHeading: 'Bonus Tiles',
+    rulesBonusTilesIntro:
+      'Flowers and seasons are optional bonus tiles (enable in Settings → Bonus Tiles). The set contains four flowers (Plum, Orchid, Chrysanthemum, Bamboo) and four seasons (Spring, Summer, Autumn, Winter), one of each.',
+    rulesBonusTilesMechanic:
+      'When a bonus tile is drawn, it is automatically set aside face-up and a replacement tile is drawn from the wall.',
+    rulesBonusTilesScoring:
+      'Each bonus tile scores +1 pt. If the tile number (1–4) matches your seat position (East = 1, South = 2, West = 3, North = 4), it scores +2 pts instead.',
+    rulesBonusTilesFlowersLabel: 'Flowers',
+    rulesBonusTilesSeasonsLabel: 'Seasons',
+
     rulesSessionHeading: 'Session Structure',
     rulesSessionBody: 'A full session consists of four rounds — East, South, West, and North.',
     rulesSessionRounds:
@@ -370,6 +382,7 @@ const STRINGS = {
     bonusTilePlum: 'Pflaume',
     bonusTileOrchid: 'Orchidee',
     bonusTileChrysanthemum: 'Chrysantheme',
+    bonusTileBamboo: 'Bambus',
     bonusTileSpring: 'Frühling',
     bonusTileSummer: 'Sommer',
     bonusTileAutumn: 'Herbst',
@@ -403,6 +416,7 @@ const STRINGS = {
     // ── Action log ────────────────────────────────────────────────────────────
     actionLogHeader: 'Aktionsprotokoll',
     actionDrew: '{name} zog einen Stein',
+    actionBonusTileDraw: '{name} legte {tile} (Bonusstein) beiseite und zog einen Ersatz',
     actionDiscarded: '{name} legte {tile} ab',
     actionPung: '{name} beanspruchte ein Pung',
     actionChow: '{name} beanspruchte ein Chow',
@@ -532,6 +546,16 @@ const STRINGS = {
     rulesSpecialPairDesc:
       'Ein Paar aus einem Drachen, Ihrem eigenen Wind oder dem Rundenwind: +2 Pkt.',
 
+    rulesBonusTilesHeading: 'Bonussteine',
+    rulesBonusTilesIntro:
+      'Blumen und Jahreszeiten sind optionale Bonussteine (aktivierbar unter Einstellungen → Bonussteine). Das Set enthält vier Blumen (Pflaume, Orchidee, Chrysantheme, Bambus) und vier Jahreszeiten (Frühling, Sommer, Herbst, Winter), jeweils einmal.',
+    rulesBonusTilesMechanic:
+      'Wird ein Bonusstein gezogen, wird er automatisch offen beiseitegelegt und ein Ersatzstein von der Mauer gezogen.',
+    rulesBonusTilesScoring:
+      'Jeder Bonusstein zählt +1 Pkt. Entspricht die Zahl des Steins (1–4) Ihrer Sitzposition (Ost = 1, Süd = 2, West = 3, Nord = 4), zählt er +2 Pkt.',
+    rulesBonusTilesFlowersLabel: 'Blumen',
+    rulesBonusTilesSeasonsLabel: 'Jahreszeiten',
+
     rulesSessionHeading: 'Partiestruktur',
     rulesSessionBody: 'Eine vollständige Partie besteht aus vier Runden — Ost, Süd, West und Nord.',
     rulesSessionRounds:
@@ -603,7 +627,7 @@ export function localiseScoreLabel(label: string, t: ReturnType<typeof makeT>): 
     Plum: 'bonusTilePlum',
     Orchid: 'bonusTileOrchid',
     Chrysanthemum: 'bonusTileChrysanthemum',
-    Bamboo: 'tileBamboo',
+    Bamboo: 'bonusTileBamboo',
     Spring: 'bonusTileSpring',
     Summer: 'bonusTileSummer',
     Autumn: 'bonusTileAutumn',
