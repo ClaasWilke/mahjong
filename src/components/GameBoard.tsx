@@ -1126,7 +1126,7 @@ function ScoreDialog({
   const paymentText =
     winnerIndex === 0
       ? t('paymentHumanWins', { name: displayName, pts: total })
-      : t('paymentHumanLoses', { you: displayName, winner: playerNames[winnerIndex], pts: total })
+      : t('paymentHumanLoses', { winner: playerNames[winnerIndex], pts: total })
   return (
     <div className="score-dialog-overlay">
       <div data-testid="score-dialog" className="score-dialog" role="dialog" aria-modal="true">

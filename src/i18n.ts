@@ -69,7 +69,7 @@ const STRINGS = {
     scoreBreakdownTitle: 'Score Breakdown',
     scoreTotal: 'Total',
     paymentHumanWins: 'Each player pays {name} {pts} pts',
-    paymentHumanLoses: '{you} pays {winner} {pts} pts',
+    paymentHumanLoses: 'Each player pays {winner} {pts} pts',
 
     // ── Score line labels ─────────────────────────────────────────────────────
     scoreLabelBase: 'Base',
@@ -351,7 +351,7 @@ const STRINGS = {
     scoreBreakdownTitle: 'Punkteaufschlüsselung',
     scoreTotal: 'Gesamt',
     paymentHumanWins: 'Jeder Spieler zahlt {name} {pts} Pkt.',
-    paymentHumanLoses: '{you} zahlt {winner} {pts} Pkt.',
+    paymentHumanLoses: 'Jeder Spieler zahlt {winner} {pts} Pkt.',
 
     // ── Score line labels ─────────────────────────────────────────────────────
     scoreLabelBase: 'Basis',
