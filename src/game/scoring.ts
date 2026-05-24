@@ -1,4 +1,4 @@
-import type { Tile, SuitTile } from './tile'
+import type { Tile, SuitTile, BonusTile } from './tile'
 import type { DeclaredSet } from './match'
 import { decomposeWinningHand, isSevenPairsHand } from './winning-hand'
 
@@ -16,6 +16,7 @@ export interface ScoreBreakdown {
 export interface ScoreContext {
   seatWind?: 'east' | 'south' | 'west' | 'north'
   prevailingWind?: 'east' | 'south' | 'west' | 'north'
+  revealedBonusTiles?: BonusTile[]
 }
 
 function tileLabel(tile: Tile): string {
@@ -198,6 +199,29 @@ export function calculateScore(
         (pairTile as { wind: string }).wind === prevailingWind
       )
         lines.push({ label: 'Prevailing Wind Pair', points: 2, tiles: pair })
+    }
+  }
+
+  // ── Bonus tile scoring ───────────────────────────────────────────────────────
+  const WIND_SEAT: Record<string, number> = { east: 1, south: 2, west: 3, north: 4 }
+  const { revealedBonusTiles } = context
+  if (revealedBonusTiles && revealedBonusTiles.length > 0) {
+    const seatPos = context.seatWind ? WIND_SEAT[context.seatWind] : 0
+    for (const bt of revealedBonusTiles) {
+      const isOwn = seatPos > 0 && bt.number === seatPos
+      if (bt.type === 'flower') {
+        const name = bt.flower.charAt(0).toUpperCase() + bt.flower.slice(1)
+        lines.push({
+          label: isOwn ? `Own Flower: ${name}` : `Flower: ${name}`,
+          points: isOwn ? 2 : 1,
+        })
+      } else {
+        const name = bt.season.charAt(0).toUpperCase() + bt.season.slice(1)
+        lines.push({
+          label: isOwn ? `Own Season: ${name}` : `Season: ${name}`,
+          points: isOwn ? 2 : 1,
+        })
+      }
     }
   }
 

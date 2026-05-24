@@ -2141,6 +2141,7 @@ export function GameBoard() {
       const score = calculateScore(match.declaredSets[match.winner], match.hands[match.winner], {
         seatWind: winds[(match.winner - dealerIndex + 4) % 4],
         prevailingWind: winds[windRound],
+        revealedBonusTiles: match.bonusTilesEnabled ? match.revealedBonusTiles[match.winner] : [],
       }).total
       const deltas = calculatePayments(score, match.winner)
       setSessionScores((prev) => [
@@ -3166,6 +3167,9 @@ export function GameBoard() {
                       prevailingWind: WIND_NAMES[
                         windRound
                       ].toLowerCase() as ScoreContext['prevailingWind'],
+                      revealedBonusTiles: match.bonusTilesEnabled
+                        ? match.revealedBonusTiles[0]
+                        : [],
                     }).total
                   }{' '}
                   {t('pts')}
@@ -3198,6 +3202,9 @@ export function GameBoard() {
                       prevailingWind: WIND_NAMES[
                         windRound
                       ].toLowerCase() as ScoreContext['prevailingWind'],
+                      revealedBonusTiles: match.bonusTilesEnabled
+                        ? match.revealedBonusTiles[npcWinner]
+                        : [],
                     }).total
                   }{' '}
                   {t('pts')}
@@ -3229,6 +3236,9 @@ export function GameBoard() {
                 prevailingWind: WIND_NAMES[
                   windRound
                 ].toLowerCase() as ScoreContext['prevailingWind'],
+                revealedBonusTiles: match.bonusTilesEnabled
+                  ? match.revealedBonusTiles[isHumanWinner ? 0 : (npcWinner ?? 0)]
+                  : [],
               }}
               onClose={() => setShowScoreDialog(false)}
               lang={lang}

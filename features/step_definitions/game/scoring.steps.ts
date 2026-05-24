@@ -3,11 +3,22 @@ import assert from 'node:assert'
 import { calculateScore } from '../../../src/game/scoring'
 import type { ScoreBreakdown, ScoreContext } from '../../../src/game/scoring'
 import type { DeclaredSet } from '../../../src/game/match'
-import type { Tile } from '../../../src/game/tile'
+import type { Tile, BonusTile } from '../../../src/game/tile'
 
 interface ScoringWorld {
   breakdown: ScoreBreakdown
   context: ScoreContext
+}
+
+const BONUS_TILE_MAP: Record<string, BonusTile> = {
+  Plum: { type: 'flower', flower: 'plum', number: 1 },
+  Orchid: { type: 'flower', flower: 'orchid', number: 2 },
+  Chrysanthemum: { type: 'flower', flower: 'chrysanthemum', number: 3 },
+  Bamboo: { type: 'flower', flower: 'bamboo', number: 4 },
+  Spring: { type: 'season', season: 'spring', number: 1 },
+  Summer: { type: 'season', season: 'summer', number: 2 },
+  Autumn: { type: 'season', season: 'autumn', number: 3 },
+  Winter: { type: 'season', season: 'winter', number: 4 },
 }
 
 Before(function (this: ScoringWorld) {
@@ -166,11 +177,21 @@ Given(
   'my seat wind is {string} and the prevailing wind is {string}',
   function (this: ScoringWorld, seatWind: string, prevailingWind: string) {
     this.context = {
+      ...this.context,
       seatWind: seatWind.toLowerCase() as ScoreContext['seatWind'],
       prevailingWind: prevailingWind.toLowerCase() as ScoreContext['prevailingWind'],
     }
   }
 )
+
+Given('I revealed the bonus tile {string}', function (this: ScoringWorld, name: string) {
+  const bt = BONUS_TILE_MAP[name]
+  if (!bt) throw new Error(`Unknown bonus tile name: "${name}"`)
+  this.context = {
+    ...this.context,
+    revealedBonusTiles: [...(this.context.revealedBonusTiles ?? []), bt],
+  }
+})
 
 When(
   'I calculate the score for declared sets {string} and winning hand tiles {string}',

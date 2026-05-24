@@ -91,6 +91,19 @@ const STRINGS = {
     scoreLabelDragonPair: 'Dragon Pair',
     scoreLabelSeatWindPair: 'Seat Wind Pair',
     scoreLabelPrevailingWindPair: 'Prevailing Wind Pair',
+    scoreLabelFlower: 'Flower: {name}',
+    scoreLabelOwnFlower: 'Own Flower: {name}',
+    scoreLabelSeason: 'Season: {name}',
+    scoreLabelOwnSeason: 'Own Season: {name}',
+
+    // ── Bonus tile names (used in score labels) ───────────────────────────────
+    bonusTilePlum: 'Plum',
+    bonusTileOrchid: 'Orchid',
+    bonusTileChrysanthemum: 'Chrysanthemum',
+    bonusTileSpring: 'Spring',
+    bonusTileSummer: 'Summer',
+    bonusTileAutumn: 'Autumn',
+    bonusTileWinter: 'Winter',
 
     // ── Tile names (used in score labels) ─────────────────────────────────────
     tileBamboo: 'Bamboo',
@@ -348,6 +361,19 @@ const STRINGS = {
     scoreLabelDragonPair: 'Drachen-Paar',
     scoreLabelSeatWindPair: 'Sitzwind-Paar',
     scoreLabelPrevailingWindPair: 'Rundwind-Paar',
+    scoreLabelFlower: 'Blume: {name}',
+    scoreLabelOwnFlower: 'Eigene Blume: {name}',
+    scoreLabelSeason: 'Jahreszeit: {name}',
+    scoreLabelOwnSeason: 'Eigene Jahreszeit: {name}',
+
+    // ── Bonus tile names (used in score labels) ───────────────────────────────
+    bonusTilePlum: 'Pflaume',
+    bonusTileOrchid: 'Orchidee',
+    bonusTileChrysanthemum: 'Chrysantheme',
+    bonusTileSpring: 'Frühling',
+    bonusTileSummer: 'Sommer',
+    bonusTileAutumn: 'Herbst',
+    bonusTileWinter: 'Winter',
 
     // ── Tile names (used in score labels) ─────────────────────────────────────
     tileBamboo: 'Bambus',
@@ -573,6 +599,21 @@ export function localiseScoreLabel(label: string, t: ReturnType<typeof makeT>): 
     return name
   }
 
+  const BONUS_TILE_NAMES: Record<string, StringKey> = {
+    Plum: 'bonusTilePlum',
+    Orchid: 'bonusTileOrchid',
+    Chrysanthemum: 'bonusTileChrysanthemum',
+    Bamboo: 'tileBamboo',
+    Spring: 'bonusTileSpring',
+    Summer: 'bonusTileSummer',
+    Autumn: 'bonusTileAutumn',
+    Winter: 'bonusTileWinter',
+  }
+  const translateBonusTileName = (name: string): string => {
+    const key = BONUS_TILE_NAMES[name]
+    return key ? t(key) : name
+  }
+
   const static_: Record<string, StringKey> = {
     Base: 'scoreLabelBase',
     'Seven Pairs': 'scoreLabelSevenPairs',
@@ -592,15 +633,19 @@ export function localiseScoreLabel(label: string, t: ReturnType<typeof makeT>): 
   }
   if (static_[label]) return t(static_[label])
 
-  const patterns: [RegExp, StringKey][] = [
-    [/^Concealed Kong of (.+)$/, 'scoreLabelConcealedKongOf'],
-    [/^Concealed Pung of (.+)$/, 'scoreLabelConcealedPungOf'],
-    [/^Kong of (.+)$/, 'scoreLabelKongOf'],
-    [/^Pung of (.+)$/, 'scoreLabelPungOf'],
+  const patterns: [RegExp, StringKey, boolean][] = [
+    [/^Concealed Kong of (.+)$/, 'scoreLabelConcealedKongOf', false],
+    [/^Concealed Pung of (.+)$/, 'scoreLabelConcealedPungOf', false],
+    [/^Kong of (.+)$/, 'scoreLabelKongOf', false],
+    [/^Pung of (.+)$/, 'scoreLabelPungOf', false],
+    [/^Own Flower: (.+)$/, 'scoreLabelOwnFlower', true],
+    [/^Own Season: (.+)$/, 'scoreLabelOwnSeason', true],
+    [/^Flower: (.+)$/, 'scoreLabelFlower', true],
+    [/^Season: (.+)$/, 'scoreLabelSeason', true],
   ]
-  for (const [re, key] of patterns) {
+  for (const [re, key, isBonus] of patterns) {
     const m = label.match(re)
-    if (m) return t(key, { name: translateTileName(m[1]) })
+    if (m) return t(key, { name: isBonus ? translateBonusTileName(m[1]) : translateTileName(m[1]) })
   }
   return label
 }
