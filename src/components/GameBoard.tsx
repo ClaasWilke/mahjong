@@ -905,6 +905,37 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                 </span>
               </li>
               <li>
+                <strong>{t('rulesAllTerminalsHonours')}</strong> —{' '}
+                {t('rulesAllTerminalsHonoursDesc')}
+                <span className="rules-inline-tiles">
+                  {(
+                    ['bamboo1n', 'bamboo9n', 'lotus1n', 'lotus9n', 'windwn', 'dragonrn'] as const
+                  ).map((name, i) => (
+                    <img
+                      key={i}
+                      data-testid="tile"
+                      src={`/bricks/${name}.gif`}
+                      alt={name}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
+              </li>
+              <li>
+                <strong>{t('rulesAllHonours')}</strong> — {t('rulesAllHonoursDesc')}
+                <span className="rules-inline-tiles">
+                  {(['winden', 'windwn', 'dragonrn', 'dragongn'] as const).map((name, i) => (
+                    <img
+                      key={i}
+                      data-testid="tile"
+                      src={`/bricks/${name}.gif`}
+                      alt={name}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
+              </li>
+              <li>
                 <strong>{t('rulesThreeDragons')}</strong> — {t('rulesThreeDragonsDesc')}
                 <span className="rules-inline-tiles">
                   {['r', 'g', 'w'].map((d) => (

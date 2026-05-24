@@ -133,6 +133,13 @@ export function calculateScore(
       lines.push({ label: 'Half Flush', points: 4 })
     }
 
+    // All Honours / All Terminals & Honours (mutually exclusive — higher bonus wins)
+    if (suitTiles.length === 0) {
+      lines.push({ label: 'All Honours', points: 8 })
+    } else if (tiles.every(isTerminalOrHonour)) {
+      lines.push({ label: 'All Terminals & Honours', points: 4 })
+    }
+
     // Three Dragons: Pungs of all three dragon types
     const allPungMelds = [
       ...declaredSets.filter((s) => isPung(s.tiles)).map((s) => s.tiles),

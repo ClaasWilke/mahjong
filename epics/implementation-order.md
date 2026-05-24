@@ -126,7 +126,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 35. Score special hands (all-concealed, all-pungs, dragon sets, wind sets, etc.)
 - [x] 36. Show a detailed score breakdown after each match
 - [x] 128. Seven Pairs: valid winning hand of seven identical pairs; update win detection, shanten, scoring (+4 pts bonus), NPC awareness, and the Help → Rules page
-- [ ] 129. All Terminals & Honours (+4 pts) and All Honours (+8 pts) scoring bonuses; document both in the Help → Rules page
+- [x] 129. All Terminals & Honours (+4 pts) and All Honours (+8 pts) scoring bonuses; document both in the Help → Rules page
 - [ ] 130. _(optional)_ Bonus tiles: Settings toggle + tile set + wall extension + replacement mechanic + action log
 - [ ] 131. _(optional)_ Bonus tiles: scoring (+1 pt / +2 pts for own tile) and score breakdown
 - [ ] 132. _(optional)_ Bonus tiles: display revealed tiles per player + Help → Rules page

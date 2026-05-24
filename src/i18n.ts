@@ -79,6 +79,8 @@ const STRINGS = {
     scoreLabelSevenPairs: 'Seven Pairs',
     scoreLabelAllConcealed: 'All Concealed',
     scoreLabelAllPungs: 'All Pungs',
+    scoreLabelAllTerminalsHonours: 'All Terminals & Honours',
+    scoreLabelAllHonours: 'All Honours',
     scoreLabelFullFlush: 'Full Flush',
     scoreLabelHalfFlush: 'Half Flush',
     scoreLabelThreeDragons: 'Three Dragons',
@@ -221,6 +223,12 @@ const STRINGS = {
       'every tile (including the pair) belongs to one suit, no honour tiles: +12 pts.',
     rulesHalfFlush: 'Half Flush',
     rulesHalfFlushDesc: 'all suit tiles from one suit, mixed with honour tiles: +4 pts.',
+    rulesAllTerminalsHonours: 'All Terminals & Honours',
+    rulesAllTerminalsHonoursDesc:
+      'every tile (including declared sets) is a 1, a 9, a wind, or a dragon — no simples: +4 pts.',
+    rulesAllHonours: 'All Honours',
+    rulesAllHonoursDesc:
+      'every tile is a wind or dragon tile — no suit tiles at all: +8 pts. A hand that qualifies for All Honours does not also score All Terminals & Honours.',
     rulesThreeDragons: 'Three Dragons',
     rulesThreeDragonsDesc:
       'Pungs (or Kongs) of all three dragon types (Red, Green, White): +16 pts.',
@@ -327,6 +335,8 @@ const STRINGS = {
     scoreLabelSevenPairs: 'Sieben Paare',
     scoreLabelAllConcealed: 'Alle verdeckt',
     scoreLabelAllPungs: 'Alle Pungs',
+    scoreLabelAllTerminalsHonours: 'Alle Terminal- und Ehrensteine',
+    scoreLabelAllHonours: 'Nur Ehrensteine',
     scoreLabelFullFlush: 'Full Flush',
     scoreLabelHalfFlush: 'Half Flush',
     scoreLabelThreeDragons: 'Drei Drachen',
@@ -472,6 +482,12 @@ const STRINGS = {
       'Alle Steine (einschließlich Paar) einer einzigen Farbe, keine Ehrensteine: +12 Pkt.',
     rulesHalfFlush: 'Halbe Farbe',
     rulesHalfFlushDesc: 'Alle Farbsteine einer Farbe, gemischt mit Ehrensteinen: +4 Pkt.',
+    rulesAllTerminalsHonours: 'Alle Terminals & Ehrensteine',
+    rulesAllTerminalsHonoursDesc:
+      'Jeder Stein (inkl. offener Sätze) ist eine 1, eine 9, ein Wind- oder Drachenstein — keine einfachen Steine: +4 Pkt.',
+    rulesAllHonours: 'Nur Ehrensteine',
+    rulesAllHonoursDesc:
+      'Jeder Stein ist ein Wind- oder Drachenstein — keine Farbsteine: +8 Pkt. Eine Hand, die für „Nur Ehrensteine" qualifiziert, erzielt keinen zusätzlichen „Alle Terminals & Ehrensteine"-Bonus.',
     rulesThreeDragons: 'Drei Drachen',
     rulesThreeDragonsDesc: 'Pungs (oder Kongs) aller drei Drachenarten (Rot, Grün, Weiß): +16 Pkt.',
     rulesFourWinds: 'Vier Winde',
@@ -560,6 +576,8 @@ export function localiseScoreLabel(label: string, t: ReturnType<typeof makeT>): 
     'Seven Pairs': 'scoreLabelSevenPairs',
     'All Concealed': 'scoreLabelAllConcealed',
     'All Pungs': 'scoreLabelAllPungs',
+    'All Terminals & Honours': 'scoreLabelAllTerminalsHonours',
+    'All Honours': 'scoreLabelAllHonours',
     'Full Flush': 'scoreLabelFullFlush',
     'Half Flush': 'scoreLabelHalfFlush',
     'Three Dragons': 'scoreLabelThreeDragons',
