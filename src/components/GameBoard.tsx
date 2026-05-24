@@ -2020,6 +2020,77 @@ export function GameBoard() {
           winner: null,
         }))
       }
+      const bonusTileForTest: BonusTile = { type: 'flower', flower: 'plum', number: 1 }
+      const injectBonusTileAtNextDraw = (current: Match): Match => {
+        const { nextDrawIndex, wall } = current
+        const tps = wall[0].length * 2
+        const sideIdx = Math.floor(nextDrawIndex / tps)
+        const stackIdx = Math.floor((nextDrawIndex % tps) / 2)
+        const isTop = nextDrawIndex % 2 === 0
+        const newWall = wall.map((side, s) =>
+          s !== sideIdx
+            ? side
+            : side.map((st, i) => {
+                if (i !== stackIdx) return st
+                return isTop
+                  ? { top: bonusTileForTest, bottom: st.bottom }
+                  : { top: st.top, bottom: bonusTileForTest }
+              })
+        ) as typeof wall
+        return { ...current, wall: newWall }
+      }
+      // 13-tile hand so canDraw is satisfied (requires exactly 13 tiles)
+      const humanReadyToDrawHand: Tile[] = [
+        ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
+          type: 'suit' as const,
+          suit: 'bamboo' as const,
+          value: v,
+        })),
+        ...([1, 2, 3, 4] as const).map((v) => ({
+          type: 'suit' as const,
+          suit: 'circles' as const,
+          value: v,
+        })),
+      ]
+      w.__devSetBonusTileForHumanDraw = () => {
+        setMatch((current) =>
+          injectBonusTileAtNextDraw({
+            ...current,
+            hands: [humanReadyToDrawHand as Match['hands'][0], ...safeNpcHands] as Match['hands'],
+            discardPiles: [[], [], [], []],
+            declaredSets: [[], [], [], []],
+            pendingClaim: null,
+            humanMustDiscard: false,
+            bonusTilesEnabled: true,
+            revealedBonusTiles: [[], [], [], []],
+            status: 'playing',
+            winner: null,
+          })
+        )
+      }
+      w.__devSetBonusTileForNpcDraw = () => {
+        setMatch((current) =>
+          injectBonusTileAtNextDraw({
+            ...current,
+            // 14 tiles: human must discard; NPC South draws next (nextDrawIndex)
+            hands: [
+              [
+                ...safeHumanHand,
+                { type: 'suit' as const, suit: 'bamboo' as const, value: 1 },
+              ] as Match['hands'][0],
+              ...safeNpcHands,
+            ] as Match['hands'],
+            discardPiles: [[], [], [], []],
+            declaredSets: [[], [], [], []],
+            pendingClaim: null,
+            humanMustDiscard: true,
+            bonusTilesEnabled: true,
+            revealedBonusTiles: [[], [], [], []],
+            status: 'playing',
+            winner: null,
+          })
+        )
+      }
       w.__devSetHumanReadyToDraw = () => {
         const drawHand: Tile[] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => ({
           type: 'suit' as const,
@@ -2261,10 +2332,22 @@ export function GameBoard() {
     if (!match.lastAction) return
     if (match.lastAction.kind === 'discard' && match.lastAction.playerIndex === 0) return
     if (match.lastAction.kind === 'discard' && match.lastAction.playerIndex !== 0) {
+      const action = match.lastAction
+      const bonusEntries =
+        action.drawnBonusTiles?.map((bt) =>
+          t('actionBonusTileDraw', {
+            name: playerNames[action.playerIndex],
+            tile: bonusTileName(bt, t),
+          })
+        ) ?? []
       if (skipNpcDrawBeforeDiscard.current) {
         // Post-claim discard (Pung/Kong): the NPC claimed, not drew — no draw entry
         skipNpcDrawBeforeDiscard.current = false
-        setActionLog((prev) => [...prev, formatAction(match.lastAction!, playerNames, t)])
+        setActionLog((prev) => [
+          ...prev,
+          ...bonusEntries,
+          formatAction(match.lastAction!, playerNames, t),
+        ])
       } else {
         // Regular NPC turn: draw preceded the discard
         const drawEntry = formatAction(
@@ -2275,6 +2358,7 @@ export function GameBoard() {
         setActionLog((prev) => [
           ...prev,
           drawEntry,
+          ...bonusEntries,
           formatAction(match.lastAction!, playerNames, t),
         ])
       }
