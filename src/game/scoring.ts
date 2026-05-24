@@ -1,6 +1,6 @@
 import type { Tile, SuitTile } from './tile'
 import type { DeclaredSet } from './match'
-import { decomposeWinningHand } from './winning-hand'
+import { decomposeWinningHand, isSevenPairsHand } from './winning-hand'
 
 export interface ScoreLine {
   label: string
@@ -109,11 +109,15 @@ export function calculateScore(
 
   // ── Special hand bonuses (only meaningful for a complete winning hand) ────────
   if (winnerHand.length > 0) {
+    const isSevenPairs = declaredSets.length === 0 && isSevenPairsHand(winnerHand)
+    if (isSevenPairs) lines.push({ label: 'Seven Pairs', points: 4 })
+
     // All Concealed: no melded (non-concealed) declared sets
     if (!declaredSets.some((s) => !(s.concealed ?? false)))
       lines.push({ label: 'All Concealed', points: 10 })
 
     // All Pungs: every meld (declared + hand) is a triplet or quad — no sequences
+    // (Seven Pairs melds are 2-tile pairs so isPung returns false — naturally excluded)
     const hasDeclaredChow = declaredSets.some((s) => !isPung(s.tiles) && s.tiles.length < 4)
     const handAllPungs = decomposed !== null && decomposed.melds.every((m) => isPung(m))
     if (!hasDeclaredChow && handAllPungs) lines.push({ label: 'All Pungs', points: 6 })
@@ -170,8 +174,13 @@ export function calculateScore(
     }
 
     // Pair bonuses: Dragon Pair, Seat Wind Pair, Prevailing Wind Pair
-    const pair = decomposed?.pair ?? null
-    if (pair && pair.length === 2) {
+    // For Seven Pairs all 7 pairs are eligible; for standard hands only the jantai pair.
+    const pairsToCheck = isSevenPairs
+      ? [...(decomposed?.melds ?? []), ...(decomposed?.pair ? [decomposed.pair] : [])]
+      : decomposed?.pair
+        ? [decomposed.pair]
+        : []
+    for (const pair of pairsToCheck) {
       const pairTile = pair[0]
       if (pairTile.type === 'dragon') lines.push({ label: 'Dragon Pair', points: 2, tiles: pair })
       if (seatWind && pairTile.type === 'wind' && (pairTile as { wind: string }).wind === seatWind)

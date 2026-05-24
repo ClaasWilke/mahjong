@@ -1,6 +1,23 @@
 import type { Tile, SuitTile } from './tile'
 import { sortHand } from './hand'
 
+function tileKey(tile: Tile): string {
+  if (tile.type === 'suit') return `${(tile as SuitTile).suit}-${(tile as SuitTile).value}`
+  if (tile.type === 'wind') return `wind-${(tile as { wind: string }).wind}`
+  return `dragon-${(tile as { dragon: string }).dragon}`
+}
+
+export function isSevenPairsHand(tiles: Tile[]): boolean {
+  if (tiles.length !== 14) return false
+  const counts: Record<string, number> = {}
+  for (const tile of tiles) {
+    const k = tileKey(tile)
+    counts[k] = (counts[k] ?? 0) + 1
+  }
+  const vals = Object.values(counts)
+  return vals.length === 7 && vals.every((n) => n === 2)
+}
+
 function tilesEqual(a: Tile, b: Tile): boolean {
   if (a.type !== b.type) return false
   if (a.type === 'suit' && b.type === 'suit') return a.suit === b.suit && a.value === b.value
@@ -155,8 +172,16 @@ function collectMelds(tiles: Tile[], used: boolean[], pos: number): Tile[][] | n
 
 // Returns the winning hand split into melds and a pair, or null if the tiles
 // don't form a valid winning hand.
+// For Seven Pairs hands, returns 6 pairs as melds and the 7th pair as pair.
 export function decomposeWinningHand(tiles: Tile[]): { melds: Tile[][]; pair: Tile[] } | null {
   const sorted = sortHand([...tiles])
+
+  if (isSevenPairsHand(sorted)) {
+    const pairs: Tile[][] = []
+    for (let i = 0; i < sorted.length; i += 2) pairs.push([sorted[i], sorted[i + 1]])
+    return { melds: pairs.slice(0, 6), pair: pairs[6] }
+  }
+
   for (let i = 0; i < sorted.length - 1; i++) {
     if (i > 0 && tilesEqual(sorted[i], sorted[i - 1])) continue
     if (tilesEqual(sorted[i], sorted[i + 1])) {
@@ -171,6 +196,7 @@ export function decomposeWinningHand(tiles: Tile[]): { melds: Tile[][]; pair: Ti
 
 export function isWinningHand(hand: Tile[], kongCount = 0): boolean {
   if (hand.length !== 14 + kongCount) return false
+  if (kongCount === 0 && isSevenPairsHand(hand)) return true
   const sorted = sortHand([...hand])
 
   for (let i = 0; i < sorted.length - 1; i++) {
@@ -204,6 +230,8 @@ export function canWinWithHand(inHand: Tile[], declaredCount: number): boolean {
   // Kongs use 4 tiles but the replacement draw adds 1 back.
   const expected = 3 * meldsNeeded + 2
   if (inHand.length !== expected) return false
+  // Seven Pairs: only valid when all 14 tiles are in hand (no declared sets)
+  if (declaredCount === 0 && isSevenPairsHand(inHand)) return true
   if (meldsNeeded === 0) {
     // Only a pair remains — just check the two tiles match.
     return inHand.length === 2 && tilesEqual(inHand[0], inHand[1])

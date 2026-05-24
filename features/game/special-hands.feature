@@ -31,9 +31,10 @@ Feature: Special hand bonus scoring
 
   Scenario: A hand where every tile is the same suit scores a Full Flush bonus
     # Pair bamboo-1, Chow 2-4, Chow 2-4, Chow 5-7, Chow 5-7 (all bamboo)
+    # This hand also qualifies as Seven Pairs (+4 pts), so total = 8+10+12+4 = 34
     When I calculate the score for a winning hand of "bamboo-1, bamboo-1, bamboo-2, bamboo-2, bamboo-3, bamboo-3, bamboo-4, bamboo-4, bamboo-5, bamboo-5, bamboo-6, bamboo-6, bamboo-7, bamboo-7"
     Then the breakdown contains "Full Flush: 12 pts"
-    And the total is 30
+    And the total is 34
 
   Scenario: A mixed-suit hand does not score Full Flush
     When I calculate the score for a winning hand of "bamboo-1, bamboo-2, bamboo-3, circles-4, circles-5, circles-6, characters-7, characters-8, characters-9, bamboo-7, bamboo-8, bamboo-9, East Wind, East Wind"

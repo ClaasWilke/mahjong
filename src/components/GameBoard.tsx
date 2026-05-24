@@ -842,6 +842,29 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
             <h3 className="rules-section__subheading">{t('rulesHandBonusesHeading')}</h3>
             <ul className="rules-list">
               <li>
+                <strong>{t('rulesSevenPairs')}</strong> — {t('rulesSevenPairsDesc')}
+                <span className="rules-inline-tiles">
+                  {[
+                    'lotus1n',
+                    'lotus1n',
+                    'lotus2n',
+                    'lotus2n',
+                    'lotus3n',
+                    'lotus3n',
+                    'dragongn',
+                    'dragongn',
+                  ].map((name, i) => (
+                    <img
+                      key={i}
+                      data-testid="tile"
+                      src={`/bricks/${name}.gif`}
+                      alt={name}
+                      className="rules-tile"
+                    />
+                  ))}
+                </span>
+              </li>
+              <li>
                 <strong>{t('rulesAllConcealed')}</strong> — {t('rulesAllConcealedDesc')}
               </li>
               <li>

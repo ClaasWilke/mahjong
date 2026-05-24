@@ -76,6 +76,7 @@ const STRINGS = {
     scoreLabelKongOf: 'Kong of {name}',
     scoreLabelConcealedPungOf: 'Concealed Pung of {name}',
     scoreLabelConcealedKongOf: 'Concealed Kong of {name}',
+    scoreLabelSevenPairs: 'Seven Pairs',
     scoreLabelAllConcealed: 'All Concealed',
     scoreLabelAllPungs: 'All Pungs',
     scoreLabelFullFlush: 'Full Flush',
@@ -208,6 +209,9 @@ const STRINGS = {
     rulesLabelKong: 'Kong',
 
     rulesHandBonusesHeading: 'Hand Bonuses',
+    rulesSevenPairs: 'Seven Pairs',
+    rulesSevenPairsDesc:
+      'an alternative winning hand: exactly seven different pairs (all 14 tiles in hand, no declared sets): +4 pts.',
     rulesAllConcealed: 'All Concealed',
     rulesAllConcealedDesc: 'all four sets formed from drawn tiles (no melded sets): +10 pts.',
     rulesAllPungs: 'All Pungs',
@@ -320,6 +324,7 @@ const STRINGS = {
     scoreLabelKongOf: 'Kong von {name}',
     scoreLabelConcealedPungOf: 'Verdeckter Pung von {name}',
     scoreLabelConcealedKongOf: 'Verdeckter Kong von {name}',
+    scoreLabelSevenPairs: 'Sieben Paare',
     scoreLabelAllConcealed: 'Alle verdeckt',
     scoreLabelAllPungs: 'Alle Pungs',
     scoreLabelFullFlush: 'Full Flush',
@@ -455,6 +460,9 @@ const STRINGS = {
     rulesLabelKong: 'Kong',
 
     rulesHandBonusesHeading: 'Handboni',
+    rulesSevenPairs: 'Sieben Paare',
+    rulesSevenPairsDesc:
+      'eine alternative Gewinnhand: genau sieben verschiedene Paare (alle 14 Steine in der Hand, keine offenen Sätze): +4 Pkt.',
     rulesAllConcealed: 'Vollständig verdeckt',
     rulesAllConcealedDesc: 'Alle vier Sätze aus gezogenen Steinen (keine offenen Sätze): +10 Pkt.',
     rulesAllPungs: 'Nur Pungs',
@@ -549,6 +557,7 @@ export function localiseScoreLabel(label: string, t: ReturnType<typeof makeT>): 
 
   const static_: Record<string, StringKey> = {
     Base: 'scoreLabelBase',
+    'Seven Pairs': 'scoreLabelSevenPairs',
     'All Concealed': 'scoreLabelAllConcealed',
     'All Pungs': 'scoreLabelAllPungs',
     'Full Flush': 'scoreLabelFullFlush',

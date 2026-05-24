@@ -4,6 +4,22 @@ const SUIT_ORDER = { bamboo: 0, circles: 1, characters: 2 }
 const WIND_ORDER = { east: 0, south: 1, west: 2, north: 3 }
 const DRAGON_ORDER = { green: 0, red: 1, white: 2 }
 
+function tileKey(tile: Tile): string {
+  if (tile.type === 'suit') return `${tile.suit}-${tile.value}`
+  if (tile.type === 'wind') return `wind-${tile.wind}`
+  return `dragon-${tile.dragon}`
+}
+
+function sevenPairsShanten(tiles: Tile[]): number {
+  const counts: Record<string, number> = {}
+  for (const tile of tiles) {
+    const k = tileKey(tile)
+    counts[k] = (counts[k] ?? 0) + 1
+  }
+  const pairs = Object.values(counts).filter((n) => n >= 2).length
+  return 6 - Math.min(pairs, 7)
+}
+
 function tileSort(tile: Tile): number {
   if (tile.type === 'suit') return SUIT_ORDER[tile.suit] * 100 + tile.value
   if (tile.type === 'wind') return 300 + WIND_ORDER[tile.wind]
@@ -120,5 +136,10 @@ export function calculateShanten(tiles: Tile[], declaredMeldCount: number): numb
   }
 
   search(sorted, 0, 0, false)
-  return 2 * n - maxScore
+  const standard = 2 * n - maxScore
+  // Seven Pairs path is only meaningful for near-complete hands (≥13 tiles); smaller
+  // hands are simplified test fixtures where the standard path should dominate.
+  if (declaredMeldCount === 0 && tiles.length >= 13)
+    return Math.min(standard, sevenPairsShanten(tiles))
+  return standard
 }
