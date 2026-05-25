@@ -1185,6 +1185,10 @@ export function GameBoard() {
   })
   const [windRound, setWindRound] = useState(0)
   const [gameInRound, setGameInRound] = useState(1)
+  // The dealer who started the current wind round — the round ends once this player's
+  // position has rotated all the way back (i.e. when the next natural dealer would be
+  // roundStartDealer again).
+  const [roundStartDealer, setRoundStartDealer] = useState(() => dealerIndex)
   const [bonusTilesEnabled, setBonusTilesEnabled] = useState(
     () => localStorage.getItem('bonusTilesEnabled') === 'true'
   )
@@ -2179,11 +2183,20 @@ export function GameBoard() {
       w.__devSetInitialDealer = (idx: number) => {
         startNewGame(idx, 0)
       }
+      w.__devSetEastRoundLastDeal = () => {
+        // East Round, 4th game: roundStartDealer = 1 (NPC South), last dealer = 0 (human/East).
+        // (0+1)%4 === 1 → true → round advances to South.
+        startNewGame(0, 0, 4, 1)
+      }
       w.__devSetNorthRoundLastDeal = () => {
-        startNewGame(3, 3, 4)
+        // North Round, 4th game, dealer = North (index 3).
+        // roundStartDealer = 0 (East) so the round-end condition fires correctly:
+        // (3+1)%4 === 0 → true → session ends.
+        startNewGame(3, 3, 4, 0)
       }
       return () => {
         delete w.__devSetInitialDealer
+        delete w.__devSetEastRoundLastDeal
         delete w.__devSetNorthRoundLastDeal
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
@@ -2463,7 +2476,12 @@ export function GameBoard() {
     setSelectedIndex(selectedIndex === i ? null : i)
   }
 
-  function startNewGame(nextDealerIndex: number, nextWindRound: number, nextGameInRound = 1) {
+  function startNewGame(
+    nextDealerIndex: number,
+    nextWindRound: number,
+    nextGameInRound = 1,
+    nextRoundStartDealer = nextDealerIndex
+  ) {
     const baseMatch = startMatch(
       nextDealerIndex,
       WIND_NAMES[nextWindRound].toLowerCase() as 'east' | 'south' | 'west' | 'north',
@@ -2480,6 +2498,7 @@ export function GameBoard() {
     setDealerIndex(nextDealerIndex)
     setWindRound(nextWindRound)
     setGameInRound(nextGameInRound)
+    setRoundStartDealer(nextRoundStartDealer)
     setDealingIndex(0)
     setSelectedIndex(null)
     setPendingNpcTurns(null)
@@ -2493,14 +2512,18 @@ export function GameBoard() {
   function handleNextGame() {
     const dealerWon = match.winner !== null && match.winner === dealerIndex
     const nextDealer = dealerWon ? dealerIndex : (dealerIndex + 1) % 4
-    const roundAdvances = !dealerWon && dealerIndex === 3
+    // Round ends when the next natural dealer would wrap back to the player who started
+    // the round — i.e. all 4 players have had at least one initial deal this round.
+    const roundAdvances = !dealerWon && (dealerIndex + 1) % 4 === roundStartDealer
     const nextWindRound = roundAdvances ? (windRound + 1) % 4 : windRound
     const nextGameInRound = roundAdvances ? 1 : dealerWon ? gameInRound : gameInRound + 1
+    // roundStartDealer resets to the first dealer of the new round; otherwise it stays.
+    const nextRoundStartDealer = roundAdvances ? nextDealer : roundStartDealer
     if (roundAdvances && windRound === 3) {
       setSessionOver(true)
       return
     }
-    startNewGame(nextDealer, nextWindRound, nextGameInRound)
+    startNewGame(nextDealer, nextWindRound, nextGameInRound, nextRoundStartDealer)
   }
 
   function executeNewSession() {

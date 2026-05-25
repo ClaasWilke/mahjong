@@ -50,8 +50,13 @@ Feature: Wind Rounds
   # ── Round advancement ────────────────────────────────────────────────────────
 
   Scenario: After all four players have dealt in the East Round the round advances to South
-    Given the initial dealer is the North player via the test hook
+    Given the East Round last deal is set up via the test hook
     And NPC South has won via the test hook
     When I click the "Next Game" button
     Then the round indicator shows "South Round"
-    And the East player area shows a dealer indicator
+
+  Scenario: The round does not advance after only 3 of 4 players have dealt
+    Given the initial dealer is the North player via the test hook
+    And NPC South has won via the test hook
+    When I click the "Next Game" button
+    Then the round indicator shows "East Round"

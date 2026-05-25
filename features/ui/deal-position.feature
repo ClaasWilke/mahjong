@@ -25,7 +25,7 @@ Feature: Deal position indicator in the header
     Then the deal position indicator shows "4th"
 
   Scenario: After a full round completes the deal position resets to "1st"
-    Given the initial dealer is the North player via the test hook
+    Given the East Round last deal is set up via the test hook
     And NPC South has won via the test hook
     When I start a new match
     Then the deal position indicator shows "1st"
