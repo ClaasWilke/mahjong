@@ -528,7 +528,7 @@ function AboutDialog({ lang, onClose }: { lang: Lang; onClose: () => void }) {
         </div>
         <div className="about-dialog__body">
           <p>
-            <strong>{t('aboutVersion')}:</strong> 0.1.0
+            <strong>{t('aboutVersion')}:</strong> {__APP_VERSION__}
           </p>
           <p>
             <strong>{t('aboutAuthor')}:</strong> Claas Wilke

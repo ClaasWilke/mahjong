@@ -23,7 +23,7 @@ Feature: About dialog in the Help menu
   Scenario: The about dialog shows the version number
     When I open the Help menu
     And I click the "About" entry in the Help menu
-    Then the about dialog shows the version "0.1.0"
+    Then the about dialog shows the version "0.9.0"
 
   Scenario: The about dialog shows the author
     When I open the Help menu
