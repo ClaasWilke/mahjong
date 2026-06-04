@@ -6,6 +6,7 @@ const { version } = JSON.parse(readFileSync('./package.json', 'utf-8')) as { ver
 
 export default defineConfig({
   plugins: [react()],
+  base: process.env.BASE_PATH ?? '/',
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },

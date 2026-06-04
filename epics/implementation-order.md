@@ -185,10 +185,10 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 ---
 
 ## Phase 5 — Deployment
-
+    
 ### Epic 14 — Deployment
 
-- [ ] 106. Configure the Vite base path for subdirectory deployment (e.g. `/mahjong/`)
+- [x] 106. Configure the Vite base path for subdirectory deployment (e.g. `/mahjong/`)
 - [x] 107. Create `docs/DEPLOYMENT.md` documenting the build, base-path configuration, and FTP upload steps
 - [x] 108. Add a `LICENSE` file to the repository root
 - [x] 109. Add a favicon and Open Graph meta tags so the app is presentable when bookmarked or shared

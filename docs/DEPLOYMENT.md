@@ -9,17 +9,13 @@
 
 ## 1. Configure the base path (subdirectory deployments)
 
-If the app is served from a subdirectory (e.g. `https://example.com/mahjong/`) rather than from the domain root, set the `base` option in `vite.config.ts` before building:
+If the app is served from a subdirectory (e.g. `https://example.com/mahjong/`) rather than from the domain root, set the `BASE_PATH` environment variable when building:
 
-```ts
-// vite.config.ts
-export default defineConfig({
-  plugins: [react()],
-  base: '/mahjong/', // ← set to the subdirectory path
-})
+```bash
+BASE_PATH=/mahjong/ npm run build
 ```
 
-For a root deployment (`https://example.com/`) leave `base` unset or use `'/'`.
+For a root deployment (`https://example.com/`) omit the variable or set it to `'/'` — the default is `/`.
 
 ---
 
