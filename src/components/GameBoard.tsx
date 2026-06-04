@@ -37,7 +37,7 @@ import {
 import type { NpcDifficulty } from '../game/npc'
 import type { WallState, WallStateStack, Match, LastAction, DeclaredSet } from '../game/match'
 import type { Tile, BonusTile } from '../game/tile'
-import { tileImageSrc, backImageSrc } from '../game/tileImage'
+import { tileImageSrc, backImageSrc, brickSrc } from '../game/tileImage'
 import type { Orientation } from '../game/tileImage'
 import { calculateScore, calculatePayments } from '../game/scoring'
 import type { ScoreContext } from '../game/scoring'
@@ -569,7 +569,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={v}
                     data-testid="tile"
-                    src={`/bricks/bamboo${v}n.gif`}
+                    src={brickSrc(`bamboo${v}n.gif`)}
                     alt={`Bamboo ${v}`}
                     className="rules-tile"
                   />
@@ -581,7 +581,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={v}
                     data-testid="tile"
-                    src={`/bricks/lotus${v}n.gif`}
+                    src={brickSrc(`lotus${v}n.gif`)}
                     alt={`Circles ${v}`}
                     className="rules-tile"
                   />
@@ -593,7 +593,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={v}
                     data-testid="tile"
-                    src={`/bricks/letter${v}n.gif`}
+                    src={brickSrc(`letter${v}n.gif`)}
                     alt={`Characters ${v}`}
                     className="rules-tile"
                   />
@@ -607,7 +607,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={w}
                     data-testid="tile"
-                    src={`/bricks/wind${w}n.gif`}
+                    src={brickSrc(`wind${w}n.gif`)}
                     alt={`${w} wind`}
                     className="rules-tile"
                   />
@@ -619,7 +619,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={d}
                     data-testid="tile"
-                    src={`/bricks/dragon${d}n.gif`}
+                    src={brickSrc(`dragon${d}n.gif`)}
                     alt={`${d} dragon`}
                     className="rules-tile"
                   />
@@ -643,7 +643,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={v}
                     data-testid="tile"
-                    src={`/bricks/lotus${v}n.gif`}
+                    src={brickSrc(`lotus${v}n.gif`)}
                     alt={`Circles ${v}`}
                     className="rules-tile"
                   />
@@ -655,7 +655,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={i}
                     data-testid="tile"
-                    src="/bricks/bamboo1n.gif"
+                    src={brickSrc('bamboo1n.gif')}
                     alt="Bamboo 1"
                     className="rules-tile"
                   />
@@ -667,7 +667,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={i}
                     data-testid="tile"
-                    src="/bricks/letter5n.gif"
+                    src={brickSrc('letter5n.gif')}
                     alt="Character 5"
                     className="rules-tile"
                   />
@@ -679,7 +679,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={i}
                     data-testid="tile"
-                    src="/bricks/dragonrn.gif"
+                    src={brickSrc('dragonrn.gif')}
                     alt="Red Dragon"
                     className="rules-tile"
                   />
@@ -725,7 +725,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={v}
                       data-testid="tile"
-                      src={`/bricks/bamboo${v}n.gif`}
+                      src={brickSrc(`bamboo${v}n.gif`)}
                       alt={`Bamboo ${v}`}
                       className="rules-tile"
                     />
@@ -739,7 +739,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={v}
                       data-testid="tile"
-                      src={`/bricks/lotus${v}n.gif`}
+                      src={brickSrc(`lotus${v}n.gif`)}
                       alt={`Circles ${v}`}
                       className="rules-tile"
                     />
@@ -753,7 +753,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={w}
                       data-testid="tile"
-                      src={`/bricks/wind${w}n.gif`}
+                      src={brickSrc(`wind${w}n.gif`)}
                       alt={`${w} wind`}
                       className="rules-tile"
                     />
@@ -762,7 +762,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={d}
                       data-testid="tile"
-                      src={`/bricks/dragon${d}n.gif`}
+                      src={brickSrc(`dragon${d}n.gif`)}
                       alt={`${d} dragon`}
                       className="rules-tile"
                     />
@@ -793,7 +793,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                       <img
                         key={i}
                         data-testid="tile"
-                        src="/bricks/lotus5n.gif"
+                        src={brickSrc('lotus5n.gif')}
                         alt="Circles 5"
                         className="rules-tile"
                       />
@@ -810,7 +810,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                       <img
                         key={i}
                         data-testid="tile"
-                        src="/bricks/bamboo9n.gif"
+                        src={brickSrc('bamboo9n.gif')}
                         alt="Bamboo 9"
                         className="rules-tile"
                       />
@@ -822,7 +822,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                       <img
                         key={i}
                         data-testid="tile"
-                        src="/bricks/winden.gif"
+                        src={brickSrc('winden.gif')}
                         alt="East Wind"
                         className="rules-tile"
                       />
@@ -834,7 +834,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                       <img
                         key={i}
                         data-testid="tile"
-                        src="/bricks/dragonrn.gif"
+                        src={brickSrc('dragonrn.gif')}
                         alt="Red Dragon"
                         className="rules-tile"
                       />
@@ -851,7 +851,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                       <img
                         key={i}
                         data-testid="tile"
-                        src="/bricks/lotus3n.gif"
+                        src={brickSrc('lotus3n.gif')}
                         alt="Circles 3"
                         className="rules-tile"
                       />
@@ -879,7 +879,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={i}
                       data-testid="tile"
-                      src={`/bricks/${name}.gif`}
+                      src={brickSrc(`${name}.gif`)}
                       alt={name}
                       className="rules-tile"
                     />
@@ -899,7 +899,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={v}
                       data-testid="tile"
-                      src={`/bricks/letter${v}n.gif`}
+                      src={brickSrc(`letter${v}n.gif`)}
                       alt={`Characters ${v}`}
                       className="rules-tile"
                     />
@@ -913,14 +913,14 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={v}
                       data-testid="tile"
-                      src={`/bricks/lotus${v}n.gif`}
+                      src={brickSrc(`lotus${v}n.gif`)}
                       alt={`Circles ${v}`}
                       className="rules-tile"
                     />
                   ))}
                   <img
                     data-testid="tile"
-                    src="/bricks/dragongn.gif"
+                    src={brickSrc('dragongn.gif')}
                     alt="Green Dragon"
                     className="rules-tile"
                   />
@@ -936,7 +936,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={i}
                       data-testid="tile"
-                      src={`/bricks/${name}.gif`}
+                      src={brickSrc(`${name}.gif`)}
                       alt={name}
                       className="rules-tile"
                     />
@@ -950,7 +950,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={i}
                       data-testid="tile"
-                      src={`/bricks/${name}.gif`}
+                      src={brickSrc(`${name}.gif`)}
                       alt={name}
                       className="rules-tile"
                     />
@@ -964,7 +964,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={d}
                       data-testid="tile"
-                      src={`/bricks/dragon${d}n.gif`}
+                      src={brickSrc(`dragon${d}n.gif`)}
                       alt={`${d} dragon`}
                       className="rules-tile"
                     />
@@ -978,7 +978,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                     <img
                       key={w}
                       data-testid="tile"
-                      src={`/bricks/wind${w}n.gif`}
+                      src={brickSrc(`wind${w}n.gif`)}
                       alt={`${w} wind`}
                       className="rules-tile"
                     />
@@ -1011,7 +1011,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={name}
                     data-testid="tile"
-                    src={`/bricks/flower_${name}n.gif`}
+                    src={brickSrc(`flower_${name}n.gif`)}
                     alt={`Flower ${name}`}
                     className="rules-tile"
                   />
@@ -1023,7 +1023,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                   <img
                     key={name}
                     data-testid="tile"
-                    src={`/bricks/season_${name}n.gif`}
+                    src={brickSrc(`season_${name}n.gif`)}
                     alt={`Season ${name}`}
                     className="rules-tile"
                   />
@@ -1044,7 +1044,7 @@ function RulesPage({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                 <div key={w} className="rules-tiles__group">
                   <img
                     data-testid="tile"
-                    src={`/bricks/wind${w}n.gif`}
+                    src={brickSrc(`wind${w}n.gif`)}
                     alt={`${w} wind`}
                     className="rules-tile"
                   />
