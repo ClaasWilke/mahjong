@@ -157,6 +157,57 @@ function discardedTileProps(
   }
 }
 
+// ── Mobile NPC strip (name, tile count, declared sets) ───────────────────────
+
+interface MobileNpcStripProps {
+  name: string
+  windLabel: string
+  tileCount: number
+  declaredSets: DeclaredSet[]
+  isActive: boolean
+  player: string
+}
+
+function MobileNpcStrip({
+  name,
+  windLabel,
+  tileCount,
+  declaredSets,
+  isActive,
+  player,
+}: MobileNpcStripProps) {
+  return (
+    <div
+      data-testid="mobile-npc-strip"
+      data-player={player}
+      className={`mobile-npc-strip${isActive ? ' mobile-npc-strip--active' : ''}`}
+    >
+      <div className="mobile-npc-strip__info">
+        <span data-testid="mobile-npc-name" className="mobile-npc-strip__name">
+          {name}
+        </span>
+        <span className="mobile-npc-strip__meta">
+          {windLabel} · <span data-testid="mobile-npc-tile-count">{tileCount}</span>
+        </span>
+      </div>
+      <div data-testid="mobile-npc-sets" className="mobile-npc-strip__sets">
+        {declaredSets.map((set, i) => (
+          <div key={i} className="npc-declared-set">
+            {set.tiles.map((tile, j) => (
+              <TileImg
+                key={j}
+                tile={tile}
+                faceUp={!set.concealed || j === 0 || j === set.tiles.length - 1}
+                orientation="n"
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // ── Mobile discard summary (last tile + count per player) ────────────────────
 
 interface MobileDiscardSummaryProps {
@@ -3400,6 +3451,34 @@ export function GameBoard() {
                 )}
               </div>
             </div>
+          </div>
+
+          {/* Mobile NPC strips — hidden on desktop via CSS */}
+          <div className="mobile-npc-strips">
+            <MobileNpcStrip
+              name={npcNames[1]}
+              windLabel={seatWind(2, dealerIndex, t)}
+              tileCount={isDeal ? tilesDealtByStep(2, dealingIndex, dealerIndex) : westHand.length}
+              declaredSets={match.declaredSets[2]}
+              isActive={activeTurnIndex === 2}
+              player="west"
+            />
+            <MobileNpcStrip
+              name={npcNames[0]}
+              windLabel={seatWind(1, dealerIndex, t)}
+              tileCount={isDeal ? tilesDealtByStep(1, dealingIndex, dealerIndex) : southHand.length}
+              declaredSets={match.declaredSets[1]}
+              isActive={activeTurnIndex === 1}
+              player="south"
+            />
+            <MobileNpcStrip
+              name={npcNames[2]}
+              windLabel={seatWind(3, dealerIndex, t)}
+              tileCount={isDeal ? tilesDealtByStep(3, dealingIndex, dealerIndex) : northHand.length}
+              declaredSets={match.declaredSets[3]}
+              isActive={activeTurnIndex === 3}
+              player="north"
+            />
           </div>
 
           {/* Mobile discard area — summary or in-flow history panel, hidden on desktop */}

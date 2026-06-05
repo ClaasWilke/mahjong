@@ -1045,7 +1045,8 @@ body {
   gap: 8px;
 }
 
-/* Hidden on desktop; overridden to display:flex / display:block inside the media query below */
+/* Hidden on desktop; overridden inside the media query below */
+.mobile-npc-strips,
 .mobile-discard-summary,
 .discard-history-overlay {
   display: none;
@@ -1117,6 +1118,67 @@ body {
   .action-log {
     width: 100%;
     max-height: 120px;
+  }
+
+  /* ── Mobile NPC strips ─────────────────────────────────────────────────── */
+
+  .mobile-npc-strips {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+  }
+
+  .mobile-npc-strip {
+    align-items: center;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    display: flex;
+    gap: 8px;
+    padding: 4px 8px;
+  }
+
+  .mobile-npc-strip--active {
+    background: rgba(255, 255, 255, 0.1);
+    outline: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .mobile-npc-strip__info {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-width: 64px;
+  }
+
+  .mobile-npc-strip__name {
+    color: #a5d6a7;
+    font-size: 0.7rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-npc-strip__meta {
+    color: rgba(165, 214, 167, 0.7);
+    font-size: 0.65rem;
+  }
+
+  .mobile-npc-strip__sets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    flex: 1;
+  }
+
+  .mobile-npc-strip__sets .npc-declared-set {
+    display: flex;
+    gap: 1px;
+  }
+
+  .mobile-npc-strip__sets img {
+    height: 18px;
+    width: auto;
   }
 
   /* ── Mobile discard summary & in-flow history panel ───────────────────── */
