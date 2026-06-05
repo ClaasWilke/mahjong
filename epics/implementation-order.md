@@ -206,5 +206,5 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 135. As a player on a phone, I can see each NPC's tile count and declared sets in a compact strip
 - [x] 136. As a player on a phone, all action buttons (discard, claim, kong, mahjong) have touch targets large enough to tap accurately
 - [x] 137. As a player on a tablet in portrait mode, the layout adapts so the board fits without horizontal scrolling
-- [ ] 138. As a player on a tablet in landscape mode or desktop, the original "around the table" layout is preserved
+- [x] 138. As a player on a tablet in landscape mode or desktop, the original "around the table" layout is preserved
 - [ ] 139. As a player, dialogs and overlays (score dialog, rules page, session-over banner) are readable and scrollable on small screens
