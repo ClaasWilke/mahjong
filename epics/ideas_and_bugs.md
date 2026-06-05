@@ -1,3 +1,1 @@
 # Ideas and Bugs
-- Mobile: player summary: display who is dealing and the player's points
-- Mobile: player summary: besides the claimed tiles, also show the hidden tiles (of course hidden) and the bonus tiles (if any). If an NPC wins, display all hidden tiles as open (similar) to the desktop view (use the shiny shadow as well). You can then remove the number of hidden tiles currently displayed below the name
