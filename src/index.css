@@ -1296,6 +1296,25 @@ body {
     border-radius: 3px;
     line-height: 1.2;
   }
+
+  /* ── Dialogs readable on small screens ─────────────────────────────────── */
+
+  /* Detailed score overrides fixed 420px min-width so it fits on 390px phones */
+  .detailed-score-dialog {
+    min-width: unset;
+    width: 90vw;
+  }
+
+  /* Score dialog scrolls vertically if it exceeds the viewport height */
+  .score-dialog {
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  /* About dialog caps width to the viewport */
+  .about-dialog {
+    max-width: 90vw;
+  }
 }
 
 /* ── Discard history panel (in-flow, does not cover the player's hand) ──────── */
