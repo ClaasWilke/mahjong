@@ -13,7 +13,7 @@ Breakpoint strategy:
 ## User Stories
 
 - [x] 133. As a player on a phone, I can see and tap my hand tiles comfortably so I can play without zooming or scrolling
-- [ ] 134. As a player on a phone, I can see the discard pile and wall tile count in a compact central area
+- [x] 134. As a player on a phone, I can see the discard pile and wall tile count in a compact central area
 - [ ] 135. As a player on a phone, I can see each NPC's tile count and declared sets in a compact strip
 - [ ] 136. As a player on a phone, all action buttons (discard, claim, kong, mahjong) have touch targets large enough to tap accurately
 - [ ] 137. As a player on a tablet in portrait mode, the layout adapts so the board fits without horizontal scrolling

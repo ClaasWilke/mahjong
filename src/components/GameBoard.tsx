@@ -157,6 +157,118 @@ function discardedTileProps(
   }
 }
 
+// ── Mobile discard summary (last tile + count per player) ────────────────────
+
+interface MobileDiscardSummaryProps {
+  discardPiles: [Tile[], Tile[], Tile[], Tile[]]
+  tileCount: number
+  lang: Lang
+  onOpen: () => void
+}
+
+function MobileDiscardSummary({
+  discardPiles,
+  tileCount,
+  lang,
+  onOpen,
+}: MobileDiscardSummaryProps) {
+  const t = makeT(lang)
+  const [eastPile, southPile, westPile, northPile] = discardPiles
+
+  const LastTile = ({ pile }: { pile: Tile[] }) => (
+    <div className="mobile-discard-slot">
+      {pile.length > 0 ? (
+        <>
+          <TileImg tile={pile[pile.length - 1]} faceUp={true} orientation="n" />
+          {pile.length > 1 && <span className="mobile-discard-count">+{pile.length - 1}</span>}
+        </>
+      ) : (
+        <div className="mobile-discard-empty" />
+      )}
+    </div>
+  )
+
+  return (
+    <div data-testid="mobile-discard-summary" className="mobile-discard-summary" onClick={onOpen}>
+      <div className="mobile-discard-row">
+        <LastTile pile={westPile} />
+      </div>
+      <div className="mobile-discard-row mobile-discard-row--middle">
+        <LastTile pile={southPile} />
+        <span
+          data-testid="tile-count"
+          className="tile-count"
+          title={t('wallTilesRemaining', { count: tileCount })}
+        >
+          {tileCount}
+        </span>
+        <LastTile pile={northPile} />
+      </div>
+      <div className="mobile-discard-row">
+        <LastTile pile={eastPile} />
+      </div>
+    </div>
+  )
+}
+
+// ── Discard history overlay (all tiles, all players, upright orientation) ─────
+
+interface DiscardHistoryOverlayProps {
+  discardPiles: [Tile[], Tile[], Tile[], Tile[]]
+  playerLabels: { east: string; south: string; west: string; north: string }
+  lang: Lang
+  onClose: () => void
+}
+
+function DiscardHistoryOverlay({
+  discardPiles,
+  playerLabels,
+  lang,
+  onClose,
+}: DiscardHistoryOverlayProps) {
+  const t = makeT(lang)
+  const [eastPile, southPile, westPile, northPile] = discardPiles
+
+  const Section = ({ label, pile, player }: { label: string; pile: Tile[]; player: string }) => (
+    <div
+      data-testid="discard-history-section"
+      data-player={player}
+      className="discard-history-section"
+    >
+      <div className="discard-history-section__header">{label}</div>
+      <div className="discard-history-section__tiles">
+        {pile.map((tile, i) => (
+          <TileImg key={i} tile={tile} faceUp={true} orientation="n" />
+        ))}
+        {pile.length === 0 && <span className="discard-history-section__empty">—</span>}
+      </div>
+    </div>
+  )
+
+  return (
+    <div data-testid="discard-history-overlay" className="discard-history-overlay">
+      <div className="rules-page__header">
+        <span className="rules-page__title">{t('discardHistoryTitle')}</span>
+        <button
+          data-testid="discard-history-close"
+          className="score-dialog__close"
+          onClick={onClose}
+        >
+          ×
+        </button>
+      </div>
+      <div className="discard-history-overlay__body">
+        <Section label={playerLabels.west} pile={westPile} player="west" />
+        <Section label={playerLabels.south} pile={southPile} player="south" />
+        <Section label={playerLabels.north} pile={northPile} player="north" />
+        <Section label={playerLabels.east} pile={eastPile} player="east" />
+      </div>
+    </div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 function DiscardCenter({
   discardPiles,
   tileCount,
@@ -1212,6 +1324,7 @@ export function GameBoard() {
   const [showNewSessionConfirm, setShowNewSessionConfirm] = useState(false)
   const [showRules, setShowRules] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
+  const [showDiscardHistory, setShowDiscardHistory] = useState(false)
   const [sessionOver, setSessionOver] = useState(false)
   const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
   const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
@@ -3288,6 +3401,28 @@ export function GameBoard() {
               </div>
             </div>
           </div>
+
+          {/* Mobile discard area — summary or in-flow history panel, hidden on desktop */}
+          {showDiscardHistory ? (
+            <DiscardHistoryOverlay
+              discardPiles={match.discardPiles}
+              playerLabels={{
+                west: `${npcNames[1]} · ${seatWind(2, dealerIndex, t)}`,
+                south: `${npcNames[0]} · ${seatWind(1, dealerIndex, t)}`,
+                north: `${npcNames[2]} · ${seatWind(3, dealerIndex, t)}`,
+                east: `${humanName || t('you')} · ${seatWind(0, dealerIndex, t)}`,
+              }}
+              lang={lang}
+              onClose={() => setShowDiscardHistory(false)}
+            />
+          ) : (
+            <MobileDiscardSummary
+              discardPiles={match.discardPiles}
+              tileCount={tileCount}
+              lang={lang}
+              onOpen={() => setShowDiscardHistory(true)}
+            />
+          )}
 
           {/* Bottom: human player (East, dealer) */}
           <div

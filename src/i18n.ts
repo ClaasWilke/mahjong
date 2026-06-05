@@ -151,6 +151,9 @@ const STRINGS = {
     aboutAuthor: 'Author',
     aboutFeedback: 'If you have any feedback or suggestions, let me know via mahjong@claaswilke.de',
 
+    // ── Discard history overlay ───────────────────────────────────────────────
+    discardHistoryTitle: 'Discard History',
+
     // ── Rules page ────────────────────────────────────────────────────────────
     rulesTitle: 'Mahjong Rules',
 
@@ -433,6 +436,9 @@ const STRINGS = {
     aboutAuthor: 'Autor',
     aboutFeedback:
       'Wenn Sie Feedback oder Anregungen haben, schreiben Sie mir gerne an mahjong@claaswilke.de',
+
+    // ── Discard history overlay ───────────────────────────────────────────────
+    discardHistoryTitle: 'Abwurfverlauf',
 
     // ── Rules page ────────────────────────────────────────────────────────────
     rulesTitle: 'Mahjong-Regeln',
