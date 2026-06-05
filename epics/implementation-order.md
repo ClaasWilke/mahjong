@@ -201,7 +201,7 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 
 ### Epic 15 — Responsive Design & Mobile Support
 
-- [ ] 133. As a player on a phone, I can see and tap my hand tiles comfortably so I can play without zooming or scrolling
+- [x] 133. As a player on a phone, I can see and tap my hand tiles comfortably so I can play without zooming or scrolling
 - [ ] 134. As a player on a phone, I can see the discard pile and wall tile count in a compact central area
 - [ ] 135. As a player on a phone, I can see each NPC's tile count and declared sets in a compact strip
 - [ ] 136. As a player on a phone, all action buttons (discard, claim, kong, mahjong) have touch targets large enough to tap accurately
