@@ -212,6 +212,7 @@ function MobileNpcStrip({
 
 interface MobileDiscardSummaryProps {
   discardPiles: [Tile[], Tile[], Tile[], Tile[]]
+  playerNames: { east: string; south: string; west: string; north: string }
   tileCount: number
   lang: Lang
   onOpen: () => void
@@ -219,6 +220,7 @@ interface MobileDiscardSummaryProps {
 
 function MobileDiscardSummary({
   discardPiles,
+  playerNames,
   tileCount,
   lang,
   onOpen,
@@ -226,8 +228,9 @@ function MobileDiscardSummary({
   const t = makeT(lang)
   const [eastPile, southPile, westPile, northPile] = discardPiles
 
-  const LastTile = ({ pile }: { pile: Tile[] }) => (
+  const DiscardSlot = ({ pile, name }: { pile: Tile[]; name: string }) => (
     <div className="mobile-discard-slot">
+      <span className="mobile-discard-slot__name">{name}</span>
       {pile.length > 0 ? (
         <>
           <TileImg tile={pile[pile.length - 1]} faceUp={true} orientation="n" />
@@ -242,10 +245,10 @@ function MobileDiscardSummary({
   return (
     <div data-testid="mobile-discard-summary" className="mobile-discard-summary" onClick={onOpen}>
       <div className="mobile-discard-row">
-        <LastTile pile={westPile} />
+        <DiscardSlot pile={westPile} name={playerNames.west} />
       </div>
       <div className="mobile-discard-row mobile-discard-row--middle">
-        <LastTile pile={southPile} />
+        <DiscardSlot pile={southPile} name={playerNames.south} />
         <span
           data-testid="tile-count"
           className="tile-count"
@@ -253,10 +256,10 @@ function MobileDiscardSummary({
         >
           {tileCount}
         </span>
-        <LastTile pile={northPile} />
+        <DiscardSlot pile={northPile} name={playerNames.north} />
       </div>
       <div className="mobile-discard-row">
-        <LastTile pile={eastPile} />
+        <DiscardSlot pile={eastPile} name={playerNames.east} />
       </div>
     </div>
   )
@@ -309,8 +312,8 @@ function DiscardHistoryOverlay({
         </button>
       </div>
       <div className="discard-history-overlay__body">
-        <Section label={playerLabels.west} pile={westPile} player="west" />
         <Section label={playerLabels.south} pile={southPile} player="south" />
+        <Section label={playerLabels.west} pile={westPile} player="west" />
         <Section label={playerLabels.north} pile={northPile} player="north" />
         <Section label={playerLabels.east} pile={eastPile} player="east" />
       </div>
@@ -3453,16 +3456,8 @@ export function GameBoard() {
             </div>
           </div>
 
-          {/* Mobile NPC strips — hidden on desktop via CSS */}
+          {/* Mobile NPC strips — hidden on desktop via CSS; order: left → top → right (clockwise) */}
           <div className="mobile-npc-strips">
-            <MobileNpcStrip
-              name={npcNames[1]}
-              windLabel={seatWind(2, dealerIndex, t)}
-              tileCount={isDeal ? tilesDealtByStep(2, dealingIndex, dealerIndex) : westHand.length}
-              declaredSets={match.declaredSets[2]}
-              isActive={activeTurnIndex === 2}
-              player="west"
-            />
             <MobileNpcStrip
               name={npcNames[0]}
               windLabel={seatWind(1, dealerIndex, t)}
@@ -3470,6 +3465,14 @@ export function GameBoard() {
               declaredSets={match.declaredSets[1]}
               isActive={activeTurnIndex === 1}
               player="south"
+            />
+            <MobileNpcStrip
+              name={npcNames[1]}
+              windLabel={seatWind(2, dealerIndex, t)}
+              tileCount={isDeal ? tilesDealtByStep(2, dealingIndex, dealerIndex) : westHand.length}
+              declaredSets={match.declaredSets[2]}
+              isActive={activeTurnIndex === 2}
+              player="west"
             />
             <MobileNpcStrip
               name={npcNames[2]}
@@ -3497,6 +3500,12 @@ export function GameBoard() {
           ) : (
             <MobileDiscardSummary
               discardPiles={match.discardPiles}
+              playerNames={{
+                west: npcNames[1],
+                south: npcNames[0],
+                north: npcNames[2],
+                east: humanName || t('you'),
+              }}
               tileCount={tileCount}
               lang={lang}
               onOpen={() => setShowDiscardHistory(true)}
