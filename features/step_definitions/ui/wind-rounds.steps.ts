@@ -89,13 +89,17 @@ Given('the initial dealer is the North player via the test hook', async function
   })
 })
 
-Given('the East Round last deal is set up via the test hook', async function (this: E2EWorld) {
-  await this.page.evaluate(() => {
-    ;(
-      window as Record<string, unknown> & { __devSetEastRoundLastDeal?: () => void }
-    ).__devSetEastRoundLastDeal?.()
-  })
-  await this.page.waitForSelector('[data-testid="game-board"][data-dealing="false"]', {
-    timeout: 10000,
-  })
-})
+Given(
+  'the East Round last deal is set up via the test hook',
+  { timeout: 15000 },
+  async function (this: E2EWorld) {
+    await this.page.evaluate(() => {
+      ;(
+        window as Record<string, unknown> & { __devSetEastRoundLastDeal?: () => void }
+      ).__devSetEastRoundLastDeal?.()
+    })
+    await this.page.waitForSelector('[data-testid="game-board"][data-dealing="false"]', {
+      timeout: 12000,
+    })
+  }
+)

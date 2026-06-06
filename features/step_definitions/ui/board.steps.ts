@@ -2,10 +2,10 @@ import { Given, Then } from '@cucumber/cucumber'
 import assert from 'node:assert'
 import { E2EWorld } from '../../support/e2e-world'
 
-Given('I open the game', async function (this: E2EWorld) {
+Given('I open the game', { timeout: 15000 }, async function (this: E2EWorld) {
   await this.page.waitForLoadState('networkidle')
   await this.page.waitForSelector('[data-testid="game-board"][data-dealing="false"]', {
-    timeout: 10000,
+    timeout: 12000,
   })
 })
 

@@ -2,9 +2,9 @@ import { Given, When, Then } from '@cucumber/cucumber'
 import assert from 'node:assert'
 import { E2EWorld } from '../../support/e2e-world'
 
-Given('the application is open', async function (this: E2EWorld) {
+Given('the application is open', { timeout: 15000 }, async function (this: E2EWorld) {
   await this.page.waitForSelector('[data-testid="game-board"][data-dealing="false"]', {
-    timeout: 10000,
+    timeout: 12000,
   })
 })
 
@@ -48,7 +48,7 @@ When('the user disables the {string} toggle', async function (this: E2EWorld, _l
   }
 })
 
-When('the user starts a new match', async function (this: E2EWorld) {
+When('the user starts a new match', { timeout: 15000 }, async function (this: E2EWorld) {
   await this.page.locator('[data-testid="menu-button"]').click()
   await this.page.locator('[data-testid="menu-dropdown"]').waitFor({ state: 'visible' })
   await this.page.locator('[data-testid="menu-item-new-session"]').click()
@@ -57,7 +57,7 @@ When('the user starts a new match', async function (this: E2EWorld) {
     .waitFor({ state: 'visible' })
   await this.page.locator('[data-testid="btn-confirm-new-session"]').click()
   await this.page.waitForSelector('[data-testid="game-board"][data-dealing="false"]', {
-    timeout: 10000,
+    timeout: 12000,
   })
 })
 

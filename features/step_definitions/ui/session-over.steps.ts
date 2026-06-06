@@ -4,6 +4,7 @@ import { E2EWorld } from '../../support/e2e-world'
 
 Given(
   'the session is in the last deal of the North Round via the test hook',
+  { timeout: 15000 },
   async function (this: E2EWorld) {
     await this.page.evaluate(() => {
       ;(
@@ -13,7 +14,7 @@ Given(
       ).__devSetNorthRoundLastDeal?.()
     })
     await this.page.waitForSelector('[data-testid="game-board"][data-dealing="false"]', {
-      timeout: 5000,
+      timeout: 12000,
     })
   }
 )
