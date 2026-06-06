@@ -211,4 +211,4 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 140. As a player on a phone, I can see which NPC is currently dealing and each NPC's running session score in the mobile player summary strip
 - [x] 141. As a player on a phone, each NPC's concealed tiles are shown as face-down tile images (replacing the hidden-tile count text) and bonus tiles are shown; when an NPC wins their hand is revealed face-up
 - [x] 142. As a player on a phone with many declared sets, my declared sets wrap to a new row when they overflow so no row is awkwardly sparse
-- [ ] 143. As a player on a phone, NPC declared sets and face-down concealed tile images are vertically aligned in the NPC strip
+- [x] 143. As a player on a phone, NPC declared sets and face-down concealed tile images are vertically aligned in the NPC strip

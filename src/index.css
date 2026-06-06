@@ -1263,6 +1263,7 @@ body {
   .mobile-npc-strip__sets .npc-declared-set {
     display: flex;
     gap: 1px;
+    padding: 0;
   }
 
   .mobile-npc-strip__sets img {
