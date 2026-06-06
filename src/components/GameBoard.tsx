@@ -2228,6 +2228,33 @@ export function GameBoard() {
           winner: null,
         }))
       }
+      // Human player with 4 declared Pungs — for testing mobile declared-sets wrapping.
+      w.__devSetHumanFourPungs = () => {
+        const p = (suit: 'bamboo' | 'circles' | 'characters', v: number) =>
+          ({ type: 'suit', suit, value: v }) as Match['hands'][0][0]
+        const pung = (suit: 'bamboo' | 'circles' | 'characters', v: number) => ({
+          tiles: [p(suit, v), p(suit, v), p(suit, v)],
+        })
+        setMatch((current) => ({
+          ...current,
+          hands: [
+            [p('bamboo', 1), p('bamboo', 2), p('bamboo', 3), p('bamboo', 4), p('bamboo', 5)],
+            current.hands[1],
+            current.hands[2],
+            current.hands[3],
+          ] as Match['hands'],
+          declaredSets: [
+            [pung('circles', 1), pung('circles', 2), pung('circles', 3), pung('circles', 4)],
+            current.declaredSets[1],
+            current.declaredSets[2],
+            current.declaredSets[3],
+          ] as Match['declaredSets'],
+          humanMustDiscard: true,
+          pendingClaim: null,
+          status: 'playing',
+          winner: null,
+        }))
+      }
       w.__devSetSafeDiscardGame = () => {
         setMatch((current) => ({
           ...current,
@@ -2434,6 +2461,7 @@ export function GameBoard() {
         delete w.__devSetNpcKongOnDiscard
         delete w.__devSetHumanPungLastNpc
         delete w.__devSetHumanChowLastNpc
+        delete w.__devSetHumanFourPungs
         delete w.__devSetNpcDeclaredPung
         delete w.__devSetPendingKong
         delete w.__devSetConcealedKong

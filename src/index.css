@@ -1127,6 +1127,11 @@ body {
     display: none;
   }
 
+  /* Declared sets wrap to multiple rows when there are many */
+  .declared-sets {
+    flex-wrap: wrap;
+  }
+
   /* Player hand tiles wrap to fit the viewport width */
   .player-human {
     flex-wrap: wrap;
