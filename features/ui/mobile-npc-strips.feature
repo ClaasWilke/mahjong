@@ -15,8 +15,8 @@ Feature: Mobile NPC Strips
   Scenario: Each NPC strip shows the player's name
     Then each mobile NPC strip shows a player name
 
-  Scenario: Each NPC strip shows the tile count
-    Then each mobile NPC strip shows the NPC's tile count
+  Scenario: Each NPC strip shows face-down tile images for the concealed hand
+    Then each mobile NPC strip shows face-down tile images
 
   Scenario: NPC strips do not cause horizontal overflow
     Then the page has no horizontal scroll

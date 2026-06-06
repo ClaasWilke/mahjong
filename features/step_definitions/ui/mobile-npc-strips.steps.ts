@@ -17,12 +17,14 @@ Then('each mobile NPC strip shows a player name', async function (this: E2EWorld
   }
 })
 
-Then("each mobile NPC strip shows the NPC's tile count", async function (this: E2EWorld) {
+Then('each mobile NPC strip shows face-down tile images', async function (this: E2EWorld) {
   const strips = this.page.locator('[data-testid="mobile-npc-strip"]')
   for (let i = 0; i < 3; i++) {
-    const count = strips.nth(i).locator('[data-testid="mobile-npc-tile-count"]')
-    const text = await count.textContent()
-    assert.ok(text && /\d+/.test(text), `NPC strip ${i} tile count has no number: "${text}"`)
+    const hand = strips.nth(i).locator('[data-testid="mobile-npc-hand"]')
+    await hand.waitFor({ state: 'attached' })
+    const faceDown = hand.locator('[data-face-up="false"]')
+    const count = await faceDown.count()
+    assert.ok(count > 0, `Expected face-down tile images in NPC strip ${i}, found ${count}`)
   }
 })
 

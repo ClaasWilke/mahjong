@@ -1220,11 +1220,39 @@ body {
     color: rgba(165, 214, 167, 0.9);
   }
 
+  .mobile-npc-strip__tiles {
+    align-items: flex-start;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .mobile-npc-strip__hand {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+  }
+
+  .mobile-npc-strip__hand img {
+    height: 22px;
+    width: auto;
+  }
+
+  .mobile-npc-strip__bonus {
+    display: flex;
+    gap: 1px;
+  }
+
+  .mobile-npc-strip__bonus img {
+    height: 22px;
+    width: auto;
+  }
+
   .mobile-npc-strip__sets {
     display: flex;
     flex-wrap: wrap;
     gap: 3px;
-    flex: 1;
   }
 
   .mobile-npc-strip__sets .npc-declared-set {
@@ -1233,7 +1261,7 @@ body {
   }
 
   .mobile-npc-strip__sets img {
-    height: 18px;
+    height: 22px;
     width: auto;
   }
 

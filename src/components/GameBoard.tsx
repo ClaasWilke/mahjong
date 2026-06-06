@@ -162,10 +162,13 @@ function discardedTileProps(
 interface MobileNpcStripProps {
   name: string
   windLabel: string
-  tileCount: number
+  concealedTiles: Tile[]
   declaredSets: DeclaredSet[]
+  revealedBonusTiles: BonusTile[]
+  bonusTilesEnabled: boolean
   isActive: boolean
   isDealer: boolean
+  isWinner: boolean
   score: number
   player: string
 }
@@ -173,10 +176,13 @@ interface MobileNpcStripProps {
 function MobileNpcStrip({
   name,
   windLabel,
-  tileCount,
+  concealedTiles,
   declaredSets,
+  revealedBonusTiles,
+  bonusTilesEnabled,
   isActive,
   isDealer,
+  isWinner,
   score,
   player,
 }: MobileNpcStripProps) {
@@ -198,26 +204,42 @@ function MobileNpcStrip({
           )}
         </div>
         <span className="mobile-npc-strip__meta">
-          {windLabel} · <span data-testid="mobile-npc-tile-count">{tileCount}</span>
+          {windLabel}
           {' · '}
           <span data-testid="mobile-npc-score" className="mobile-npc-strip__score">
             {score}
           </span>
         </span>
       </div>
-      <div data-testid="mobile-npc-sets" className="mobile-npc-strip__sets">
-        {declaredSets.map((set, i) => (
-          <div key={i} className="npc-declared-set">
-            {set.tiles.map((tile, j) => (
-              <TileImg
-                key={j}
-                tile={tile}
-                faceUp={!set.concealed || j === 0 || j === set.tiles.length - 1}
-                orientation="n"
-              />
+      <div className="mobile-npc-strip__tiles">
+        <div data-testid="mobile-npc-hand" className="mobile-npc-strip__hand">
+          {concealedTiles.map((tile, i) => (
+            <TileImg key={i} tile={tile} faceUp={isWinner} orientation="n" />
+          ))}
+        </div>
+        {bonusTilesEnabled && revealedBonusTiles.length > 0 && (
+          <div className="mobile-npc-strip__bonus">
+            {revealedBonusTiles.map((bt, i) => (
+              <span key={i} data-testid="mobile-npc-bonus-tile">
+                <TileImg tile={bt} faceUp={true} orientation="n" />
+              </span>
             ))}
           </div>
-        ))}
+        )}
+        <div data-testid="mobile-npc-sets" className="mobile-npc-strip__sets">
+          {declaredSets.map((set, i) => (
+            <div key={i} className="npc-declared-set">
+              {set.tiles.map((tile, j) => (
+                <TileImg
+                  key={j}
+                  tile={tile}
+                  faceUp={!set.concealed || j === 0 || j === set.tiles.length - 1}
+                  orientation="n"
+                />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -1534,6 +1556,18 @@ export function GameBoard() {
           hands: [current.hands[0], current.hands[1], current.hands[2], knownWinningHand],
         }))
       }
+      w.__devSetNpcSouthBonusTile = () => {
+        setMatch((current) => ({
+          ...current,
+          bonusTilesEnabled: true,
+          revealedBonusTiles: [
+            current.revealedBonusTiles[0],
+            [{ type: 'flower' as const, flower: 'plum' as const, number: 1 as const }],
+            current.revealedBonusTiles[2],
+            current.revealedBonusTiles[3],
+          ] as Match['revealedBonusTiles'],
+        }))
+      }
       const pungForScoreDialog = {
         type: 'suit',
         suit: 'bamboo',
@@ -2386,6 +2420,7 @@ export function GameBoard() {
         delete w.__devSetNpcWin
         delete w.__devSetNpcWestWin
         delete w.__devSetNpcNorthWin
+        delete w.__devSetNpcSouthBonusTile
         delete w.__devSetWinWithDeclaredPung
         delete w.__devSetPendingPung
         delete w.__devSetPendingClaimRemainingNpcs
@@ -3476,30 +3511,63 @@ export function GameBoard() {
             <MobileNpcStrip
               name={npcNames[0]}
               windLabel={seatWind(1, dealerIndex, t)}
-              tileCount={isDeal ? tilesDealtByStep(1, dealingIndex, dealerIndex) : southHand.length}
+              concealedTiles={
+                isDeal
+                  ? Array(tilesDealtByStep(1, dealingIndex, dealerIndex)).fill({
+                      type: 'suit',
+                      suit: 'bamboo',
+                      value: 1,
+                    })
+                  : southHand
+              }
               declaredSets={match.declaredSets[1]}
+              revealedBonusTiles={match.revealedBonusTiles[1]}
+              bonusTilesEnabled={match.bonusTilesEnabled}
               isActive={activeTurnIndex === 1}
               isDealer={dealerIndex === 1}
+              isWinner={npcWinner === 1}
               score={sessionScores[1]}
               player="south"
             />
             <MobileNpcStrip
               name={npcNames[1]}
               windLabel={seatWind(2, dealerIndex, t)}
-              tileCount={isDeal ? tilesDealtByStep(2, dealingIndex, dealerIndex) : westHand.length}
+              concealedTiles={
+                isDeal
+                  ? Array(tilesDealtByStep(2, dealingIndex, dealerIndex)).fill({
+                      type: 'suit',
+                      suit: 'bamboo',
+                      value: 1,
+                    })
+                  : westHand
+              }
               declaredSets={match.declaredSets[2]}
+              revealedBonusTiles={match.revealedBonusTiles[2]}
+              bonusTilesEnabled={match.bonusTilesEnabled}
               isActive={activeTurnIndex === 2}
               isDealer={dealerIndex === 2}
+              isWinner={npcWinner === 2}
               score={sessionScores[2]}
               player="west"
             />
             <MobileNpcStrip
               name={npcNames[2]}
               windLabel={seatWind(3, dealerIndex, t)}
-              tileCount={isDeal ? tilesDealtByStep(3, dealingIndex, dealerIndex) : northHand.length}
+              concealedTiles={
+                isDeal
+                  ? Array(tilesDealtByStep(3, dealingIndex, dealerIndex)).fill({
+                      type: 'suit',
+                      suit: 'bamboo',
+                      value: 1,
+                    })
+                  : northHand
+              }
               declaredSets={match.declaredSets[3]}
+              revealedBonusTiles={match.revealedBonusTiles[3]}
+              bonusTilesEnabled={match.bonusTilesEnabled}
               isActive={activeTurnIndex === 3}
               isDealer={dealerIndex === 3}
+              isWinner={npcWinner === 3}
               score={sessionScores[3]}
               player="north"
             />
