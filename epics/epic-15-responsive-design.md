@@ -19,5 +19,7 @@ Breakpoint strategy:
 - [x] 137. As a player on a tablet in portrait mode, the layout adapts so the board fits without horizontal scrolling
 - [x] 138. As a player on a tablet in landscape mode or desktop, the original "around the table" layout is preserved
 - [x] 139. As a player, dialogs and overlays (score dialog, rules page, session-over banner) are readable and scrollable on small screens
-- [ ] 140. As a player on a phone, I can see which NPC is currently dealing and each NPC's running session score in the mobile player summary strip
-- [ ] 141. As a player on a phone, each NPC's concealed tiles are shown as face-down tile images (replacing the hidden-tile count text) and bonus tiles are shown; when an NPC wins their hand is revealed face-up
+- [x] 140. As a player on a phone, I can see which NPC is currently dealing and each NPC's running session score in the mobile player summary strip
+- [x] 141. As a player on a phone, each NPC's concealed tiles are shown as face-down tile images (replacing the hidden-tile count text) and bonus tiles are shown; when an NPC wins their hand is revealed face-up
+- [ ] 142. As a player on a phone with many declared sets, my declared sets wrap to a new row when they overflow so no row is awkwardly sparse
+- [ ] 143. As a player on a phone, NPC declared sets and face-down concealed tile images are vertically aligned in the NPC strip
