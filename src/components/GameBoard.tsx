@@ -165,6 +165,8 @@ interface MobileNpcStripProps {
   tileCount: number
   declaredSets: DeclaredSet[]
   isActive: boolean
+  isDealer: boolean
+  score: number
   player: string
 }
 
@@ -174,6 +176,8 @@ function MobileNpcStrip({
   tileCount,
   declaredSets,
   isActive,
+  isDealer,
+  score,
   player,
 }: MobileNpcStripProps) {
   return (
@@ -183,11 +187,22 @@ function MobileNpcStrip({
       className={`mobile-npc-strip${isActive ? ' mobile-npc-strip--active' : ''}`}
     >
       <div className="mobile-npc-strip__info">
-        <span data-testid="mobile-npc-name" className="mobile-npc-strip__name">
-          {name}
-        </span>
+        <div className="mobile-npc-strip__name-row">
+          <span data-testid="mobile-npc-name" className="mobile-npc-strip__name">
+            {name}
+          </span>
+          {isDealer && (
+            <span data-testid="mobile-npc-dealer" className="mobile-npc-strip__dealer">
+              ·
+            </span>
+          )}
+        </div>
         <span className="mobile-npc-strip__meta">
           {windLabel} · <span data-testid="mobile-npc-tile-count">{tileCount}</span>
+          {' · '}
+          <span data-testid="mobile-npc-score" className="mobile-npc-strip__score">
+            {score}
+          </span>
         </span>
       </div>
       <div data-testid="mobile-npc-sets" className="mobile-npc-strip__sets">
@@ -3464,6 +3479,8 @@ export function GameBoard() {
               tileCount={isDeal ? tilesDealtByStep(1, dealingIndex, dealerIndex) : southHand.length}
               declaredSets={match.declaredSets[1]}
               isActive={activeTurnIndex === 1}
+              isDealer={dealerIndex === 1}
+              score={sessionScores[1]}
               player="south"
             />
             <MobileNpcStrip
@@ -3472,6 +3489,8 @@ export function GameBoard() {
               tileCount={isDeal ? tilesDealtByStep(2, dealingIndex, dealerIndex) : westHand.length}
               declaredSets={match.declaredSets[2]}
               isActive={activeTurnIndex === 2}
+              isDealer={dealerIndex === 2}
+              score={sessionScores[2]}
               player="west"
             />
             <MobileNpcStrip
@@ -3480,6 +3499,8 @@ export function GameBoard() {
               tileCount={isDeal ? tilesDealtByStep(3, dealingIndex, dealerIndex) : northHand.length}
               declaredSets={match.declaredSets[3]}
               isActive={activeTurnIndex === 3}
+              isDealer={dealerIndex === 3}
+              score={sessionScores[3]}
               player="north"
             />
           </div>

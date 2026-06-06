@@ -1189,6 +1189,12 @@ body {
     min-width: 64px;
   }
 
+  .mobile-npc-strip__name-row {
+    align-items: center;
+    display: flex;
+    gap: 4px;
+  }
+
   .mobile-npc-strip__name {
     color: #a5d6a7;
     font-size: 0.7rem;
@@ -1198,9 +1204,20 @@ body {
     white-space: nowrap;
   }
 
+  .mobile-npc-strip__dealer {
+    color: #ffd54f;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
   .mobile-npc-strip__meta {
     color: rgba(165, 214, 167, 0.7);
     font-size: 0.65rem;
+  }
+
+  .mobile-npc-strip__score {
+    color: rgba(165, 214, 167, 0.9);
   }
 
   .mobile-npc-strip__sets {
