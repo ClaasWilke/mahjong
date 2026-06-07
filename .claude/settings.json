@@ -2,10 +2,12 @@
   "permissions": {
     "allow": [
       "Bash(npx cucumber-js *)",
+      "Bash(npx eslint *)",
       "Bash(npx tsc *)",
       "Bash(npm test *)",
       "Bash(npm run build *)",
       "Bash(npm run dev *)",
+      "Bash(npm run lint *)",
       "Bash(npm run test:all *)",
       "Bash(npm run test:e2e *)",
       "Edit(features/step_definitions/**)",

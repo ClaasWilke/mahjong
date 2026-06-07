@@ -43,7 +43,7 @@ import { calculateScore, calculatePayments } from '../game/scoring'
 import type { ScoreContext } from '../game/scoring'
 import { sortHand } from '../game/hand'
 import { decomposeWinningHand } from '../game/winning-hand'
-import { saveMatchState } from '../game/persistence'
+import { saveMatchState, loadMatchState, type SavedMatchState } from '../game/persistence'
 
 // ── Tile image ────────────────────────────────────────────────────────────────
 
@@ -1381,30 +1381,44 @@ function ScoreDialog({
 export function GameBoard() {
   const dealDelay =
     ((window as unknown as Record<string, unknown>).__devDealDelay as number | undefined) ?? 50
+  // Restore a previously saved in-progress match on first mount. Only a match that was
+  // saved mid-game ('playing') is usable — a saved 'win'/'draw' state would otherwise
+  // re-trigger the payment effect below and double-count the session scores.
+  const [savedState] = useState<SavedMatchState | null>(() => {
+    const saved = loadMatchState()
+    return saved && saved.match.status === 'playing' ? saved : null
+  })
   const [dealerIndex, setDealerIndex] = useState(() => {
+    if (savedState) return savedState.dealerIndex
     const w = window as unknown as Record<string, unknown>
     return typeof w.__devInitialDealer === 'number'
       ? w.__devInitialDealer
       : Math.floor(Math.random() * 4)
   })
-  const [windRound, setWindRound] = useState(0)
-  const [gameInRound, setGameInRound] = useState(1)
+  const [windRound, setWindRound] = useState(() => savedState?.windRound ?? 0)
+  const [gameInRound, setGameInRound] = useState(() => savedState?.gameInRound ?? 1)
   // The dealer who started the current wind round — the round ends once this player's
   // position has rotated all the way back (i.e. when the next natural dealer would be
   // roundStartDealer again).
-  const [roundStartDealer, setRoundStartDealer] = useState(() => dealerIndex)
-  const [bonusTilesEnabled, setBonusTilesEnabled] = useState(
-    () => localStorage.getItem('bonusTilesEnabled') === 'true'
+  const [roundStartDealer, setRoundStartDealer] = useState(
+    () => savedState?.roundStartDealer ?? dealerIndex
   )
-  const [match, setMatch] = useState<Match>(() =>
-    startMatch(
-      dealerIndex,
-      WIND_NAMES[0].toLowerCase() as 'east' | 'south' | 'west' | 'north',
-      localStorage.getItem('bonusTilesEnabled') === 'true'
-    )
+  const [bonusTilesEnabled, setBonusTilesEnabled] = useState(
+    () =>
+      savedState?.match.bonusTilesEnabled ?? localStorage.getItem('bonusTilesEnabled') === 'true'
+  )
+  const [match, setMatch] = useState<Match>(
+    () =>
+      savedState?.match ??
+      startMatch(
+        dealerIndex,
+        WIND_NAMES[0].toLowerCase() as 'east' | 'south' | 'west' | 'north',
+        localStorage.getItem('bonusTilesEnabled') === 'true'
+      )
   )
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
-  const [dealingIndex, setDealingIndex] = useState(0)
+  // Skip the deal animation when restoring — the match is already mid-game.
+  const [dealingIndex, setDealingIndex] = useState(() => (savedState ? DEAL_TOTAL : 0))
   const dealOrderRef = useRef<Tile[]>([])
   // carry-over queue: NPCs that still need regular turns after the human's next discard
   const [npcQueue, setNpcQueue] = useState<number[] | null>(null)
@@ -1418,15 +1432,23 @@ export function GameBoard() {
   const [showAbout, setShowAbout] = useState(false)
   const [showDiscardHistory, setShowDiscardHistory] = useState(false)
   const [sessionOver, setSessionOver] = useState(false)
-  const [sessionScores, setSessionScores] = useState<[number, number, number, number]>([0, 0, 0, 0])
-  const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>([])
-  const [dealerHistory, setDealerHistory] = useState<number[]>([])
+  const [sessionScores, setSessionScores] = useState<[number, number, number, number]>(
+    () => savedState?.sessionScores ?? [0, 0, 0, 0]
+  )
+  const [gameHistory, setGameHistory] = useState<[number, number, number, number][]>(
+    () => savedState?.gameHistory ?? []
+  )
+  const [dealerHistory, setDealerHistory] = useState<number[]>(
+    () => savedState?.dealerHistory ?? []
+  )
   const [lang, setLang] = useState<Lang>(
     () => (localStorage.getItem('lang') as Lang | null) ?? 'en'
   )
   const t = makeT(lang)
   const [humanName, setHumanName] = useState(() => localStorage.getItem('playerName') ?? '')
-  const [npcNames, setNpcNames] = useState<[string, string, string]>(pickNpcNames)
+  const [npcNames, setNpcNames] = useState<[string, string, string]>(
+    () => savedState?.npcNames ?? pickNpcNames()
+  )
   const [editingName, setEditingName] = useState(false)
   const [editingNpcIndex, setEditingNpcIndex] = useState<0 | 1 | 2 | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -1436,13 +1458,19 @@ export function GameBoard() {
   const [helpMenuOpen, setHelpMenuOpen] = useState(false)
   const helpMenuRef = useRef<HTMLDivElement>(null)
   const hasAppliedPayment = useRef(false)
-  const [actionLog, setActionLog] = useState<string[]>([])
+  const [actionLog, setActionLog] = useState<string[]>(() => savedState?.actionLog ?? [])
   const actionLogBottomRef = useRef<HTMLLIElement>(null)
   // Set to true in handleDiscard when an NPC claims (Pung/Kong) and immediately discards,
   // so the useEffect knows no draw preceded that discard and should omit the draw log entry.
   const skipNpcDrawBeforeDiscard = useRef(false)
   // Prevents the post-deal NPC initial turn from firing more than once per game
   const initialNpcTurnQueued = useRef(false)
+  // When restoring a saved match, dealingIndex starts at DEAL_TOTAL so the deal
+  // animation is skipped — but that would also fire the "log the deal entry" and
+  // "NPC dealer goes first" effects below as if a fresh deal had just finished.
+  // This ref suppresses both on the initial mount, then is cleared so subsequent
+  // real deals behave normally.
+  const skipInitialPostDealEffects = useRef(savedState !== null)
   const matchRef = useRef(match)
   matchRef.current = match
   const [eastHand, southHand, westHand, northHand] = match.hands
@@ -2438,10 +2466,14 @@ export function GameBoard() {
         // (3+1)%4 === 0 → true → session ends.
         startNewGame(3, 3, 4, 0)
       }
+      w.__devSetSessionScores = (scores: [number, number, number, number]) => {
+        setSessionScores(scores)
+      }
       return () => {
         delete w.__devSetInitialDealer
         delete w.__devSetEastRoundLastDeal
         delete w.__devSetNorthRoundLastDeal
+        delete w.__devSetSessionScores
         delete w.__devExhaustWall
         delete w.__devSetWinningHand
         delete w.__devSetSafeDiscardGame
@@ -2494,6 +2526,7 @@ export function GameBoard() {
   // After the deal animation finishes, log the deal entry and any bonus tiles drawn during the deal
   useEffect(() => {
     if (dealingIndex !== DEAL_TOTAL) return
+    if (skipInitialPostDealEffects.current) return
     const dealerName = playerNames[dealerIndex]
     const bonusEntries = match.bonusTilesEnabled
       ? ([0, 1, 2, 3] as const).flatMap((i) =>
@@ -2508,12 +2541,19 @@ export function GameBoard() {
   // After the deal animation finishes, if an NPC is the dealer they go first
   useEffect(() => {
     if (dealingIndex !== DEAL_TOTAL) return
+    if (skipInitialPostDealEffects.current) return
     if (dealerIndex === 0) return
     if (initialNpcTurnQueued.current) return
     initialNpcTurnQueued.current = true
     skipNpcDrawBeforeDiscard.current = true
     setPendingNpcTurns([dealerIndex, ...[1, 2, 3].filter((n) => n > dealerIndex)])
   }, [dealingIndex, dealerIndex])
+
+  // Clear the restore-mount suppression once, after the gated effects above have
+  // run for the initial render (effects fire in declaration order on mount).
+  useEffect(() => {
+    skipInitialPostDealEffects.current = false
+  }, [])
 
   useEffect(() => {
     if (match.status === 'playing') {
@@ -2653,8 +2693,10 @@ export function GameBoard() {
   // Persist the match whenever it settles into a state where the human player
   // has to act (after a draw, discard, claim, or at the start of a new game/round) —
   // i.e. once the deal animation has finished and no NPC turns are in flight.
+  // Only an in-progress match is saved — a finished match would be re-applied to the
+  // session scores on restore (see the payment effect above), double-counting them.
   useEffect(() => {
-    if (isDeal || pendingNpcTurns !== null) return
+    if (isDeal || pendingNpcTurns !== null || match.status !== 'playing') return
     saveMatchState({
       match,
       windRound,
