@@ -212,3 +212,12 @@ The first four epics form the MVP: a fully playable (but claim-less) single matc
 - [x] 141. As a player on a phone, each NPC's concealed tiles are shown as face-down tile images (replacing the hidden-tile count text) and bonus tiles are shown; when an NPC wins their hand is revealed face-up
 - [x] 142. As a player on a phone with many declared sets, my declared sets wrap to a new row when they overflow so no row is awkwardly sparse
 - [x] 143. As a player on a phone, NPC declared sets and face-down concealed tile images are vertically aligned in the NPC strip
+
+---
+
+### Epic 16 — Save & Resume
+
+- [ ] 144. As a player, I want my in-progress match to be saved automatically to the browser's storage at each point where I have to act (after a draw, after a discard, after claiming/declaring, at the start of a new game or round) so that closing the browser or switching away does not lose my progress
+- [ ] 145. As a player, I want the game to restore my saved match — including the wall, every player's hand and declared sets, the discard piles, the action log, the current round and dealer, and the running score — when I reopen the website, so I can resume exactly where I left off
+- [ ] 146. As a player, if no saved match exists (or the saved state is from an incompatible app version), I want the game to start a fresh match normally rather than failing or showing a broken board
+- [ ] 147. As a player, I want my chosen NPC difficulty level to be remembered in the browser so I don't have to reselect it every time I open the game
