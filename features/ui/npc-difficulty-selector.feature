@@ -19,3 +19,12 @@ Feature: NPC Difficulty Selector
 
   Scenario: The inline difficulty selector is no longer shown on the page
     Then the inline difficulty selector is not visible
+
+  Scenario: Chosen difficulty is remembered across page reloads
+    # Story 147: the player's difficulty choice is stored in the browser
+    # and pre-selected the next time the game is opened.
+    Given I open the NPC menu
+    And the player selects "Defensive" difficulty
+    When I reload the page
+    And I open the NPC menu
+    Then "Defensive" is the selected difficulty

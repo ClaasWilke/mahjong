@@ -1407,15 +1407,19 @@ export function GameBoard() {
     () =>
       savedState?.match.bonusTilesEnabled ?? localStorage.getItem('bonusTilesEnabled') === 'true'
   )
-  const [match, setMatch] = useState<Match>(
-    () =>
-      savedState?.match ??
-      startMatch(
-        dealerIndex,
-        WIND_NAMES[0].toLowerCase() as 'east' | 'south' | 'west' | 'north',
-        localStorage.getItem('bonusTilesEnabled') === 'true'
-      )
-  )
+  const [match, setMatch] = useState<Match>(() => {
+    if (savedState) return savedState.match
+    const fresh = startMatch(
+      dealerIndex,
+      WIND_NAMES[0].toLowerCase() as 'east' | 'south' | 'west' | 'north',
+      localStorage.getItem('bonusTilesEnabled') === 'true'
+    )
+    const storedDifficulty = localStorage.getItem('npcDifficulty')
+    const validDifficulties: NpcDifficulty[] = ['random', 'defensive', 'offensive', 'expert']
+    return validDifficulties.includes(storedDifficulty as NpcDifficulty)
+      ? setDifficulty(fresh, storedDifficulty as NpcDifficulty)
+      : fresh
+  })
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   // Skip the deal animation when restoring — the match is already mid-game.
   const [dealingIndex, setDealingIndex] = useState(() => (savedState ? DEAL_TOTAL : 0))
@@ -2762,6 +2766,11 @@ export function GameBoard() {
     localStorage.setItem('lang', newLang)
   }
 
+  function handleSetDifficulty(level: NpcDifficulty) {
+    setMatch(setDifficulty(match, level))
+    localStorage.setItem('npcDifficulty', level)
+  }
+
   function handleNameSave(
     e: React.FocusEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>
   ) {
@@ -3153,7 +3162,7 @@ export function GameBoard() {
                   data-selected={match.difficulty === 'random' ? 'true' : 'false'}
                   className="menu-item"
                   onClick={() => {
-                    setMatch(setDifficulty(match, 'random'))
+                    handleSetDifficulty('random')
                     setSettingsMenuOpen(false)
                   }}
                 >
@@ -3167,7 +3176,7 @@ export function GameBoard() {
                   data-selected={match.difficulty === 'defensive' ? 'true' : 'false'}
                   className="menu-item"
                   onClick={() => {
-                    setMatch(setDifficulty(match, 'defensive'))
+                    handleSetDifficulty('defensive')
                     setSettingsMenuOpen(false)
                   }}
                 >
@@ -3181,7 +3190,7 @@ export function GameBoard() {
                   data-selected={match.difficulty === 'offensive' ? 'true' : 'false'}
                   className="menu-item"
                   onClick={() => {
-                    setMatch(setDifficulty(match, 'offensive'))
+                    handleSetDifficulty('offensive')
                     setSettingsMenuOpen(false)
                   }}
                 >
@@ -3195,7 +3204,7 @@ export function GameBoard() {
                   data-selected={match.difficulty === 'expert' ? 'true' : 'false'}
                   className="menu-item"
                   onClick={() => {
-                    setMatch(setDifficulty(match, 'expert'))
+                    handleSetDifficulty('expert')
                     setSettingsMenuOpen(false)
                   }}
                 >
