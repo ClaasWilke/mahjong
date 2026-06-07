@@ -2,8 +2,33 @@ import { Then } from '@cucumber/cucumber'
 import assert from 'node:assert'
 import { E2EWorld } from '../../support/e2e-world'
 
+interface ActionLogCountWorld extends E2EWorld {
+  recordedActionLogEntryCount: number
+}
+
+async function actionLogEntryCount(world: E2EWorld): Promise<number> {
+  return world.page.locator('[data-testid="action-log"] [data-testid="action-log-entry"]').count()
+}
+
 Then('I see the action log panel', async function (this: E2EWorld) {
   await this.page.locator('[data-testid="action-log"]').waitFor({ state: 'visible' })
+})
+
+Then('I record the action log entry count', async function (this: ActionLogCountWorld) {
+  this.recordedActionLogEntryCount = await actionLogEntryCount(this)
+})
+
+Then('the action log entry count is unchanged', async function (this: ActionLogCountWorld) {
+  const expected = this.recordedActionLogEntryCount
+  assert.strictEqual(typeof expected, 'number', 'Expected a previously recorded entry count')
+  // Give the app a moment to (incorrectly) append duplicate entries before asserting.
+  await this.page.waitForTimeout(500)
+  const actual = await actionLogEntryCount(this)
+  assert.strictEqual(
+    actual,
+    expected,
+    `Expected the action log to still have ${expected} entries, but it has ${actual}`
+  )
 })
 
 Then('the action log contains {string}', async function (this: E2EWorld, partial: string) {

@@ -1467,14 +1467,22 @@ export function GameBoard() {
   // Set to true in handleDiscard when an NPC claims (Pung/Kong) and immediately discards,
   // so the useEffect knows no draw preceded that discard and should omit the draw log entry.
   const skipNpcDrawBeforeDiscard = useRef(false)
-  // Prevents the post-deal NPC initial turn from firing more than once per game
-  const initialNpcTurnQueued = useRef(false)
+  // Prevents the post-deal NPC initial turn from firing more than once per game.
   // When restoring a saved match, dealingIndex starts at DEAL_TOTAL so the deal
-  // animation is skipped — but that would also fire the "log the deal entry" and
-  // "NPC dealer goes first" effects below as if a fresh deal had just finished.
-  // This ref suppresses both on the initial mount, then is cleared so subsequent
-  // real deals behave normally.
-  const skipInitialPostDealEffects = useRef(savedState !== null)
+  // animation (and the "NPC dealer goes first" effect) must not run again — the
+  // restored match always represents a state where it's the human's turn, so this
+  // starts pre-armed. (Initializing from savedState rather than clearing the flag
+  // in a separate mount effect keeps this correct under React StrictMode's
+  // intentional double-invocation of effects in development.)
+  const initialNpcTurnQueued = useRef(savedState !== null)
+  // Mirrors initialNpcTurnQueued for the "log the deal entry" effect: a restored
+  // match's actionLog already contains that entry, so it must not be logged again.
+  const initialDealLogQueued = useRef(savedState !== null)
+  // Tracks the lastAction already reflected in actionLog, by object identity — so the
+  // effect below neither re-logs a restored match's lastAction (already in the saved
+  // actionLog) nor double-logs under React StrictMode's repeated effect invocation
+  // (both invocations see the very same lastAction object reference).
+  const lastLoggedAction = useRef<LastAction | null>(savedState?.match.lastAction ?? null)
   const matchRef = useRef(match)
   matchRef.current = match
   const [eastHand, southHand, westHand, northHand] = match.hands
@@ -2530,7 +2538,8 @@ export function GameBoard() {
   // After the deal animation finishes, log the deal entry and any bonus tiles drawn during the deal
   useEffect(() => {
     if (dealingIndex !== DEAL_TOTAL) return
-    if (skipInitialPostDealEffects.current) return
+    if (initialDealLogQueued.current) return
+    initialDealLogQueued.current = true
     const dealerName = playerNames[dealerIndex]
     const bonusEntries = match.bonusTilesEnabled
       ? ([0, 1, 2, 3] as const).flatMap((i) =>
@@ -2545,19 +2554,12 @@ export function GameBoard() {
   // After the deal animation finishes, if an NPC is the dealer they go first
   useEffect(() => {
     if (dealingIndex !== DEAL_TOTAL) return
-    if (skipInitialPostDealEffects.current) return
     if (dealerIndex === 0) return
     if (initialNpcTurnQueued.current) return
     initialNpcTurnQueued.current = true
     skipNpcDrawBeforeDiscard.current = true
     setPendingNpcTurns([dealerIndex, ...[1, 2, 3].filter((n) => n > dealerIndex)])
   }, [dealingIndex, dealerIndex])
-
-  // Clear the restore-mount suppression once, after the gated effects above have
-  // run for the initial render (effects fire in declaration order on mount).
-  useEffect(() => {
-    skipInitialPostDealEffects.current = false
-  }, [])
 
   useEffect(() => {
     if (match.status === 'playing') {
@@ -2633,6 +2635,8 @@ export function GameBoard() {
     // Human discards are logged explicitly in handleDiscard() to survive NPC claim overrides.
     // NPC discards from npcTurn() are always preceded by a draw, so we log the draw first.
     if (!match.lastAction) return
+    if (match.lastAction === lastLoggedAction.current) return
+    lastLoggedAction.current = match.lastAction
     if (match.lastAction.kind === 'discard' && match.lastAction.playerIndex === 0) return
     if (match.lastAction.kind === 'discard' && match.lastAction.playerIndex !== 0) {
       const action = match.lastAction
@@ -2836,6 +2840,7 @@ export function GameBoard() {
     setShowScoreDialog(false)
     setActionLog([])
     initialNpcTurnQueued.current = false
+    initialDealLogQueued.current = false
   }
 
   function handleNextGame() {
