@@ -43,6 +43,7 @@ import { calculateScore, calculatePayments } from '../game/scoring'
 import type { ScoreContext } from '../game/scoring'
 import { sortHand } from '../game/hand'
 import { decomposeWinningHand } from '../game/winning-hand'
+import { saveMatchState } from '../game/persistence'
 
 // ── Tile image ────────────────────────────────────────────────────────────────
 
@@ -2648,6 +2649,38 @@ export function GameBoard() {
     window.addEventListener('beforeunload', handler)
     return () => window.removeEventListener('beforeunload', handler)
   }, [match.status])
+
+  // Persist the match whenever it settles into a state where the human player
+  // has to act (after a draw, discard, claim, or at the start of a new game/round) —
+  // i.e. once the deal animation has finished and no NPC turns are in flight.
+  useEffect(() => {
+    if (isDeal || pendingNpcTurns !== null) return
+    saveMatchState({
+      match,
+      windRound,
+      gameInRound,
+      roundStartDealer,
+      dealerIndex,
+      sessionScores,
+      gameHistory,
+      dealerHistory,
+      actionLog,
+      npcNames,
+    })
+  }, [
+    isDeal,
+    pendingNpcTurns,
+    match,
+    windRound,
+    gameInRound,
+    roundStartDealer,
+    dealerIndex,
+    sessionScores,
+    gameHistory,
+    dealerHistory,
+    actionLog,
+    npcNames,
+  ])
 
   useEffect(() => {
     if (!menuOpen) return
