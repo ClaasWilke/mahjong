@@ -2820,7 +2820,10 @@ export function GameBoard() {
       WIND_NAMES[nextWindRound].toLowerCase() as 'east' | 'south' | 'west' | 'north',
       bonusTilesEnabled
     )
-    const newMatch = updateMatchSessionScores(baseMatch, sessionScores)
+    const newMatch = updateMatchSessionScores(
+      setDifficulty(baseMatch, match.difficulty),
+      sessionScores
+    )
     const tiles = [...newMatch.hands[0]]
     for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))

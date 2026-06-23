@@ -28,3 +28,20 @@ Feature: NPC Difficulty Selector
     When I reload the page
     And I open the NPC menu
     Then "Defensive" is the selected difficulty
+
+  Scenario: Chosen difficulty carries over to the next game
+    Given NPC South has won via the test hook
+    And I open the NPC menu
+    And the player selects "Defensive" difficulty
+    When I start a new match
+    And I open the NPC menu
+    Then "Defensive" is the selected difficulty
+
+  Scenario: Chosen difficulty carries over to a new session
+    Given I open the NPC menu
+    And the player selects "Defensive" difficulty
+    When I open the Match menu
+    And I click the "New Session" menu item
+    And I confirm the New Session dialog
+    And I open the NPC menu
+    Then "Defensive" is the selected difficulty
