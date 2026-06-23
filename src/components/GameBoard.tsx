@@ -543,6 +543,24 @@ function pickNpcNames(): [string, string, string] {
   return [shuffled[0], shuffled[1], shuffled[2]]
 }
 
+function loadStoredNpcNames(): [string, string, string] | null {
+  const raw = localStorage.getItem('npcNames')
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw)
+    if (
+      Array.isArray(parsed) &&
+      parsed.length === 3 &&
+      parsed.every((n) => typeof n === 'string')
+    ) {
+      return parsed as [string, string, string]
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
 function chowSequenceLabel(sequence: Tile[]): string {
   return sequence.map((t) => (t.type === 'suit' ? String(t.value) : tileName(t))).join('·')
 }
@@ -1450,9 +1468,14 @@ export function GameBoard() {
   )
   const t = makeT(lang)
   const [humanName, setHumanName] = useState(() => localStorage.getItem('playerName') ?? '')
-  const [npcNames, setNpcNames] = useState<[string, string, string]>(
-    () => savedState?.npcNames ?? pickNpcNames()
-  )
+  const [npcNames, setNpcNames] = useState<[string, string, string]>(() => {
+    if (savedState) return savedState.npcNames
+    const stored = loadStoredNpcNames()
+    if (stored) return stored
+    const fresh = pickNpcNames()
+    localStorage.setItem('npcNames', JSON.stringify(fresh))
+    return fresh
+  })
   const [editingName, setEditingName] = useState(false)
   const [editingNpcIndex, setEditingNpcIndex] = useState<0 | 1 | 2 | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -2797,6 +2820,7 @@ export function GameBoard() {
       setNpcNames((prev) => {
         const next = [...prev] as [string, string, string]
         next[index] = value
+        localStorage.setItem('npcNames', JSON.stringify(next))
         return next
       })
     }
@@ -2865,12 +2889,15 @@ export function GameBoard() {
 
   function executeNewSession() {
     const newDealer = Math.floor(Math.random() * 4)
+    const freshNpcNames = pickNpcNames()
     setSessionOver(false)
     setSessionScores([0, 0, 0, 0])
     setGameHistory([])
     setDealerHistory([])
     setWindRound(0)
     setShowNewSessionConfirm(false)
+    setNpcNames(freshNpcNames)
+    localStorage.setItem('npcNames', JSON.stringify(freshNpcNames))
     startNewGame(newDealer, 0, 1)
   }
 

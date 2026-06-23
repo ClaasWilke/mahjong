@@ -40,3 +40,13 @@ Then(
     )
   }
 )
+
+Then(
+  'the NPC {word} label does not show the name {string}',
+  async function (this: E2EWorld, wind: string, name: string) {
+    const span = npcNameSpan(this.page, wind)
+    await span.waitFor({ state: 'visible' })
+    const actual = await span.textContent()
+    assert.notStrictEqual(actual?.trim(), name, `Expected NPC ${wind} label to not show "${name}"`)
+  }
+)

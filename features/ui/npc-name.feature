@@ -33,3 +33,21 @@ Feature: NPC player names
     When I set the NPC South name to "Alice"
     And I set the NPC South name to ""
     Then the NPC South label shows the name "Alice"
+
+  Scenario: A renamed NPC keeps its name across a page reload
+    When I set the NPC South name to "Alice"
+    And I reload the page
+    Then the NPC South label shows the name "Alice"
+
+  Scenario: A renamed NPC keeps its name across the next game
+    Given NPC South has won via the test hook
+    And I set the NPC South name to "Alice"
+    When I start a new match
+    Then the NPC South label shows the name "Alice"
+
+  Scenario: Starting a new session picks fresh NPC names
+    When I set the NPC South name to "Alice"
+    And I open the Match menu
+    And I click the "New Session" menu item
+    And I confirm the New Session dialog
+    Then the NPC South label does not show the name "Alice"
