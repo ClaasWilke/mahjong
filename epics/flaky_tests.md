@@ -19,3 +19,9 @@
   `match-state-persistence.steps.ts`, confirming this is a suite-wide load issue, not specific to
   this scenario); passed reliably (5/5) in isolation with brief pauses between runs, and passed in
   a clean full-suite run (354/354).
+
+- `Scenario: The NPC bonus tile draw entry is immediately followed by the NPC discard entry`
+  (`features/ui/bonus-tile-action-log.feature:20`) — same shared root cause as the two entries
+  above: times out waiting for "the NPC discard piles together show 3 tiles" under full-suite load.
+  Reproduced once during a full `npm run test:e2e` run (alongside the pung-claim-turn-flow flake in
+  the same run).

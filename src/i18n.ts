@@ -149,7 +149,9 @@ const STRINGS = {
     aboutTitle: 'About Mahjong',
     aboutVersion: 'Version',
     aboutAuthor: 'Author',
-    aboutFeedback: 'If you have any feedback or suggestions, let me know via mahjong@claaswilke.de',
+    aboutFeedback:
+      'If you have any feedback or suggestions, let me know via mahjong@claaswilke.de or',
+    aboutGithub: 'report issues on GitHub',
 
     // ── Discard history overlay ───────────────────────────────────────────────
     discardHistoryTitle: 'Discard History',
@@ -435,7 +437,8 @@ const STRINGS = {
     aboutVersion: 'Version',
     aboutAuthor: 'Autor',
     aboutFeedback:
-      'Wenn Sie Feedback oder Anregungen haben, schreiben Sie mir gerne an mahjong@claaswilke.de',
+      'Wenn Sie Feedback oder Anregungen haben, schreiben Sie mir gerne an mahjong@claaswilke.de oder',
+    aboutGithub: 'melden Sie Probleme auf GitHub',
 
     // ── Discard history overlay ───────────────────────────────────────────────
     discardHistoryTitle: 'Abwurfverlauf',

@@ -755,7 +755,18 @@ function AboutDialog({ lang, onClose }: { lang: Lang; onClose: () => void }) {
           <p>
             <strong>{t('aboutAuthor')}:</strong> Claas Wilke
           </p>
-          <p>{t('aboutFeedback')}</p>
+          <p>
+            {t('aboutFeedback')}{' '}
+            <a
+              data-testid="about-github-link"
+              className="about-dialog__link"
+              href="https://github.com/ClaasWilke/mahjong/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('aboutGithub')}
+            </a>
+          </p>
         </div>
       </div>
     </div>

@@ -1045,6 +1045,10 @@ body {
   gap: 8px;
 }
 
+.about-dialog__link {
+  color: inherit;
+}
+
 /* Hidden on desktop; overridden inside the media query below */
 .mobile-npc-strips,
 .mobile-discard-summary,

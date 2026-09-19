@@ -23,12 +23,17 @@ Feature: About dialog in the Help menu
   Scenario: The about dialog shows the version number
     When I open the Help menu
     And I click the "About" entry in the Help menu
-    Then the about dialog shows the version "0.9.1"
+    Then the about dialog shows the current app version
 
   Scenario: The about dialog shows the author
     When I open the Help menu
     And I click the "About" entry in the Help menu
     Then the about dialog shows the author "Claas Wilke"
+
+  Scenario: The about dialog shows a GitHub link for feedback and issues
+    When I open the Help menu
+    And I click the "About" entry in the Help menu
+    Then the about dialog shows a GitHub link to "https://github.com/ClaasWilke/mahjong/issues"
 
   Scenario: The about dialog has a close button
     When I open the Help menu
